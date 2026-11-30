@@ -83,6 +83,7 @@ export const ADVENT_WEEKS: AdventWeekConfig[] = [
  * newly published Advent posts or Sacred Music items from Supabase).
  */
 export const ADVENT_CURATED_POST_SLUGS = [
+  'bay-diep-ca-o-va-tuan-cuu-nhat-vong-giang-sinh',
   'ngai-den-the-gian-dang-toan-nang-tren-doi-so',
   'tin-mung-cuu-chuoc-hay-luat-phong-ngua',
   'hom-bia-giao-uoc-diem-hen-than-linh-trong-kinh-thanh',

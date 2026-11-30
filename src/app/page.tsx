@@ -10,7 +10,7 @@ import {
   AdventShowcaseItem,
 } from '@/config/liturgicalSeasonConfig';
 
-export const revalidate = 3600; // ISR 1h cache + on-demand revalidatePath on publish/edit to save server CPU
+export const revalidate = 300; // ISR 5m cache so new Advent articles & hymns surface promptly on homepage
 
 async function fetchAdventShowcaseItems(): Promise<AdventShowcaseItem[]> {
   if (ACTIVE_LITURGICAL_SEASON !== 'advent') return [];

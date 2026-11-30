@@ -2046,4 +2046,131 @@ body {
   box-shadow: none !important;
 }
 
+/* ── DEFENSIVE ARTICLE INLINE SVG SIZING & LITURGICAL TABLE SYSTEM ── */
+.prose-veridu-sanitized .abstract-title,
+.article-content .abstract-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.prose-veridu-sanitized .abstract-title svg,
+.prose-veridu-sanitized .abstract-header svg,
+.prose-veridu-sanitized .callout-header svg,
+.prose-veridu-sanitized .prayer-title svg,
+.prose-veridu-sanitized .prayer-block svg,
+.article-content .abstract-title svg,
+.article-content .callout-header svg,
+.article-content .prayer-title svg {
+  width: 1.125rem !important;
+  height: 1.125rem !important;
+  min-width: 1.125rem;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.prose-veridu-sanitized .sacred-scripture .icon-box svg,
+.prose-veridu-sanitized .veridu-scripture-quote .icon-box svg,
+.article-content .sacred-scripture .icon-box svg {
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+  min-width: 1.35rem;
+  flex-shrink: 0;
+}
+
+/* Fallback guard: prevent any unsized decorative SVG inside article prose from blowing up to 100% width */
+.prose-veridu-sanitized svg:not([width]):not([class*="w-"]):not(.leaflet-zoom-animated),
+.veridu-scholarly-article svg:not([width]):not([class*="w-"]):not(.leaflet-zoom-animated) {
+  max-width: 1.5rem;
+  max-height: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* Liturgical tables & ERO CRAS acrostic badges (Light + Dark Mode) */
+.liturgical-table-wrap {
+  overflow-x: auto;
+  margin: 2rem 0;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-card);
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.08);
+}
+
+table.liturgical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-open-sans), "Open Sans", sans-serif;
+  font-size: 0.92rem;
+  background: var(--bg-card);
+  color: var(--text-main);
+  margin: 0 !important;
+}
+
+table.liturgical-table thead {
+  background: #4c2a6a;
+  color: #ffffff;
+}
+
+html.dark table.liturgical-table thead {
+  background: #3b1f54;
+  color: #f8fafc;
+}
+
+table.liturgical-table th {
+  padding: 0.85rem 0.95rem;
+  text-align: left;
+  font-weight: 700;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+table.liturgical-table td {
+  padding: 0.8rem 0.95rem;
+  border-top: 1px solid var(--border-card);
+  vertical-align: top;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+
+table.liturgical-table tbody tr:nth-child(even) {
+  background: rgba(148, 163, 184, 0.06);
+}
+
+table.liturgical-table tbody tr.novena-bookend {
+  background: rgba(76, 42, 106, 0.09);
+}
+
+html.dark table.liturgical-table tbody tr.novena-bookend {
+  background: rgba(139, 92, 246, 0.14);
+}
+
+.acrostic-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  background: var(--crimson-primary);
+  color: #ffffff !important;
+  font-family: var(--font-playfair), var(--font-serif);
+  font-weight: 700;
+  font-size: 0.95rem !important;
+  line-height: 1 !important;
+}
+
+html.dark .acrostic-letter {
+  background: #b45309;
+  color: #ffffff !important;
+}
+
+.faq-question {
+  font-family: var(--font-playfair), var(--font-serif);
+  font-weight: 700;
+  font-size: 1.06rem;
+  color: var(--accent-gold-text);
+  margin-bottom: 0.45rem;
+  line-height: 1.5;
+}
+
+
 
