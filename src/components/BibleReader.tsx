@@ -1104,6 +1104,7 @@ export default function BibleReader({
                               
                               <Link 
                                 href="/ban-do"
+                                prefetch={false}
                                 className="w-full py-1.5 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center gap-1 text-[11px] hover:bg-emerald-500 transition-colors shadow-sm"
                               >
                                 <span>Khám Phá Bản Đồ 3D</span>
@@ -1121,6 +1122,7 @@ export default function BibleReader({
                         </p>
                         <Link 
                           href="/ban-do" 
+                          prefetch={false}
                           className="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center gap-2 hover:bg-emerald-500 transition-colors shadow-md"
                         >
                           <span>Mở Bản Đồ 3D Toàn Màn Hình</span>
@@ -1167,7 +1169,7 @@ export default function BibleReader({
                     <BookMarked className="w-4 h-4 text-amber-500" />
                     <span>Bài Viết &amp; Khảo Cứu Liên Quan</span>
                   </h4>
-                  <Link href="/thu-vien" className="text-[10px] font-serif text-[var(--text-muted)] hover:text-amber-500 transition-colors">
+                  <Link href="/thu-vien" prefetch={false} className="text-[10px] font-serif text-[var(--text-muted)] hover:text-amber-500 transition-colors">
                     Xem tất cả ›
                   </Link>
                 </div>
@@ -1184,6 +1186,7 @@ export default function BibleReader({
                       <Link
                         key={art.id}
                         href={`/thu-vien/${art.slug}`}
+                        prefetch={false}
                         className="group flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--bg-main)]/60 hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition-all"
                       >
                         {art.featured_image ? (
@@ -1236,6 +1239,7 @@ export default function BibleReader({
                   {/* Sách Tranh */}
                   <Link
                     href="/sach-tranh"
+                    prefetch={false}
                     className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--bg-main)] hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition group"
                   >
                     <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
@@ -1253,6 +1257,7 @@ export default function BibleReader({
                   {/* Đấu Trường Quiz */}
                   <Link
                     href="/quiz"
+                    prefetch={false}
                     className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--bg-main)] hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition group"
                   >
                     <div className="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
@@ -1270,6 +1275,7 @@ export default function BibleReader({
                   {/* Game Hành Trình Đất Hứa */}
                   <Link
                     href="/game"
+                    prefetch={false}
                     className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--bg-main)] hover:bg-emerald-500/10 border border-[var(--border-card)] hover:border-emerald-500/40 transition group"
                   >
                     <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
