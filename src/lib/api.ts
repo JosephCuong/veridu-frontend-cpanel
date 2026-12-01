@@ -724,7 +724,7 @@ export async function fetchCourses(): Promise<Course[]> {
   try {
     const { data, error } = await supabase
       .from('courses')
-      .select('id, slug, title, description, thumbnail, category, level, instructor_name, instructor_title, instructor_avatar, total_duration, duration, certificate_enabled, created_at, lessons(id, duration)')
+      .select('id, slug, title, description, thumbnail, category, level, instructor_name, instructor_title, instructor_avatar, total_duration, duration, certificate_enabled, created_at, lessons(id, duration_minutes)')
       .order('created_at', { ascending: false });
 
     if (error || !data) return [];

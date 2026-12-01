@@ -31,7 +31,8 @@ export default function LiturgicalHeader() {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollYRef = useRef(0);
+  const isVisibleRef = useRef(true);
 
   // Active dropdown state
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -80,30 +81,35 @@ export default function LiturgicalHeader() {
     }
   }, []);
 
-  // Fetch Admin moderation badge count if admin
+  // Fetch Admin moderation badge count ONCE when admin session is ready
+  const userId = user?.id;
   useEffect(() => {
-    if (isAdmin) {
-      fetch('/api/admin/moderation', { credentials: 'include' })
-        .then(res => (res.ok ? res.json() : null))
-        .then(data => {
-          if (!data) return;
-          const count = 
-            (data.applications?.length || 0) + 
-            (data.posts?.length || 0) + 
-            (data.resources?.length || 0) + 
-            (data.courses?.length || 0);
-          setPendingCount(count);
-        })
-        .catch(() => {});
-    }
-  }, [user, isAdmin]);
+    if (!isAdmin || !userId) return;
+    let cancelled = false;
+    fetch('/api/admin/moderation', { credentials: 'include' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (cancelled || !data) return;
+        const count =
+          (data.applications?.length || 0) +
+          (data.posts?.length || 0) +
+          (data.resources?.length || 0) +
+          (data.courses?.length || 0);
+        setPendingCount(count);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, userId]);
 
-  // Sync user profile & live updates
+  // Sync user profile ONCE on mount & listen for explicit profile updates
   useEffect(() => {
+    let cancelled = false;
     const currentUser = getStoredUser();
     setUser(currentUser);
 
-    if (currentUser?.id && (typeof currentUser.id === 'string' && currentUser.id.includes('-') || currentUser.email)) {
+    if (currentUser?.id && ((typeof currentUser.id === 'string' && currentUser.id.includes('-')) || currentUser.email)) {
       import('@/lib/supabaseClient').then(async ({ supabase }) => {
         try {
           let query = supabase.from('profiles').select('*');
@@ -114,7 +120,7 @@ export default function LiturgicalHeader() {
           }
           const { data: dbProfile } = await query.maybeSingle();
 
-          if (dbProfile) {
+          if (!cancelled && dbProfile) {
             const liveUser: UserProfile = {
               ...currentUser,
               displayName: dbProfile.full_name || currentUser.displayName,
@@ -145,47 +151,49 @@ export default function LiturgicalHeader() {
     };
 
     window.addEventListener('veridu_user_updated', handleUserUpdate);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('veridu_user_updated', handleUserUpdate);
+    };
+  }, []);
 
-    // Scroll listener for Smart Reveal
+  // Scroll listener for Smart Reveal (isolated from auth/network effects)
+  useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(currentScrollY > 20);
 
-      let nextVisible = true;
+      let nextVisible = isVisibleRef.current;
       if (currentScrollY > 120) {
-        if (currentScrollY > lastScrollY && currentScrollY - lastScrollY > 8) {
+        if (currentScrollY > lastScrollYRef.current && currentScrollY - lastScrollYRef.current > 8) {
           nextVisible = false;
           setIsUserMenuOpen(false);
           setOpenDropdown(null);
-        } else if (lastScrollY - currentScrollY > 8) {
+        } else if (lastScrollYRef.current - currentScrollY > 8) {
           nextVisible = true;
-        } else {
-          nextVisible = isVisible;
         }
       } else {
         nextVisible = true;
       }
 
-      setIsVisible(nextVisible);
-      if (typeof document !== 'undefined') {
-        document.documentElement.dataset.headerVisible = nextVisible ? 'true' : 'false';
+      if (nextVisible !== isVisibleRef.current) {
+        isVisibleRef.current = nextVisible;
+        setIsVisible(nextVisible);
+        if (typeof document !== 'undefined') {
+          document.documentElement.dataset.headerVisible = nextVisible ? 'true' : 'false';
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('veridu_header_visibility', { detail: { isVisible: nextVisible } }));
+        }
       }
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('veridu_header_visibility', { detail: { isVisible: nextVisible } }));
-      }
-      setLastScrollY(currentScrollY);
+      lastScrollYRef.current = currentScrollY;
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('veridu_user_updated', handleUserUpdate);
     };
-  }, [lastScrollY, isAdmin]);
+  }, []);
 
   // Click outside to close user menu & dropdowns
   useEffect(() => {

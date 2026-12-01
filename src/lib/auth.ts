@@ -72,7 +72,10 @@ export function syncDailyStreak(user: UserProfile): UserProfile {
     manna: Math.max(0, user.manna !== undefined ? user.manna : 100)
   };
 
-  if (user.id && typeof user.id === 'string' && user.id.includes('-')) {
+  const streakSyncedKey = `veridu_streak_synced_${user.id}`;
+  const lastSyncedDate = localStorage.getItem(streakSyncedKey);
+  if (lastSyncedDate !== today && user.id && typeof user.id === 'string' && user.id.includes('-')) {
+    localStorage.setItem(streakSyncedKey, today);
     import('./supabaseClient').then(async ({ supabase }) => {
       try {
         await supabase.from('profiles').update({
@@ -80,7 +83,9 @@ export function syncDailyStreak(user: UserProfile): UserProfile {
           last_active_date: today,
           updated_at: new Date().toISOString()
         }).eq('id', user.id);
-      } catch (err) {}
+      } catch (err) {
+        localStorage.removeItem(streakSyncedKey);
+      }
     });
   }
 

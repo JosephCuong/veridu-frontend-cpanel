@@ -140,7 +140,7 @@ function MiniMap({
             </div>
             <div style="font-weight: 800; font-size: 13px; color: #b45309; margin-bottom: 2px;">${loc.name}</div>
             ${loc.ancient_name ? `<div style="font-style: italic; color: #64748b; margin-bottom: 4px;">Tên cổ: ${loc.ancient_name}</div>` : ''}
-            <p style="margin: 4px 0 6px; line-height: 1.4; color: #334155;">${loc.description || loc.summary || ''}</p>
+            <div style="margin: 4px 0 6px; line-height: 1.4; color: #334155;">${loc.description || loc.summary || ''}</div>
             ${loc.bible_references && loc.bible_references.length > 0 ? `
               <div style="margin-top: 4px; font-weight: bold; color: #0369a1;">
                 📖 Kinh Thánh: ${loc.bible_references.join(', ')}
@@ -323,7 +323,7 @@ function MiniMap({
                 )}
 
                 <p className="text-[11px] text-[var(--text-muted)] font-serif line-clamp-2 leading-relaxed mb-2">
-                  {loc.description || loc.summary || ''}
+                  {(loc.description || loc.summary || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}
                 </p>
 
                 {loc.bible_references && loc.bible_references.length > 0 && (

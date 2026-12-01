@@ -1098,7 +1098,9 @@ export default function BibleReader({
                             )}
                             <div className="p-3 space-y-2">
                               <h5 className="font-serif font-bold text-sm text-[var(--text-main)]">{loc.nameVi}</h5>
-                              <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed">{loc.description}</p>
+                              <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed">
+                                {(loc.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}
+                              </p>
                               
                               <Link 
                                 href="/ban-do"

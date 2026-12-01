@@ -163,31 +163,31 @@ export default function Footer() {
             </h3>
             <ul className="space-y-3 text-xs">
               <li>
-                <Link href="/kinh-thanh" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/kinh-thanh" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Online Holy Bible' : (locale === 'la' ? 'Biblia Sacra Online' : 'Đọc Kinh Thánh Trực Tuyến')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/ban-do" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/ban-do" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Holy Land 3D Map' : (locale === 'la' ? 'Terra Sancta 3D' : 'Bản Đồ 3D Thánh Địa')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/lich-su" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/lich-su" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Salvation History Timeline' : (locale === 'la' ? 'Historia Salutis' : 'Dòng Thời Gian Lịch Sử Thánh')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/nhan-vat" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/nhan-vat" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Biblical Figures Lexicon' : (locale === 'la' ? 'Personae Biblicae' : 'Tra Cứu Nhân Vật Thánh Kinh')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/khoa-hoc" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/khoa-hoc" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Catholic Learning Courses' : (locale === 'la' ? 'Cursus Catholici' : 'Khóa Học LMS Công Giáo')}</span>
                 </Link>
@@ -202,55 +202,55 @@ export default function Footer() {
             </h3>
             <ul className="space-y-3 text-xs">
               <li>
-                <Link href="/thu-vien" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/thu-vien" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Article Library' : (locale === 'la' ? 'Bibliotheca' : 'Thư Viện Bài Viết')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/giao-ly" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/giao-ly" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Catechism of the Church' : (locale === 'la' ? 'Catechismus Ecclesiae' : 'Giáo Lý Hội Thánh')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/thu-vien/sach" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/thu-vien/sach" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Theological E-Books' : (locale === 'la' ? 'Libri Theologici' : 'Tủ Sách Thần Học')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/thu-vien/tai-lieu" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/thu-vien/tai-lieu" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Magisterium Documents' : (locale === 'la' ? 'Magisterium' : 'Tài Liệu Huấn Quyền')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/quiz" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/quiz" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Catechism Arena' : (locale === 'la' ? 'Certamen Catecheticum' : 'Đấu Trường Giáo Lý')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/dong-gop" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/dong-gop" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Contribute Treatise' : (locale === 'la' ? 'Collatio' : 'Đóng Góp Bài Viết')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/noi-dung-can-thiet" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/noi-dung-can-thiet" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Needed Research Topics' : (locale === 'la' ? 'Themata Necessaria' : 'Đề Tài Cần Nghiên Cứu')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/huong-dan-viet-bai" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/huong-dan-viet-bai" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Editorial Guidelines' : (locale === 'la' ? 'Normae Scripturae' : 'Quy Chuẩn Soạn Thảo')}</span>
                 </Link>
               </li>
               <li>
-                <Link href="/soan-bai" className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/soan-bai" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Write Studio' : (locale === 'la' ? 'Scriptorium' : 'Soạn Thảo Bài Viết')}</span>
                 </Link>
@@ -389,16 +389,16 @@ export default function Footer() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-6 font-semibold text-[11px]">
-            <Link href="/dong-gop" className="hover:text-amber-500 transition-colors">
+            <Link href="/dong-gop" prefetch={false} className="hover:text-amber-500 transition-colors">
               {locale === 'en' ? 'Contributors' : (locale === 'la' ? 'Auctores' : 'Cộng Tác Tác Giả')}
             </Link>
-            <Link href="/dieu-khoan-tac-gia" className="hover:text-amber-500 transition-colors">
+            <Link href="/dieu-khoan-tac-gia" prefetch={false} className="hover:text-amber-500 transition-colors">
               {t('footer.author_terms')}
             </Link>
-            <Link href="/dieu-khoan-su-dung" className="hover:text-amber-500 transition-colors">
+            <Link href="/dieu-khoan-su-dung" prefetch={false} className="hover:text-amber-500 transition-colors">
               {t('footer.terms')}
             </Link>
-            <Link href="/chinh-sach-bao-mat" className="hover:text-amber-500 transition-colors">
+            <Link href="/chinh-sach-bao-mat" prefetch={false} className="hover:text-amber-500 transition-colors">
               {t('footer.privacy')}
             </Link>
             <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
