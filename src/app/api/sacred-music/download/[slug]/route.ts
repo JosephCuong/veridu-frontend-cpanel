@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
 import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
 import { extractGoogleDriveId } from '@/lib/sacredMusic';
+import { signPdfStreamToken } from '@/lib/sacredMusicToken';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,18 +23,25 @@ export async function GET(
         {
           success: false,
           requiresAuth: true,
-          error: 'Vui lòng đăng nhập tài khoản VERIDU để xem trước và tải về bản nhạc PDF.',
+          error: 'Phiên đăng nhập đã hết hạn hoặc chưa đăng nhập. Vui lòng đăng nhập tài khoản VERIDU để xem trước và tải bản nhạc PDF.',
         },
         { status: 401 }
       );
     }
 
     const db = getSupabaseServerClient();
-    const { data: item, error } = await db
-      .from('sacred_music')
-      .select('id, slug, title, pdf_url, pdf_drive_id, downloads, status')
-      .eq('slug', slug)
-      .maybeSingle();
+    const [{ data: item, error }, { data: entitlements }] = await Promise.all([
+      db
+        .from('sacred_music')
+        .select('id, slug, title, pdf_url, pdf_drive_id, downloads, status')
+        .eq('slug', slug)
+        .maybeSingle(),
+      db
+        .from('user_entitlements')
+        .select('id')
+        .eq('user_id', auth.user.id)
+        .limit(1),
+    ]);
 
     if (error || !item || (item.status !== 'published' && !auth.user.isAdmin)) {
       return NextResponse.json({ success: false, error: 'Không tìm thấy bản nhạc này.' }, { status: 404 });
@@ -49,34 +57,64 @@ export async function GET(
       );
     }
 
-    const mode = request.nextUrl.searchParams.get('mode') || 'download';
+    const mode = request.nextUrl.searchParams.get('mode') === 'preview' ? 'preview' : 'download';
 
     // Increment downloads counter only when user triggers download (not mere preview)
+    let nextDownloads = Number(item.downloads || 0);
     if (mode === 'download') {
+      nextDownloads += 1;
       await db
         .from('sacred_music')
-        .update({ downloads: Number(item.downloads || 0) + 1 })
+        .update({ downloads: nextDownloads })
         .eq('id', item.id);
     }
 
-    const downloadUrl = driveId
-      ? `https://drive.google.com/uc?export=download&id=${driveId}`
-      : rawPdfUrl;
+    // Mint short-lived (10 min) signed stream URLs — never expose raw Google Drive links to browser
+    const [previewToken, downloadToken] = await Promise.all([
+      signPdfStreamToken({ sub: auth.user.id, slug: item.slug, mode: 'preview' }),
+      signPdfStreamToken({ sub: auth.user.id, slug: item.slug, mode: 'download' }),
+    ]);
 
-    const previewUrl = driveId
-      ? `https://drive.google.com/file/d/${driveId}/preview`
-      : rawPdfUrl;
+    const previewUrl = `/api/sacred-music/file?token=${encodeURIComponent(previewToken)}`;
+    const downloadUrl = `/api/sacred-music/file?token=${encodeURIComponent(downloadToken)}`;
 
-    const res = NextResponse.json({
-      success: true,
-      title: item.title,
-      fileName: `${item.slug}.pdf`,
-      downloadUrl,
-      previewUrl,
-      downloads: mode === 'download' ? Number(item.downloads || 0) + 1 : Number(item.downloads || 0),
-    });
+    // Admins and supporters with active entitlements skip the 5-second preparation gate
+    const skipWait = Boolean(auth.user.isAdmin || (Array.isArray(entitlements) && entitlements.length > 0));
 
-    return applyRefreshedAuthCookies(res, auth.refreshedSession);
+    const res = NextResponse.json(
+      {
+        success: true,
+        title: item.title,
+        fileName: `${item.slug}.pdf`,
+        downloadUrl,
+        previewUrl,
+        downloads: nextDownloads,
+        skipWait,
+        expiresInSec: 600,
+      },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store, max-age=0',
+        },
+      }
+    );
+
+    // If caller authenticated via Bearer fallback (e.g. client session healed stale cookie), sync access cookie
+    if (auth.refreshedSession) {
+      return applyRefreshedAuthCookies(res, auth.refreshedSession);
+    }
+    if (auth.accessToken && request.headers.get('authorization')?.startsWith('Bearer ')) {
+      const isProd = process.env.NODE_ENV === 'production';
+      res.cookies.set('veridu_auth_token', auth.accessToken, {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 72 * 60 * 60,
+      });
+    }
+
+    return res;
   } catch (err: any) {
     console.error('API /api/sacred-music/download error:', err);
     return NextResponse.json({ success: false, error: 'Lỗi hệ thống khi xử lý tải PDF.' }, { status: 500 });

@@ -57,7 +57,16 @@ export const getValidAnonKey = (key: string | undefined): string => {
 export const supabaseUrl = getValidUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const supabaseAnonKey = getValidAnonKey(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Server HttpOnly cookies (veridu_auth_token / veridu_refresh_token) own refresh-token rotation
+// via /api/auth/refresh & verifyApiAuth. Disabling client autoRefreshToken prevents the browser
+// from silently rotating & revoking the shared single-use refresh token behind the server's back.
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: true,
+    detectSessionInUrl: false,
+  },
+});
 
 export const getAuthenticatedSupabaseClient = (token?: string | null) => {
   if (!token || typeof token !== 'string' || !token.trim()) {

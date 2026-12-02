@@ -44,6 +44,17 @@ export default function SacredMusicCatalogClient({
 
   useEffect(() => {
     setUser(getStoredUser());
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const qSeason = params.get('season');
+      const qPart = params.get('part');
+      if (qSeason && (LITURGICAL_SEASONS as readonly string[]).includes(qSeason)) {
+        setSelectedSeason(qSeason);
+      }
+      if (qPart && (MASS_PARTS as readonly string[]).includes(qPart)) {
+        setSelectedPart(qPart);
+      }
+    }
     const onUserUpdate = (e: Event) => {
       const custom = e as CustomEvent<UserProfile | null>;
       setUser(custom.detail ?? getStoredUser());

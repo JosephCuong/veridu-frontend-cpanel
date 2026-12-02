@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Mail, Lock, Cross, LogIn, UserPlus, Loader2, CheckCircle2 } from 'lucide-react';
 import { saveAuthSession, UserProfile } from '@/lib/auth';
 import { supabase } from '@/lib/supabaseClient';
@@ -10,9 +11,10 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (user: UserProfile) => void;
+  notice?: string;
 }
 
-export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export default function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -72,6 +74,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
           }
           const userObj: UserProfile = result.user;
           saveAuthSession('veridu_active_session', userObj, rememberMe);
+          window.dispatchEvent(new CustomEvent('veridu_user_updated', { detail: userObj }));
           onSuccess(userObj);
           onClose();
         }
@@ -107,6 +110,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
           }
           const userObj: UserProfile = result.user;
           saveAuthSession('veridu_active_session', userObj, rememberMe);
+          window.dispatchEvent(new CustomEvent('veridu_user_updated', { detail: userObj }));
           onSuccess(userObj);
           onClose();
         }
@@ -144,8 +148,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fadeIn overflow-y-auto">
+  const modalContent = (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fadeIn overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Đăng nhập VERIDU"
+    >
       <div className="relative w-full max-w-md bg-[var(--bg-card)] border border-[var(--border-card)] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 my-auto">
         <button
           onClick={onClose}
@@ -168,6 +177,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
               : 'Tạo hồ sơ Công giáo miễn phí trong 30 giây'}
           </p>
         </div>
+
+        {notice && (
+          <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-900 dark:text-amber-200 text-xs font-serif leading-relaxed">
+            {notice}
+          </div>
+        )}
 
         {/* Google Quick Button */}
         <button
@@ -340,4 +355,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modalContent, document.body);
 }
