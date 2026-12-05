@@ -258,6 +258,16 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/docs/HUONG_DAN_SU_DUNG_VERIDU_v1.1.pdf',
+        destination: '/ung-dung/huong-dan',
+        permanent: true,
+      },
+      {
+        source: '/huong-dan-veridu',
+        destination: '/ung-dung/huong-dan',
+        permanent: true,
+      },
+      {
         source: '/health',
         destination: '/api/health',
         permanent: false,

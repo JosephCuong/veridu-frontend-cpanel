@@ -482,14 +482,12 @@ export default function EditorialLandingHome({
                 <span>Khám Phá &amp; Tải v1.1.0</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <a
-                href="/docs/HUONG_DAN_SU_DUNG_VERIDU_v1.1.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/ung-dung/huong-dan"
                 className="px-4 py-3 rounded-xl border border-white/20 hover:border-amber-400/60 text-stone-200 hover:text-amber-300 font-serif font-bold text-xs transition"
               >
-                Sổ Tay PDF
-              </a>
+                Hướng Dẫn Cài Đặt
+              </Link>
             </div>
           </div>
 

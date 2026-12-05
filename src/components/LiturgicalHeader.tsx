@@ -309,7 +309,7 @@ export default function LiturgicalHeader() {
       items: [
         { label: isEn ? 'Windows App' : 'VERIDU Windows', href: '/ung-dung' },
         { label: isEn ? 'My Devices' : 'Thiết Bị', href: '/ho-so?tab=desktop' },
-        { label: isEn ? 'User Guide' : 'Hướng Dẫn PDF', href: '/docs/HUONG_DAN_SU_DUNG_VERIDU_v1.1.pdf' },
+        { label: isEn ? 'Install Guide' : 'Hướng Dẫn Cài Đặt', href: '/ung-dung/huong-dan' },
       ],
     },
     {

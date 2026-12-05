@@ -176,15 +176,13 @@ export default async function DesktopAppDownloadPage() {
                 </a>
               )}
 
-              <a
-                href="/docs/HUONG_DAN_SU_DUNG_VERIDU_v1.1.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/ung-dung/huong-dan"
                 className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[var(--bg-card)] hover:border-amber-500 border border-[var(--border-card)] text-[var(--text-muted)] hover:text-amber-600 dark:hover:text-amber-400 font-serif font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition"
               >
                 <FileText className="w-4 h-4" />
-                <span>Sổ Tay Hướng Dẫn (PDF)</span>
-              </a>
+                <span>Hướng Dẫn Cài Đặt &amp; Sử Dụng</span>
+              </Link>
             </div>
 
             {(!hasLiveSetup || !hasLivePortable) && (
@@ -357,6 +355,14 @@ export default async function DesktopAppDownloadPage() {
             <p className="text-xs font-serif text-[var(--text-muted)] pt-1 leading-relaxed">
               <strong className="text-[var(--text-main)]">Ghi chú phát hành v{version}:</strong> {releaseNotes}
             </p>
+            <div className="pt-2">
+              <Link
+                href="/ung-dung/huong-dan"
+                className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-amber-600 dark:text-amber-400 hover:underline"
+              >
+                <span>Xem cẩm nang hướng dẫn cài đặt, sử dụng &amp; phím tắt chi tiết →</span>
+              </Link>
+            </div>
           </div>
         </section>
 
