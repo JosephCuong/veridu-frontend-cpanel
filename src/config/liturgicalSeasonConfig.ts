@@ -98,4 +98,41 @@ export interface AdventShowcaseItem {
   href: string;
   thumbnailUrl?: string | null;
   meta?: string;
+  publishedAt?: string | null;
+}
+
+/**
+ * Computes the active Roman Catholic Advent Week index (0 = Week I, 1 = Week II,
+ * 2 = Week III Gaudete, 3 = Week IV) based on Vietnam time (UTC+7).
+ *
+ * Liturgical rule: 4th Sunday of Advent is the Sunday strictly before Dec 25.
+ * For 2026 (Dec 25 is Friday):
+ *   - Week I:   Nov 29 – Dec 5
+ *   - Week II:  Dec 6  – Dec 12
+ *   - Week III: Dec 13 – Dec 19 (Gaudete - Rose candle)
+ *   - Week IV:  Dec 20 – Dec 24
+ */
+export function getCurrentAdventWeekIndex(now: Date = new Date()): number {
+  // Shift to UTC+7 (Vietnam timezone) and extract calendar Y/M/D safely across SSR & client
+  const vnTime = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const year = vnTime.getUTCFullYear();
+  const month = vnTime.getUTCMonth(); // 0-indexed (10 = Nov, 11 = Dec)
+  const day = vnTime.getUTCDate();
+
+  const todayUtcMidnight = Date.UTC(year, month, day);
+  const dec25 = new Date(Date.UTC(year, 11, 25));
+  const dec25Dow = dec25.getUTCDay(); // 0 = Sun .. 6 = Sat
+  const daysBackTo4thSunday = dec25Dow === 0 ? 7 : dec25Dow;
+
+  const dayMs = 24 * 60 * 60 * 1000;
+  const sunday4 = Date.UTC(year, 11, 25 - daysBackTo4thSunday);
+  const sunday3 = sunday4 - 7 * dayMs;
+  const sunday2 = sunday4 - 14 * dayMs;
+  const sunday1 = sunday4 - 21 * dayMs;
+
+  if (todayUtcMidnight >= sunday4) return 3; // Tuần IV
+  if (todayUtcMidnight >= sunday3) return 2; // Tuần III (Gaudete)
+  if (todayUtcMidnight >= sunday2) return 1; // Tuần II
+  if (todayUtcMidnight >= sunday1) return 0; // Tuần I
+  return 0; // Pre-Advent preview defaults to Week I
 }

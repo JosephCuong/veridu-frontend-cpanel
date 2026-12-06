@@ -8,6 +8,7 @@ import {
   ACTIVE_LITURGICAL_SEASON,
   ADVENT_CURATED_POST_SLUGS,
   AdventShowcaseItem,
+  getCurrentAdventWeekIndex,
 } from '@/config/liturgicalSeasonConfig';
 
 export const revalidate = 300; // ISR 5m cache so new Advent articles & hymns surface promptly on homepage
@@ -16,7 +17,7 @@ async function fetchAdventShowcaseItems(): Promise<AdventShowcaseItem[]> {
   if (ACTIVE_LITURGICAL_SEASON !== 'advent') return [];
 
   const items: AdventShowcaseItem[] = [];
-  const seenSlugs = new Set<string>();
+  const seenKeys = new Set<string>();
 
   try {
     const [{ data: musicRows }, { data: postRows }] = await Promise.all([
@@ -25,40 +26,29 @@ async function fetchAdventShowcaseItems(): Promise<AdventShowcaseItem[]> {
         .select('*')
         .eq('status', 'published')
         .eq('liturgical_season', 'Mùa Vọng')
-        .order('is_featured', { ascending: false })
         .order('created_at', { ascending: false })
-        .limit(4),
+        .limit(6),
       supabase
         .from('posts')
-        .select('id, slug, title, category, excerpt, featured_image, created_at')
+        .select('id, slug, title, category, excerpt, featured_image, published_at, created_at')
         .eq('status', 'published')
         .order('created_at', { ascending: false })
-        .limit(30),
+        .limit(40),
     ]);
 
     const allPosts = Array.isArray(postRows) ? postRows : [];
+    const adventKeywords =
+      /mùa vọng|vọng giáng sinh|giáng sinh|điệp ca o|o adonai|o sapientia|nhập thể|bê-lem|đấng toàn năng|emmanuel|advent/i;
 
-    // 1. Prioritize explicitly curated Advent slugs + keyword-matched Advent posts
-    const adventKeywords = /mùa vọng|giáng sinh|o adonai|nhập thể|bê-lem|đấng toàn năng|emmanuel|advent/i;
     const matchedPosts = allPosts.filter(
       (p: any) =>
         ADVENT_CURATED_POST_SLUGS.includes(p.slug) ||
         adventKeywords.test(`${p.title || ''} ${p.excerpt || ''} ${p.category || ''}`)
     );
 
-    // Order curated priority first, then newest matched posts
-    matchedPosts.sort((a: any, b: any) => {
-      const aIdx = ADVENT_CURATED_POST_SLUGS.indexOf(a.slug);
-      const bIdx = ADVENT_CURATED_POST_SLUGS.indexOf(b.slug);
-      if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
-      if (aIdx !== -1) return -1;
-      if (bIdx !== -1) return 1;
-      return 0;
-    });
-
-    for (const post of matchedPosts.slice(0, 5)) {
-      if (!post?.slug || seenSlugs.has(post.slug)) continue;
-      seenSlugs.add(post.slug);
+    for (const post of matchedPosts.slice(0, 8)) {
+      if (!post?.slug || seenKeys.has(`post:${post.slug}`)) continue;
+      seenKeys.add(`post:${post.slug}`);
       const rawThumb = post.featured_image || null;
       const thumbUrl = rawThumb
         ? rawThumb.includes('drive.google.com')
@@ -75,13 +65,15 @@ async function fetchAdventShowcaseItems(): Promise<AdventShowcaseItem[]> {
         href: `/${post.slug}`,
         thumbnailUrl: thumbUrl,
         meta: 'Bài viết suy niệm',
+        publishedAt: post.published_at || post.created_at || null,
       });
     }
 
-    // 2. Interleave Advent Sacred Music (Đáp Ca Mùa Vọng + PDF)
     const adventMusic = (musicRows || []).map(sanitizePublicSacredMusic);
     for (const song of adventMusic) {
-      const musicItem: AdventShowcaseItem = {
+      if (!song.slug || seenKeys.has(`music:${song.slug}`)) continue;
+      seenKeys.add(`music:${song.slug}`);
+      items.push({
         id: `music-${song.id}`,
         kind: 'music',
         badge: `Thánh Nhạc · ${song.mass_part}`,
@@ -92,19 +84,21 @@ async function fetchAdventShowcaseItems(): Promise<AdventShowcaseItem[]> {
         href: `/thanh-nhac/${song.slug}`,
         thumbnailUrl: song.thumbnail_url,
         meta: song.has_pdf ? `${song.composer} · Có PDF` : song.composer,
-      };
-      // Insert right after the first article so visitors immediately see both Article & Sacred Music
-      if (items.length >= 1) {
-        items.splice(1, 0, musicItem);
-      } else {
-        items.push(musicItem);
-      }
+        publishedAt: song.created_at || song.updated_at || null,
+      });
     }
+
+    // Sort ALL Advent posts and Sacred Music chronologically newest-first
+    items.sort((a, b) => {
+      const tA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+      const tB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+      return tB - tA;
+    });
   } catch (err) {
     console.error('[Home] Failed to load Advent showcase items:', err);
   }
 
-  return items;
+  return items.slice(0, 10);
 }
 
 export default async function Home() {
@@ -114,6 +108,8 @@ export default async function Home() {
     fetchHomepageData(),
     fetchAdventShowcaseItems(),
   ]);
+
+  const currentAdventWeekIndex = getCurrentAdventWeekIndex();
 
   const youtubeUrl = homepageData?.settings?.youtube_url;
   let embedUrl = null;
@@ -133,6 +129,7 @@ export default async function Home() {
         homepageData={homepageData}
         embedUrl={embedUrl}
         adventItems={adventItems}
+        currentAdventWeekIndex={currentAdventWeekIndex}
       />
     </div>
   );

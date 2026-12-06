@@ -36,7 +36,7 @@ interface SacredMusicCatalogClientProps {
 export default function SacredMusicCatalogClient({
   initialItems,
 }: SacredMusicCatalogClientProps) {
-  const [items] = useState<SacredMusicItem[]>(initialItems);
+  const [items, setItems] = useState<SacredMusicItem[]>(initialItems);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSeason, setSelectedSeason] = useState<string>('ALL');
@@ -61,6 +61,22 @@ export default function SacredMusicCatalogClient({
     };
     window.addEventListener('veridu_user_updated', onUserUpdate);
     return () => window.removeEventListener('veridu_user_updated', onUserUpdate);
+  }, []);
+
+  // Silent background refresh so view/download counters & newly published hymns are always fresh
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/sacred-music/list', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.success && Array.isArray(data.items) && data.items.length > 0) {
+          setItems(data.items);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const isAdmin =

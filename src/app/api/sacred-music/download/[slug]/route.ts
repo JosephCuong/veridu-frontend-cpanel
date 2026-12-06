@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
 import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
 import { extractGoogleDriveId } from '@/lib/sacredMusic';
@@ -59,14 +60,27 @@ export async function GET(
 
     const mode = request.nextUrl.searchParams.get('mode') === 'preview' ? 'preview' : 'download';
 
-    // Increment downloads counter only when user triggers download (not mere preview)
+    // Increment downloads counter atomically via SECURITY DEFINER RPC only on actual download (not mere preview)
     let nextDownloads = Number(item.downloads || 0);
     if (mode === 'download') {
-      nextDownloads += 1;
-      await db
-        .from('sacred_music')
-        .update({ downloads: nextDownloads })
-        .eq('id', item.id);
+      const { data: rpcRows, error: rpcErr } = await db.rpc('increment_sacred_music_download', {
+        p_slug: slug,
+      });
+
+      if (!rpcErr && Array.isArray(rpcRows) && rpcRows.length > 0) {
+        nextDownloads = Number(rpcRows[0].downloads || nextDownloads + 1);
+      } else {
+        nextDownloads += 1;
+        await db
+          .from('sacred_music')
+          .update({ downloads: nextDownloads })
+          .eq('id', item.id);
+      }
+
+      try {
+        revalidatePath('/thanh-nhac');
+        revalidatePath(`/thanh-nhac/${slug}`);
+      } catch {}
     }
 
     // Mint short-lived (10 min) signed stream URLs — never expose raw Google Drive links to browser

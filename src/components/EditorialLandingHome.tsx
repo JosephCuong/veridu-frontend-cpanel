@@ -30,12 +30,14 @@ interface EditorialLandingHomeProps {
   homepageData: any;
   embedUrl: string | null;
   adventItems?: AdventShowcaseItem[];
+  currentAdventWeekIndex?: number;
 }
 
 export default function EditorialLandingHome({
   courses,
   homepageData,
   adventItems = [],
+  currentAdventWeekIndex,
 }: EditorialLandingHomeProps) {
   const { t, locale, isEn } = useTranslation();
   const [config, setConfig] = useState(LANDING_MEDIA_CONFIG);
@@ -172,7 +174,10 @@ export default function EditorialLandingHome({
          ══════════════════════════════════════════════════════════════════════════ */}
       {ACTIVE_LITURGICAL_SEASON === 'advent' && (
         <div className="-mt-16 sm:-mt-20 lg:-mt-24">
-          <AdventSeasonSection items={adventItems} />
+          <AdventSeasonSection
+            items={adventItems}
+            initialWeekIndex={currentAdventWeekIndex}
+          />
         </div>
       )}
 

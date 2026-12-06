@@ -25,7 +25,6 @@ import {
   Clock,
   Heart,
   MonitorDown,
-  Sparkles,
 } from 'lucide-react';
 import {
   SEASON_ACCENT_MAP,
@@ -76,6 +75,7 @@ export default function SacredMusicDetailClient({
   const [pdfLoading, setPdfLoading] = useState<'download' | 'preview' | null>(null);
   const [pdfError, setPdfError] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [viewsCount, setViewsCount] = useState<number>(item.views || 0);
   const [downloadsCount, setDownloadsCount] = useState<number>(item.downloads || 0);
   const [copiedLyrics, setCopiedLyrics] = useState(false);
 
@@ -124,6 +124,40 @@ export default function SacredMusicDetailClient({
       }
     };
   }, [downloadGate?.url, downloadGate?.remaining === 0]);
+
+  // Live accurate view tracking (1 increment per browser session + fresh sync for views & downloads)
+  useEffect(() => {
+    let cancelled = false;
+    const sessionKey = `veridu_sm_viewed_${item.slug}`;
+    let alreadyCounted = false;
+    try {
+      alreadyCounted = Boolean(window.sessionStorage.getItem(sessionKey));
+    } catch {}
+
+    const syncStats = async () => {
+      try {
+        const res = await fetch(`/api/sacred-music/view/${encodeURIComponent(item.slug)}`, {
+          method: alreadyCounted ? 'GET' : 'POST',
+          cache: 'no-store',
+        });
+        const data = await res.json().catch(() => null);
+        if (!cancelled && res.ok && data?.success) {
+          if (typeof data.views === 'number') setViewsCount(data.views);
+          if (typeof data.downloads === 'number') setDownloadsCount(data.downloads);
+          if (!alreadyCounted) {
+            try {
+              window.sessionStorage.setItem(sessionKey, '1');
+            } catch {}
+          }
+        }
+      } catch {}
+    };
+
+    syncStats();
+    return () => {
+      cancelled = true;
+    };
+  }, [item.slug]);
 
   const mainEmbedUrl = getYoutubeEmbedUrl(item.youtube_url);
   const karaokeEmbedUrl = getYoutubeEmbedUrl(item.karaoke_youtube_url);
@@ -355,7 +389,7 @@ export default function SacredMusicDetailClient({
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1">
-                  <Eye className="w-4 h-4" /> {item.views} lượt xem
+                  <Eye className="w-4 h-4" /> {viewsCount} lượt xem
                 </span>
                 {item.has_pdf && (
                   <span className="inline-flex items-center gap-1">
@@ -651,7 +685,7 @@ export default function SacredMusicDetailClient({
             <div className="rounded-2xl p-5 bg-[var(--bg-card)] border border-[var(--border-card)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-serif text-base font-bold text-[var(--text-main)] flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <VeriduLyreIcon className="w-4 h-4 text-amber-500" />
                   <span>Chọn Trọn Bộ Thánh Ca {item.liturgical_season}</span>
                 </h2>
                 <Link
