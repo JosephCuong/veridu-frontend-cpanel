@@ -363,3 +363,60 @@ export async function sendAdminNewTranslationAlert(sub: TranslationSubmissionEma
     return { success: false, error: error.message };
   }
 }
+
+export interface ParentUdlNoticeData {
+  parentEmail: string;
+  studentName: string;
+  courseTitle: string;
+  challengeTitle: string;
+  selectedOptionTitle: string;
+  selectedOptionDescription?: string;
+}
+
+/**
+ * Gửi email tóm tắt Thử thách thực hành 7 ngày (Chặng 5 UDL) cho Phụ huynh đồng hành
+ */
+export async function sendParentUdlChallengeNotice(data: ParentUdlNoticeData) {
+  try {
+    const adminEmail = process.env.GMAIL_USER || 'veridu.net@gmail.com';
+    const htmlContent = `
+    <!DOCTYPE html>
+    <html lang="vi">
+    <head><meta charset="utf-8" /></head>
+    <body style="margin:0;padding:24px;background:#120a24;color:#f3e8ff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+      <div style="max-width:600px;margin:0 auto;background:#1e1238;border:1px solid #4c1d95;border-radius:16px;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#3b1764,#5b21b6);padding:24px;text-align:center;border-bottom:3px solid #d97706;">
+          <div style="font-size:24px;color:#fde047;">✝</div>
+          <h1 style="margin:6px 0 4px;font-size:18px;color:#ffffff;">VERIDU E-LEARNING · ĐỒNG HÀNH GIA ĐÌNH</h1>
+          <p style="margin:0;font-size:12px;color:#e9d5ff;">${data.courseTitle}</p>
+        </div>
+        <div style="padding:24px;line-height:1.65;font-size:14px;color:#e2e8f0;">
+          <p style="margin-top:0;">Kính chào Quý Phụ huynh,</p>
+          <p>Em <strong>${data.studentName}</strong> vừa hoàn tất phần học trực tuyến trên hệ thống <strong>VERIDU LMS</strong> và đã chọn thử thách thực hành 7 ngày:</p>
+          <div style="background:#2e1065;border-left:4px solid #f59e0b;border-radius:8px;padding:16px;margin:16px 0;">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#fde047;font-weight:700;">${data.challengeTitle}</div>
+            <div style="font-size:16px;font-weight:700;color:#ffffff;margin:6px 0;">${data.selectedOptionTitle}</div>
+            ${data.selectedOptionDescription ? `<div style="font-size:13px;color:#ddd6fe;">${data.selectedOptionDescription}</div>` : ''}
+          </div>
+          <p style="font-size:13px;color:#cbd5e1;">Kính nhờ Quý Phụ huynh đồng hành, khích lệ con trong tuần và xác nhận cùng Huynh trưởng / Giáo lý viên vào dịp sinh hoạt Chúa Nhật tại giáo xứ.</p>
+          <p style="font-size:12px;color:#a78bfa;font-style:italic;margin-bottom:0;">Lưu ý An toàn số (Safe Environment): Hệ thống không yêu cầu đăng ảnh khuôn mặt cá nhân của các em lên mạng công khai.</p>
+        </div>
+        <div style="background:#140b29;padding:16px;text-align:center;font-size:11px;color:#94a3b8;border-top:1px solid #3b1764;">
+          Hệ Thống Giáo Dục Đức Tin VERIDU · www.cruxveritatis.org
+        </div>
+      </div>
+    </body>
+    </html>
+    `;
+
+    return await dispatchEmail({
+      from: `"VERIDU E-Learning" <${adminEmail}>`,
+      to: data.parentEmail,
+      subject: `[VERIDU LMS] Đồng hành cùng ${data.studentName}: ${data.challengeTitle}`,
+      html: htmlContent,
+    });
+  } catch (error: any) {
+    console.error('[EmailService] Lỗi gửi thông báo thử thách cho phụ huynh:', error);
+    return { success: false, error: error.message };
+  }
+}

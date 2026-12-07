@@ -68,6 +68,13 @@ export async function POST(req: NextRequest) {
       total_duration: course.total_duration || `${course.lessons?.length || 0} Bài Học`,
       certificate_enabled: course.certificate_enabled !== undefined ? Boolean(course.certificate_enabled) : true,
       author_id: auth.user.isAdmin && course.author_id ? course.author_id : auth.user.id,
+      liturgical_theme: course.liturgical_theme || 'gold',
+      target_audience: course.target_audience || null,
+      bible_translation: course.bible_translation || 'CGKPV',
+      learning_outcomes: Array.isArray(course.learning_outcomes) ? course.learning_outcomes : [],
+      workbook_pdf_url: course.workbook_pdf_url || null,
+      teacher_guide_pdf_url: course.teacher_guide_pdf_url || null,
+      badge_config: course.badge_config && typeof course.badge_config === 'object' ? course.badge_config : {},
     };
 
     if (courseId && courseId > 0) {
@@ -128,6 +135,7 @@ export async function POST(req: NextRequest) {
           duration_minutes: Number(lesson.duration_minutes) || 15,
           slug: lesson.slug || `bai-${lIdx + 1}`,
           description: lesson.description || '',
+          is_free_preview: lesson.is_free_preview !== undefined ? Boolean(lesson.is_free_preview) : lIdx === 0,
         };
 
         if (isExistingLesson) {
@@ -184,6 +192,7 @@ export async function POST(req: NextRequest) {
               media_url: section.media_url || '',
               content_html: section.content_html || '',
               quiz_data: Array.isArray(section.quiz_data) ? section.quiz_data : null,
+              section_config: section.section_config && typeof section.section_config === 'object' ? section.section_config : {},
               duration_minutes: Number(section.duration_minutes) || 10,
             };
 

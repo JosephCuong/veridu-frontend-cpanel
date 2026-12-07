@@ -38,6 +38,8 @@ import { getStoredUser, UserProfile } from '@/lib/auth';
 import FloatingFormatToolbar from '@/components/editor/FloatingFormatToolbar';
 import CatholicBlockInserterModal from '@/components/editor/CatholicBlockInserterModal';
 import QuizBankPickerModal from '@/components/editor/QuizBankPickerModal';
+import LmsStageConfigEditor from '@/components/lms/LmsStageConfigEditor';
+import { LmsLiturgicalTheme, LmsSectionConfig, LmsSectionType } from '@/types/lms';
 
 interface QuizItem {
   id: number;
@@ -50,11 +52,12 @@ interface QuizItem {
 interface SectionItem {
   id?: number | string;
   title: string;
-  section_type: 'video' | 'text' | 'pdf' | 'quiz' | 'audio';
+  section_type: LmsSectionType;
   order_index: number;
   media_url?: string;
   content_html?: string;
   quiz_data?: QuizItem[];
+  section_config?: LmsSectionConfig;
   duration_minutes: number;
 }
 
@@ -65,6 +68,7 @@ interface LessonItem {
   description?: string;
   order_index: number;
   duration_minutes: number;
+  is_free_preview?: boolean;
   sections: SectionItem[];
 }
 
@@ -84,6 +88,11 @@ interface CourseItem {
   instructor_avatar: string;
   total_duration: string;
   certificate_enabled: boolean;
+  liturgical_theme?: LmsLiturgicalTheme;
+  target_audience?: string;
+  bible_translation?: string;
+  workbook_pdf_url?: string;
+  teacher_guide_pdf_url?: string;
   lessons: LessonItem[];
 }
 
@@ -262,14 +271,16 @@ function VisualCourseStudioContent() {
           description: l.description || '',
           order_index: l.order_index || lIdx + 1,
           duration_minutes: l.duration_minutes || 15,
+          is_free_preview: l.is_free_preview !== undefined ? Boolean(l.is_free_preview) : lIdx === 0,
           sections: (l.lesson_sections || []).map((s: any, sIdx: number) => ({
             id: s.id,
             title: s.title || `Phần ${sIdx + 1}`,
-            section_type: s.section_type || 'text',
+            section_type: (s.section_type || 'text') as LmsSectionType,
             order_index: s.order_index || sIdx + 1,
             media_url: s.media_url || '',
             content_html: s.content_html || '',
             quiz_data: Array.isArray(s.quiz_data) ? s.quiz_data : [],
+            section_config: s.section_config && typeof s.section_config === 'object' ? s.section_config : {},
             duration_minutes: s.duration_minutes || 10,
           }))
         }));
@@ -290,6 +301,11 @@ function VisualCourseStudioContent() {
           instructor_avatar: raw.instructor_avatar || 'https://lh3.googleusercontent.com/d/1iRz6nIRhfEoV_fbxVTCwW0ApQ87IqHK5',
           total_duration: raw.total_duration || `${mappedLessons.length} Bài Học`,
           certificate_enabled: raw.certificate_enabled ?? true,
+          liturgical_theme: (raw.liturgical_theme || 'gold') as LmsLiturgicalTheme,
+          target_audience: raw.target_audience || '',
+          bible_translation: raw.bible_translation || 'CGKPV',
+          workbook_pdf_url: raw.workbook_pdf_url || '',
+          teacher_guide_pdf_url: raw.teacher_guide_pdf_url || '',
           lessons: mappedLessons
         });
         setSelectedNode({ type: 'course' });
@@ -419,24 +435,30 @@ function VisualCourseStudioContent() {
     setHasUnsavedChanges(true);
   };
 
-  const addSection = (lIdx: number, type: 'video' | 'text' | 'pdf' | 'quiz' | 'audio' = 'text') => {
+  const addSection = (lIdx: number, type: LmsSectionType = 'text') => {
     const lesson = currentCourse.lessons[lIdx];
     const newSecIdx = (lesson.sections?.length || 0) + 1;
     const typeNames: Record<string, string> = {
       video: 'Video Chuyên Đề',
       text: 'Văn Bản Chú Giải',
-      quiz: 'Trắc Nghiệm Củng Cố',
+      quiz: 'Đấu Trường Quiz',
       pdf: 'Tài Liệu Chuyên Khảo',
-      audio: 'Nghe Bài Giảng'
+      audio: 'Nghe Bài Giảng',
+      poll_hook: 'Khởi Động & Thắp Nến',
+      silence_station: 'Trạm Thinh Lặng & Lời Chúa',
+      interactive_video: 'Video Khóa Tua & Giáo Thuyết',
+      udl_challenge: 'Dự Án Thực Hành 7 Ngày (UDL)',
+      closing_prayer: 'Cầu Nguyện Kết & Huy Hiệu',
     };
 
     const newSection: SectionItem = {
-      title: `${lIdx + 1}.${newSecIdx} ${typeNames[type]}`,
+      title: `Chặng ${newSecIdx}: ${typeNames[type] || 'Phần Học'}`,
       section_type: type,
       order_index: newSecIdx,
-      duration_minutes: 10,
+      duration_minutes: type === 'interactive_video' ? 10 : 5,
       content_html: type === 'text' ? '<p class="lead font-serif text-lg">Nhấp trực tiếp để soạn thảo nội dung phần học này.</p>' : '',
       media_url: '',
+      section_config: {},
       quiz_data: type === 'quiz' ? [
         {
           id: Date.now(),
@@ -809,34 +831,66 @@ function VisualCourseStudioContent() {
                     })}
 
                     {/* Add Section Buttons Bar */}
-                    <div className="pt-2 border-t border-stone-800/60 flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider pl-1">+ Thêm phần:</span>
-                      <div className="flex items-center gap-1">
+                    <div className="pt-2 border-t border-stone-800/60 space-y-1.5">
+                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider pl-1 block">+ Thêm chặng LMS 2.0 / Phần học:</span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          onClick={() => addSection(lIdx, 'poll_hook')}
+                          className="px-1.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-500/20 text-purple-200 border border-purple-800/70 text-[10px] transition-colors"
+                          title="Chặng 1: Thăm dò + Video 60s + Thắp nến"
+                        >
+                          🕯️ Khởi động
+                        </button>
+                        <button
+                          onClick={() => addSection(lIdx, 'silence_station')}
+                          className="px-1.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-500/20 text-purple-200 border border-purple-800/70 text-[10px] transition-colors"
+                          title="Chặng 2: Trạm Thinh Lặng 120s"
+                        >
+                          🌙 Thinh lặng
+                        </button>
+                        <button
+                          onClick={() => addSection(lIdx, 'interactive_video')}
+                          className="px-1.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-500/20 text-amber-200 border border-amber-700/70 text-[10px] transition-colors"
+                          title="Chặng 3: Video khóa tua + Pop-up Check + Bảng Ghi Nhớ"
+                        >
+                          🔒 Video COS
+                        </button>
+                        <button
+                          onClick={() => addSection(lIdx, 'quiz')}
+                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-500/20 text-stone-300 hover:text-amber-300 border border-stone-800 text-[10px] transition-colors"
+                          title="Chặng 4: Đấu trường Quiz"
+                        >
+                          ❓ Quiz
+                        </button>
+                        <button
+                          onClick={() => addSection(lIdx, 'udl_challenge')}
+                          className="px-1.5 py-1 rounded-lg bg-indigo-950/60 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-800/70 text-[10px] transition-colors"
+                          title="Chặng 5: Thử thách UDL 7 ngày"
+                        >
+                          🧭 UDL 7 ngày
+                        </button>
+                        <button
+                          onClick={() => addSection(lIdx, 'closing_prayer')}
+                          className="px-1.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-800/70 text-[10px] transition-colors"
+                          title="Chặng 6: Lời nguyện kết & Huy hiệu"
+                        >
+                          🏅 Nguyện kết
+                        </button>
                         <button
                           onClick={() => addSection(lIdx, 'video')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-blue-500/20 text-stone-300 hover:text-blue-300 border border-stone-800 text-[10px] transition-colors"
-                          title="Thêm Video"
+                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-blue-500/20 text-stone-400 border border-stone-800 text-[10px]"
                         >
                           🎬 Video
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'text')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-emerald-500/20 text-stone-300 hover:text-emerald-300 border border-stone-800 text-[10px] transition-colors"
-                          title="Thêm Bài Đọc"
+                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-emerald-500/20 text-stone-400 border border-stone-800 text-[10px]"
                         >
                           📖 Đọc
                         </button>
                         <button
-                          onClick={() => addSection(lIdx, 'quiz')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-500/20 text-stone-300 hover:text-amber-300 border border-stone-800 text-[10px] transition-colors"
-                          title="Thêm Trắc Nghiệm"
-                        >
-                          ❓ Quiz
-                        </button>
-                        <button
                           onClick={() => addSection(lIdx, 'pdf')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-rose-500/20 text-stone-300 hover:text-rose-300 border border-stone-800 text-[10px] transition-colors"
-                          title="Thêm Tài Liệu"
+                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-rose-500/20 text-stone-400 border border-stone-800 text-[10px]"
                         >
                           📑 PDF
                         </button>
@@ -1026,6 +1080,71 @@ function VisualCourseStudioContent() {
                   </div>
                 </div>
 
+                {/* LMS 2.0 Liturgical Metadata & Workbook PDFs */}
+                <div className="md:col-span-2 p-5 rounded-2xl border border-purple-800/60 bg-purple-950/25 space-y-4">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-purple-300">
+                    Cấu Hình VERIDU LMS 2.0 (Màu Phụng Vụ, Đối Tượng &amp; Học Liệu PDF)
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="space-y-1">
+                      <label className="text-[11px] text-stone-400 font-medium">Màu Phụng Vụ Giao Diện</label>
+                      <select
+                        value={currentCourse.liturgical_theme || 'gold'}
+                        onChange={(e) => {
+                          setCurrentCourse(prev => ({ ...prev, liturgical_theme: e.target.value as LmsLiturgicalTheme }));
+                          setHasUnsavedChanges(true);
+                        }}
+                        className="w-full px-3 py-1.5 rounded-lg bg-stone-950 border border-stone-700 text-xs text-stone-200"
+                      >
+                        <option value="gold">Vàng Kim Chuẩn VERIDU</option>
+                        <option value="advent_purple">Tím Mùa Vọng (Hy Vọng)</option>
+                        <option value="lent_purple">Tím Mùa Chay</option>
+                        <option value="easter_gold">Trắng Vàng Phục Sinh</option>
+                        <option value="ordinary_green">Xanh Thường Niên</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] text-stone-400 font-medium">Đối Tượng Học Viên</label>
+                      <input
+                        type="text"
+                        value={currentCourse.target_audience || ''}
+                        onChange={(e) => {
+                          setCurrentCourse(prev => ({ ...prev, target_audience: e.target.value }));
+                          setHasUnsavedChanges(true);
+                        }}
+                        placeholder="VD: Ngành Nghĩa Sĩ (13–15 tuổi)"
+                        className="w-full px-3 py-1.5 rounded-lg bg-stone-950 border border-stone-700 text-xs text-stone-200"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] text-stone-400 font-medium">Bản Dịch Kinh Thánh</label>
+                      <input
+                        type="text"
+                        value={currentCourse.bible_translation || 'CGKPV'}
+                        onChange={(e) => {
+                          setCurrentCourse(prev => ({ ...prev, bible_translation: e.target.value }));
+                          setHasUnsavedChanges(true);
+                        }}
+                        placeholder="CGKPV"
+                        className="w-full px-3 py-1.5 rounded-lg bg-stone-950 border border-stone-700 text-xs text-stone-200"
+                      />
+                    </div>
+                    <div className="sm:col-span-3 space-y-1">
+                      <label className="text-[11px] text-stone-400 font-medium">Link Sổ Tay Học Viên PDF (cdn.thapgia.com)</label>
+                      <input
+                        type="text"
+                        value={currentCourse.workbook_pdf_url || ''}
+                        onChange={(e) => {
+                          setCurrentCourse(prev => ({ ...prev, workbook_pdf_url: e.target.value }));
+                          setHasUnsavedChanges(true);
+                        }}
+                        placeholder="https://cdn.thapgia.com/lms/..."
+                        className="w-full px-3 py-1.5 rounded-lg bg-stone-950 border border-stone-700 text-xs font-mono text-stone-200"
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {/* Certificate Toggle */}
                 <div className="md:col-span-2 flex items-center justify-between p-4 rounded-2xl border border-stone-800 bg-stone-900/40">
                   <div className="flex items-center gap-3">
@@ -1206,23 +1325,28 @@ function VisualCourseStudioContent() {
               </div>
 
               {/* Section Type Switcher Tabs */}
-              <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-stone-900/80 border border-stone-800">
+              <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-stone-900/80 border border-stone-800">
                 {[
-                  { id: 'video', label: '🎬 Video', desc: 'YouTube, Facebook, Drive, MP4' },
-                  { id: 'text', label: '📖 Bài Đọc / Text', desc: 'Live Visual Canvas WYSIWYG' },
-                  { id: 'quiz', label: '❓ Trắc Nghiệm / Quiz', desc: 'Drip-Quiz & Ngân Hàng 230 Câu' },
-                  { id: 'pdf', label: '📑 Tài Liệu / PDF', desc: 'Nhúng văn kiện & file Drive' },
-                  { id: 'audio', label: '🎧 Âm Thanh / Audio', desc: 'Bài giảng & podcast' },
+                  { id: 'poll_hook', label: '🕯️ Khởi Động' },
+                  { id: 'silence_station', label: '🌙 Thinh Lặng' },
+                  { id: 'interactive_video', label: '🔒 Video COS' },
+                  { id: 'quiz', label: '❓ Quiz' },
+                  { id: 'udl_challenge', label: '🧭 UDL 7 Ngày' },
+                  { id: 'closing_prayer', label: '🏅 Nguyện Kết' },
+                  { id: 'video', label: '🎬 Video Thường' },
+                  { id: 'text', label: '📖 Bài Đọc' },
+                  { id: 'pdf', label: '📑 PDF' },
+                  { id: 'audio', label: '🎧 Audio' },
                 ].map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => {
                       const newLessons = [...currentCourse.lessons];
-                      newLessons[selectedNode.lessonIndex].sections[selectedNode.sectionIndex].section_type = tab.id as any;
+                      newLessons[selectedNode.lessonIndex].sections[selectedNode.sectionIndex].section_type = tab.id as LmsSectionType;
                       setCurrentCourse(prev => ({ ...prev, lessons: newLessons }));
                       setHasUnsavedChanges(true);
                     }}
-                    className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-semibold transition-all text-center ${
+                    className={`py-1.5 px-3 rounded-xl text-xs font-semibold transition-all text-center ${
                       activeSection.section_type === tab.id
                         ? 'bg-amber-500 text-stone-950 font-bold shadow-md shadow-amber-500/20'
                         : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
@@ -1232,6 +1356,29 @@ function VisualCourseStudioContent() {
                   </button>
                 ))}
               </div>
+
+              {/* ─── LMS 2.0 INTERACTIVE STAGE CONFIG EDITOR ───────────────── */}
+              {['poll_hook', 'silence_station', 'interactive_video', 'udl_challenge', 'closing_prayer'].includes(
+                activeSection.section_type
+              ) && (
+                <LmsStageConfigEditor
+                  sectionType={activeSection.section_type}
+                  mediaUrl={activeSection.media_url || ''}
+                  config={activeSection.section_config || {}}
+                  onMediaUrlChange={(url) => {
+                    const newLessons = [...currentCourse.lessons];
+                    newLessons[selectedNode.lessonIndex].sections[selectedNode.sectionIndex].media_url = url;
+                    setCurrentCourse((prev) => ({ ...prev, lessons: newLessons }));
+                    setHasUnsavedChanges(true);
+                  }}
+                  onConfigChange={(nextConfig) => {
+                    const newLessons = [...currentCourse.lessons];
+                    newLessons[selectedNode.lessonIndex].sections[selectedNode.sectionIndex].section_config = nextConfig;
+                    setCurrentCourse((prev) => ({ ...prev, lessons: newLessons }));
+                    setHasUnsavedChanges(true);
+                  }}
+                />
+              )}
 
               {/* ─── SECTION TYPE: VIDEO ────────────────────────────────────── */}
               {activeSection.section_type === 'video' && (

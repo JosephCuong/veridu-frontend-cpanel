@@ -120,11 +120,19 @@ export interface RelatedItem {
   url: string;
 }
 
+import {
+  CourseLearningOutcome,
+  LmsLiturgicalTheme,
+  LmsSectionConfig,
+  LmsSectionType,
+  SectionProgressState,
+} from '@/types/lms';
+
 export interface LessonSection {
   id: number | string;
   lessonId: number | string;
   title: string;
-  sectionType: 'video' | 'text' | 'pdf' | 'quiz' | 'audio';
+  sectionType: LmsSectionType;
   orderIndex: number;
   mediaUrl?: string;
   contentHtml?: string;
@@ -139,6 +147,7 @@ export interface LessonSection {
     explain?: string;
     [key: string]: any;
   }>;
+  sectionConfig?: LmsSectionConfig;
   durationMinutes?: number;
   duration?: string;
   isCompleted?: boolean;
@@ -161,6 +170,7 @@ export interface Lesson {
   prayer?: string;
   durationMinutes?: number;
   duration?: string;
+  isFreePreview?: boolean;
   isCompleted?: boolean;
   sections?: LessonSection[];
 }
@@ -181,6 +191,13 @@ export interface Course {
   duration?: string;
   total_duration?: string;
   certificate_enabled?: boolean;
+  liturgical_theme?: LmsLiturgicalTheme;
+  target_audience?: string;
+  bible_translation?: string;
+  learning_outcomes?: CourseLearningOutcome[];
+  workbook_pdf_url?: string;
+  teacher_guide_pdf_url?: string;
+  badge_config?: Record<string, any>;
   lessonsCount?: number;
   totalLessons?: number;
   lessons?: Lesson[];
@@ -776,11 +793,12 @@ export async function fetchCourseBySlug(slug: string): Promise<CourseDetail | nu
         id: s.id,
         lessonId: l.id,
         title: s.title,
-        sectionType: s.section_type || 'text',
+        sectionType: (s.section_type || 'text') as LmsSectionType,
         orderIndex: s.order_index || 1,
         mediaUrl: s.media_url || '',
         contentHtml: s.content_html || '',
         quizData: Array.isArray(s.quiz_data) ? s.quiz_data : undefined,
+        sectionConfig: s.section_config && typeof s.section_config === 'object' ? s.section_config : undefined,
         durationMinutes: s.duration_minutes || 10,
         duration: `${s.duration_minutes || 10} phút`,
         isCompleted: false,
@@ -803,6 +821,7 @@ export async function fetchCourseBySlug(slug: string): Promise<CourseDetail | nu
         prayer: l.prayer || '',
         durationMinutes: l.duration_minutes || 15,
         duration: l.duration || `${l.duration_minutes || 15} phút`,
+        isFreePreview: l.is_free_preview !== undefined ? Boolean(l.is_free_preview) : idx === 0,
         sections: mappedSections,
       };
     });
@@ -823,6 +842,13 @@ export async function fetchCourseBySlug(slug: string): Promise<CourseDetail | nu
       duration: data.total_duration || data.duration || `${mappedLessons.length} Bài Học`,
       total_duration: data.total_duration || data.duration || `${mappedLessons.length} Bài Học`,
       certificate_enabled: data.certificate_enabled ?? true,
+      liturgical_theme: (data.liturgical_theme || 'gold') as LmsLiturgicalTheme,
+      target_audience: data.target_audience || undefined,
+      bible_translation: data.bible_translation || 'CGKPV',
+      learning_outcomes: Array.isArray(data.learning_outcomes) ? data.learning_outcomes : [],
+      workbook_pdf_url: data.workbook_pdf_url || undefined,
+      teacher_guide_pdf_url: data.teacher_guide_pdf_url || undefined,
+      badge_config: data.badge_config && typeof data.badge_config === 'object' ? data.badge_config : undefined,
       lessonsCount: mappedLessons.length,
       totalLessons: mappedLessons.length,
       lessons: mappedLessons,
@@ -839,6 +865,7 @@ export interface UserCourseProgressData {
   progressPercent: number;
   completedSections: Array<number | string>;
   completedLessons: Array<number | string>;
+  sectionStates?: Record<string, SectionProgressState>;
   currentLessonId?: number | string;
   currentSectionId?: number | string;
   isCertified?: boolean;
@@ -863,6 +890,7 @@ export async function fetchUserCourseProgress(courseId: number | string, userId?
       progressPercent: data.progress_percent || 0,
       completedSections: Array.isArray(data.completed_sections) ? data.completed_sections : [],
       completedLessons: Array.isArray(data.completed_lessons) ? data.completed_lessons : [],
+      sectionStates: data.section_states && typeof data.section_states === 'object' ? data.section_states : {},
       currentLessonId: data.current_lesson_id,
       currentSectionId: data.current_section_id,
       isCertified: !!data.is_certified,
@@ -879,6 +907,7 @@ export async function saveUserSectionProgress({
   lessonId,
   sectionId,
   totalSectionsCount,
+  sectionStatePatch,
   isCompleted = true,
 }: {
   userId?: string | number;
@@ -886,6 +915,7 @@ export async function saveUserSectionProgress({
   lessonId: number | string;
   sectionId: number | string;
   totalSectionsCount: number;
+  sectionStatePatch?: Partial<SectionProgressState>;
   isCompleted?: boolean;
 }): Promise<UserCourseProgressData | null> {
 
@@ -899,22 +929,38 @@ export async function saveUserSectionProgress({
       completedSections = [...completedSections, sectionId];
     }
 
+    const existingStates = existing?.sectionStates || {};
+    const secKey = String(sectionId);
+    const mergedStates = sectionStatePatch
+      ? {
+          ...existingStates,
+          [secKey]: {
+            ...(existingStates[secKey] || {}),
+            ...sectionStatePatch,
+            updatedAt: new Date().toISOString(),
+          },
+        }
+      : existingStates;
+
     const calculatedPercent = totalSectionsCount > 0
       ? Math.min(100, Math.round((completedSections.length / totalSectionsCount) * 100))
       : 0;
 
+    const nowIso = new Date().toISOString();
     const payload = {
       user_id: uid,
-      course_id: courseId,
+      course_id: Number(courseId),
       completed_sections: completedSections,
-      current_lesson_id: lessonId,
-      current_section_id: sectionId,
+      section_states: mergedStates,
+      current_lesson_id: Number(lessonId),
+      current_section_id: Number(sectionId),
       progress_percent: calculatedPercent,
       is_certified: calculatedPercent >= 100,
-      updated_at: new Date().toISOString(),
+      last_accessed_at: nowIso,
+      updated_at: nowIso,
     };
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('user_course_progress')
       .upsert(payload, { onConflict: 'user_id,course_id' })
       .select()
@@ -929,7 +975,10 @@ export async function saveUserSectionProgress({
       userId: uid,
       progressPercent: calculatedPercent,
       completedSections,
-      completedLessons: (data && Array.isArray(data.completed_lessons)) ? data.completed_lessons : [],
+      completedLessons: existing?.completedLessons || [],
+      sectionStates: mergedStates,
+      currentLessonId: lessonId,
+      currentSectionId: sectionId,
       isCertified: calculatedPercent >= 100,
     };
   } catch (e) {
