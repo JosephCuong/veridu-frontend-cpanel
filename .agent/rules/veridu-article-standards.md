@@ -1,6 +1,7 @@
 ---
+trigger: glob
 description: Quy chuẩn kiến trúc HTML, bố cục và hệ thống class bài viết học thuật VERIDU (Crux Veritatis)
-globs: ["src/app/**", "src/lib/**", "*.md", "scratch/**"]
+globs: "**/src/app/**, **/src/lib/**, *.md, **/scratch/**"
 ---
 
 # VERIDU Scholarly Article Standard Rule
