@@ -39,7 +39,7 @@ export interface PollHookConfig {
   kerygmaTranscript?: string;
   ritualAction?: {
     type: 'light_advent_candle' | 'confirm_pledge';
-    candleNumber?: number; // 1..4
+    candleNumber?: number; // 1..5 (5 = White Christ Candle in center)
     candleName?: string;
     buttonLabel?: string;
     litMessage?: string;
@@ -90,6 +90,7 @@ export interface InteractiveVideoConfig {
   studyGuideRows?: StudyGuideRow[];
   visualExplorer?: {
     type: 'advent_wreath_interactive' | 'none';
+    candleNumber?: number;
     title?: string;
     caption?: string;
   };

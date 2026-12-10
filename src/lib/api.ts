@@ -168,6 +168,7 @@ export interface Lesson {
   lessonType?: string;
   scripture?: string;
   prayer?: string;
+  documentUrl?: string;
   durationMinutes?: number;
   duration?: string;
   isFreePreview?: boolean;
@@ -819,6 +820,7 @@ export async function fetchCourseBySlug(slug: string): Promise<CourseDetail | nu
         lessonType: l.type || l.lesson_type || 'reading',
         scripture: l.scripture || '',
         prayer: l.prayer || '',
+        documentUrl: l.document_url || '',
         durationMinutes: l.duration_minutes || 15,
         duration: l.duration || `${l.duration_minutes || 15} phút`,
         isFreePreview: l.is_free_preview !== undefined ? Boolean(l.is_free_preview) : idx === 0,

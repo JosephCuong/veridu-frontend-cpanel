@@ -205,7 +205,12 @@ export default function PollHookStage({
           <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-[var(--border-card)] shadow-xl">
             <video src={config.introVideoUrl} controls playsInline className="w-full h-full object-contain" />
           </div>
-        ) : null}
+        ) : (
+          <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-500 text-[11px] font-serif flex items-center gap-2">
+            <Video className="w-3.5 h-3.5 shrink-0" />
+            <span>Video tình huống 60 giây hiện chưa được cập nhật — mời bạn đọc câu chuyện tình huống bên dưới.</span>
+          </div>
+        )}
 
         {config.introScenarioText && (
           <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] space-y-1.5">
@@ -229,10 +234,15 @@ export default function PollHookStage({
                 “{config.kerygmaTranscript}”
               </blockquote>
             )}
-            {config.kerygmaAudioUrl && (
+            {config.kerygmaAudioUrl ? (
               <div className="flex items-center gap-3 pt-1">
                 <Headphones className="w-4 h-4 text-amber-500 shrink-0" />
                 <audio src={config.kerygmaAudioUrl} controls className="w-full h-9" />
+              </div>
+            ) : (
+              <div className="text-[11px] font-serif italic text-[var(--text-muted)] flex items-center gap-1.5 pt-1">
+                <Headphones className="w-3.5 h-3.5 text-amber-500/70" />
+                <span>Audio lời dẫn Kerygma đang được cập nhật.</span>
               </div>
             )}
           </div>

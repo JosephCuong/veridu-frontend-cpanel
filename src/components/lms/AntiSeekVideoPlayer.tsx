@@ -506,18 +506,22 @@ export default function AntiSeekVideoPlayer({
   // Empty / Pending video URL state (graceful fallback before author uploads YouTube Unlisted)
   if (engine === 'empty') {
     return (
-      <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-br from-[#1B1035] to-[#0F172A] p-8 text-center space-y-4 shadow-xl">
-        <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-400">
-          <Play className="w-8 h-8" />
+      <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-br from-[#1B1035] to-[#0F172A] p-7 sm:p-8 text-center space-y-4 shadow-xl">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-wider">
+          <AlertTriangle className="w-3.5 h-3.5" />
+          <span>Dữ liệu Video bài giảng chưa được cập nhật</span>
+        </div>
+        <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-400">
+          <Play className="w-7 h-7" />
         </div>
         <div className="space-y-1.5 max-w-lg mx-auto">
-          <h4 className="font-serif font-bold text-lg text-white">{title}</h4>
-          <p className="text-xs sm:text-sm text-purple-200/80 font-serif">
-            Video bài giảng YouTube Unlisted đang được gắn liên kết trong Studio. Bạn vẫn có thể xem
-            đầy đủ kịch bản phân đoạn, Vòng lá Mùa Vọng tương tác và Bảng Ghi Nhớ 3 cột ngay bên dưới.
+          <h4 className="font-serif font-bold text-base sm:text-lg text-white">{title}</h4>
+          <p className="text-xs sm:text-sm text-purple-200/85 font-serif leading-relaxed">
+            Video bài giảng 9 phút (YouTube Unlisted khóa tua) cho phần này đang được hoàn thiện và cập nhật.
+            Bạn vẫn có thể học đầy đủ qua <strong>Dàn ý 3 phân đoạn</strong>, <strong>Vòng lá Mùa Vọng tương tác</strong> và <strong>Bảng Ghi Nhớ 3 cột</strong> ngay bên dưới.
           </p>
         </div>
-        {!videoCompleted && (
+        {!videoCompleted ? (
           <button
             type="button"
             onClick={() => {
@@ -525,11 +529,16 @@ export default function AntiSeekVideoPlayer({
               setVideoCompleted(true);
               onVideoCompleted?.();
             }}
-            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs transition cursor-pointer inline-flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs transition cursor-pointer inline-flex items-center gap-2 shadow-lg shadow-amber-500/20"
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>Xác Nhận Đã Đọc Kịch Bản Bài Giảng (Tạm thời khi chưa có Video)</span>
+            <span>Xác Nhận Đã Đọc Nội Dung Bài Giảng →</span>
           </button>
+        ) : (
+          <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-serif font-bold">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>Đã xác nhận hoàn thành Chặng 3 — Bạn có thể sang Chặng 4 (Quiz).</span>
+          </div>
         )}
       </div>
     );

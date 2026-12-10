@@ -58,6 +58,13 @@ const SYMBOL_DETAILS: Record<
       'Chiêm ngắm lời “Xin Vâng” của Đức Trinh Nữ Maria và sứ điệp yêu thương từ trời cao trước ngưỡng cửa Đêm Thánh Giáng Sinh.',
     refText: 'Lc 1:26–38 (CGKPV)',
   },
+  candle5: {
+    title: 'Ngọn Nến Trắng Trung Tâm — Ngọn Nến Chúa Kitô',
+    subtitle: 'Đêm Vọng Giáng Sinh (24/12) · EMMANUEL',
+    description:
+      'Đặt ở chính giữa vòng lá, bừng sáng trong Đêm Thánh loan báo Đức Giêsu Kitô — Ánh Sáng Thế Gian, Thiên Chúa ở cùng chúng ta.',
+    refText: 'Lc 2:1–14 (CGKPV) • GLHTCG 525',
+  },
 };
 
 export default function AdventWreathInteractive({
@@ -68,7 +75,9 @@ export default function AdventWreathInteractive({
   buttonLabel = 'Thắp Ngọn Nến Hy Vọng',
   litMessage = 'Ngọn Nến Hy Vọng đã bừng sáng! Bạn đã sẵn sàng bước vào Trạm Thinh Lặng.',
 }: AdventWreathInteractiveProps) {
-  const [selectedSymbol, setSelectedSymbol] = useState<string>('candle1');
+  const [selectedSymbol, setSelectedSymbol] = useState<string>(
+    targetCandle >= 1 && targetCandle <= 5 ? `candle${targetCandle}` : 'candle1'
+  );
   const activeDetail = SYMBOL_DETAILS[selectedSymbol] || SYMBOL_DETAILS.candle1;
 
   const candles = [
@@ -78,9 +87,11 @@ export default function AdventWreathInteractive({
     { num: 4, cx: 285, cy: 132, color: '#7E22CE', top: '#C084FC', key: 'candle4', label: '4 · Tình Yêu' },
   ];
 
+  const showChristCandle = targetCandle === 5 || mode === 'explorer';
   const isCandleLit = (num: number) => {
     if (mode === 'explorer') return num <= targetCandle;
-    return isLit && num <= targetCandle;
+    if (num < targetCandle) return true; // previous weeks' candles already lit!
+    return isLit && num === targetCandle;
   };
 
   return (
@@ -92,7 +103,9 @@ export default function AdventWreathInteractive({
           </span>
           <h4 className="font-serif font-bold text-base sm:text-lg text-white mt-0.5">
             {mode === 'ritual_light'
-              ? 'Vòng Lá Mùa Vọng — Thắp Ngọn Nến Thứ Nhất'
+              ? targetCandle === 5
+                ? 'Vòng Lá Năm Nến — Thắp Ngọn Nến Trắng Chúa Kitô (Đêm Vọng 24/12)'
+                : `Vòng Lá Mùa Vọng — Thắp Ngọn Nến Thứ ${targetCandle}`
               : 'Chạm vào từng chi tiết trên Vòng Lá để giải mã biểu tượng'}
           </h4>
         </div>
@@ -266,6 +279,60 @@ export default function AdventWreathInteractive({
                 </g>
               );
             })}
+            {/* Central White Christ Candle (Candle #5 for Christmas Eve Capstone) */}
+            {showChristCandle && (() => {
+              const lit5 = isCandleLit(5);
+              const isSelected5 = mode === 'explorer' && selectedSymbol === 'candle5';
+              return (
+                <g
+                  onClick={() => {
+                    if (mode === 'explorer') setSelectedSymbol('candle5');
+                    else if (targetCandle === 5 && !isLit && onLightCandle) onLightCandle();
+                  }}
+                  className={mode === 'explorer' || (targetCandle === 5 && !isLit) ? 'cursor-pointer' : ''}
+                >
+                  <ellipse cx={200} cy={176} rx="22" ry="7" fill="#D97706" stroke="#FEF08A" strokeWidth="1.2" />
+                  <rect
+                    x={185}
+                    y={92}
+                    width="30"
+                    height="82"
+                    rx="5"
+                    fill="#F8FAFC"
+                    stroke={isSelected5 ? '#FDE047' : '#FDE68A'}
+                    strokeWidth={isSelected5 ? '2.5' : '1.4'}
+                  />
+                  <ellipse cx={200} cy={93} rx="15" ry="4" fill="#FFFFFF" />
+                  <line x1={200} y1={92} x2={200} y2={82} stroke="#1F2937" strokeWidth="2.2" />
+                  {lit5 && (
+                    <g>
+                      <circle cx={200} cy={66} r="40" fill="url(#flameHalo)">
+                        <animate attributeName="r" values="34;42;36" dur="2s" repeatCount="indefinite" />
+                      </circle>
+                      <path
+                        d="M 200 46 C 211 61 212 74 200 81 C 188 74 189 61 200 46 Z"
+                        fill="#F59E0B"
+                      />
+                      <path
+                        d="M 200 56 C 205.5 66 205.5 74 200 79 C 194.5 74 194.5 66 200 56 Z"
+                        fill="#FEF9C3"
+                      />
+                    </g>
+                  )}
+                  <text
+                    x={200}
+                    y={140}
+                    textAnchor="middle"
+                    fontSize="14"
+                    fontWeight="900"
+                    fill="#B45309"
+                    fontFamily="Georgia, serif"
+                  >
+                    ✝
+                  </text>
+                </g>
+              );
+            })()}
           </svg>
 
           {mode === 'ritual_light' && (
@@ -300,6 +367,7 @@ export default function AdventWreathInteractive({
                 { key: 'candle2', label: 'Nến 2' },
                 { key: 'candle3', label: 'Nến 3 (Hồng)' },
                 { key: 'candle4', label: 'Nến 4' },
+                { key: 'candle5', label: 'Nến Chúa Kitô' },
               ].map((btn) => (
                 <button
                   key={btn.key}

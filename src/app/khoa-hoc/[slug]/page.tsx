@@ -659,16 +659,20 @@ export default function CoursePlayerPage() {
                 />
               </div>
 
-              {/* Downloadable Workbook PDF Shortcut */}
-              {course.workbook_pdf_url && (
+              {/* Downloadable Workbook PDF Shortcut (prefers active lesson's own PDF) */}
+              {(activeLesson?.documentUrl || course.workbook_pdf_url) && (
                 <a
-                  href={course.workbook_pdf_url}
+                  href={activeLesson?.documentUrl || course.workbook_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full px-3 py-2 rounded-xl bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-purple-400 text-[11px] font-serif font-bold flex items-center justify-center gap-1.5 transition"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Tải Sổ Tay Học Viên (PDF A4)</span>
+                  <span>
+                    {activeLesson?.documentUrl
+                      ? `Tải Sổ Tay Học Viên — Bài ${activeLesson.orderNumber || activeLessonIndex + 1} (PDF)`
+                      : 'Tải Sổ Tay Học Viên (PDF A4)'}
+                  </span>
                 </a>
               )}
 

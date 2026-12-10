@@ -221,7 +221,10 @@ export default function InteractiveVideoStage({
 
       {/* Interactive Advent Wreath Explorer */}
       {activeSubTab === 'explorer' && config.visualExplorer?.type === 'advent_wreath_interactive' && (
-        <AdventWreathInteractive mode="explorer" targetCandle={1} />
+        <AdventWreathInteractive
+          mode="explorer"
+          targetCandle={config.visualExplorer.candleNumber || 1}
+        />
       )}
 
       {/* Optional Supplemental Rich HTML Notes */}

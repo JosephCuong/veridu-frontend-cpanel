@@ -188,10 +188,15 @@ export default function SilenceStationStage({
           <h3 className="font-serif font-bold text-base sm:text-lg text-amber-300">
             Công Bố Lời Chúa — {config.scriptureReference}
           </h3>
-          {config.scriptureAudioUrl && (
+          {config.scriptureAudioUrl ? (
             <span className="inline-flex items-center gap-1.5 text-xs text-purple-200 font-serif">
               <Volume2 className="w-4 h-4 text-amber-400" />
               <span>Nghe công bố song song</span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-purple-300/75 font-serif italic">
+              <Volume2 className="w-3.5 h-3.5 text-amber-400/70" />
+              <span>Audio công bố Lời Chúa đang được cập nhật</span>
             </span>
           )}
         </div>
