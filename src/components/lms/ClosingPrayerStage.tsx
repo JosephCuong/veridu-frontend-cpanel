@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Award, Calendar, CheckCircle2, Flame, Sparkles, Volume2, ArrowRight, Loader2 } from 'lucide-react';
+import { Award, Calendar, CheckCircle2, Volume2, ArrowRight, Loader2 } from 'lucide-react';
+import {
+  VeriduCandleIcon,
+  VeriduCrossIcon,
+  VeriduStarIcon,
+} from '@/components/icons/VeriduIcons';
 import { ClosingPrayerConfig, SectionProgressState } from '@/types/lms';
 
 interface ClosingPrayerStageProps {
@@ -68,8 +73,8 @@ export default function ClosingPrayerStage({
       {/* Closing Liturgical Prayer Box */}
       <div className="p-6 sm:p-9 rounded-3xl bg-gradient-to-br from-[#231144] via-[#1B0E35] to-[#130A26] border-2 border-amber-500/50 text-center space-y-5 shadow-2xl">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{config.ritualNote || 'Nghi Thức Kết Thúc Bài Học • Làm Dấu Thánh Giá'}</span>
+          <VeriduCrossIcon className="w-3.5 h-3.5" />
+          <span>{config.ritualNote || 'Nghi Thức Kết Thúc • Làm Dấu Thánh Giá'}</span>
         </div>
 
         <blockquote className="font-serif italic text-base sm:text-xl text-stone-100 leading-[1.9] max-w-2xl mx-auto">
@@ -119,8 +124,10 @@ export default function ClosingPrayerStage({
                 : 'bg-slate-800 text-slate-500 border-slate-700'
             }`}
           >
-            {config.badge.icon === 'candle_hope' ? (
-              <Flame className="w-10 h-10" />
+            {config.badge.icon === 'star_veritas' ? (
+              <VeriduStarIcon className="w-10 h-10" />
+            ) : config.badge.icon?.startsWith('candle_') ? (
+              <VeriduCandleIcon lit={prayed} className="w-10 h-10" />
             ) : (
               <Award className="w-10 h-10" />
             )}
@@ -150,7 +157,7 @@ export default function ClosingPrayerStage({
           <div className="p-5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-400 font-mono">
               <Calendar className="w-4 h-4" />
-              <span>Kết Nối Cộng Đoàn Thực (Blended Learning)</span>
+              <span>Đồng Hành Tại Giáo Xứ</span>
             </div>
             <p className="text-xs sm:text-sm font-serif text-[var(--text-muted)] leading-relaxed">
               {config.parishMeetupNote}

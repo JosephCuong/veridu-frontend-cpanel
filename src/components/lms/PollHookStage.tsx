@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BarChart3, CheckCircle2, Headphones, Sparkles, Video, Volume2 } from 'lucide-react';
+import { BarChart3, CheckCircle2, Headphones, Video } from 'lucide-react';
+import { VeriduStarIcon } from '@/components/icons/VeriduIcons';
 import { PollHookConfig, SectionProgressState } from '@/types/lms';
 import AdventWreathInteractive from './AdventWreathInteractive';
 import { extractYouTubeVideoId } from './AntiSeekVideoPlayer';
@@ -107,7 +108,7 @@ export default function PollHookStage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-400 font-mono text-[10px] font-bold uppercase tracking-wider">
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>Hoạt Động 1.1 • Thăm Dò Nhanh 1 Chạm</span>
+            <span>Thăm Dò Nhanh</span>
           </span>
           {selectedOption && (
             <span className="text-[11px] font-mono text-[var(--text-muted)]">
@@ -187,7 +188,7 @@ export default function PollHookStage({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-500 font-mono text-[10px] font-bold uppercase tracking-wider">
             <Video className="w-3.5 h-3.5" />
-            <span>Hoạt Động 1.2 • Tình Huống Cuộc Sống &amp; Dẫn Nhập Kerygma</span>
+            <span>Tình Huống Cuộc Sống</span>
           </span>
         </div>
 
@@ -226,8 +227,8 @@ export default function PollHookStage({
         {(config.kerygmaAudioUrl || config.kerygmaTranscript) && (
           <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-purple-500/5 to-transparent border-l-4 border-amber-500 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500 font-mono">
-              <Sparkles className="w-4 h-4" />
-              <span>Lời Dẫn Kerygma (Tin Vui Mở Đầu)</span>
+              <VeriduStarIcon className="w-4 h-4" />
+              <span>Sứ Điệp Mở Đầu</span>
             </div>
             {config.kerygmaTranscript && (
               <blockquote className="font-serif italic text-sm sm:text-base text-[var(--text-main)] leading-relaxed">
@@ -242,7 +243,7 @@ export default function PollHookStage({
             ) : (
               <div className="text-[11px] font-serif italic text-[var(--text-muted)] flex items-center gap-1.5 pt-1">
                 <Headphones className="w-3.5 h-3.5 text-amber-500/70" />
-                <span>Audio lời dẫn Kerygma đang được cập nhật.</span>
+                <span>Audio sứ điệp đang được cập nhật.</span>
               </div>
             )}
           </div>

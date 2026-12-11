@@ -439,20 +439,20 @@ function VisualCourseStudioContent() {
     const lesson = currentCourse.lessons[lIdx];
     const newSecIdx = (lesson.sections?.length || 0) + 1;
     const typeNames: Record<string, string> = {
-      video: 'Video Chuyên Đề',
-      text: 'Văn Bản Chú Giải',
-      quiz: 'Đấu Trường Quiz',
-      pdf: 'Tài Liệu Chuyên Khảo',
-      audio: 'Nghe Bài Giảng',
-      poll_hook: 'Khởi Động & Thắp Nến',
-      silence_station: 'Trạm Thinh Lặng & Lời Chúa',
-      interactive_video: 'Video Khóa Tua & Giáo Thuyết',
-      udl_challenge: 'Dự Án Thực Hành 7 Ngày (UDL)',
-      closing_prayer: 'Cầu Nguyện Kết & Huy Hiệu',
+      video: 'VERITAS · Video Bài Giảng',
+      text: 'VERITAS · Bài Đọc',
+      quiz: 'VERITAS · Ôn Tập Chân Lý',
+      pdf: 'Tài Liệu PDF',
+      audio: 'Audio Suy Niệm',
+      poll_hook: 'VIA · Khởi Hành',
+      silence_station: 'VIA · Lắng Nghe Lời Chúa',
+      interactive_video: 'VERITAS · Khám Phá Giáo Lý',
+      udl_challenge: 'VITA · Thực Hành Sống Đạo',
+      closing_prayer: 'VITA · Cầu Nguyện & Sai Đi',
     };
 
     const newSection: SectionItem = {
-      title: `Chặng ${newSecIdx}: ${typeNames[type] || 'Phần Học'}`,
+      title: typeNames[type] || `Phần ${newSecIdx}`,
       section_type: type,
       order_index: newSecIdx,
       duration_minutes: type === 'interactive_video' ? 10 : 5,
@@ -832,67 +832,61 @@ function VisualCourseStudioContent() {
 
                     {/* Add Section Buttons Bar */}
                     <div className="pt-2 border-t border-stone-800/60 space-y-1.5">
-                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider pl-1 block">+ Thêm chặng LMS 2.0 / Phần học:</span>
+                      <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider pl-1 block">+ Thêm chặng (VIA · VERITAS · VITA):</span>
                       <div className="flex flex-wrap items-center gap-1">
                         <button
                           onClick={() => addSection(lIdx, 'poll_hook')}
-                          className="px-1.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-500/20 text-purple-200 border border-purple-800/70 text-[10px] transition-colors"
-                          title="Chặng 1: Thăm dò + Video 60s + Thắp nến"
+                          className="px-2 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-500/20 text-purple-200 border border-purple-800/70 text-[10px] transition-colors"
                         >
-                          🕯️ Khởi động
+                          VIA · Khởi hành
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'silence_station')}
-                          className="px-1.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-500/20 text-purple-200 border border-purple-800/70 text-[10px] transition-colors"
-                          title="Chặng 2: Trạm Thinh Lặng 120s"
+                          className="px-2 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-500/20 text-purple-200 border border-purple-800/70 text-[10px] transition-colors"
                         >
-                          🌙 Thinh lặng
+                          VIA · Thinh lặng
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'interactive_video')}
-                          className="px-1.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-500/20 text-amber-200 border border-amber-700/70 text-[10px] transition-colors"
-                          title="Chặng 3: Video khóa tua + Pop-up Check + Bảng Ghi Nhớ"
+                          className="px-2 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-500/20 text-amber-200 border border-amber-700/70 text-[10px] transition-colors"
                         >
-                          🔒 Video COS
+                          VERITAS · Video
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'quiz')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-amber-500/20 text-stone-300 hover:text-amber-300 border border-stone-800 text-[10px] transition-colors"
-                          title="Chặng 4: Đấu trường Quiz"
+                          className="px-2 py-1 rounded-lg bg-stone-900 hover:bg-amber-500/20 text-stone-300 hover:text-amber-300 border border-stone-800 text-[10px] transition-colors"
                         >
-                          ❓ Quiz
+                          VERITAS · Quiz
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'udl_challenge')}
-                          className="px-1.5 py-1 rounded-lg bg-indigo-950/60 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-800/70 text-[10px] transition-colors"
-                          title="Chặng 5: Thử thách UDL 7 ngày"
+                          className="px-2 py-1 rounded-lg bg-indigo-950/60 hover:bg-indigo-500/20 text-indigo-200 border border-indigo-800/70 text-[10px] transition-colors"
                         >
-                          🧭 UDL 7 ngày
+                          VITA · Sống đạo
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'closing_prayer')}
-                          className="px-1.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-800/70 text-[10px] transition-colors"
-                          title="Chặng 6: Lời nguyện kết & Huy hiệu"
+                          className="px-2 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-800/70 text-[10px] transition-colors"
                         >
-                          🏅 Nguyện kết
+                          VITA · Nguyện kết
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'video')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-blue-500/20 text-stone-400 border border-stone-800 text-[10px]"
+                          className="px-2 py-1 rounded-lg bg-stone-900 hover:bg-blue-500/20 text-stone-400 border border-stone-800 text-[10px]"
                         >
-                          🎬 Video
+                          Video
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'text')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-emerald-500/20 text-stone-400 border border-stone-800 text-[10px]"
+                          className="px-2 py-1 rounded-lg bg-stone-900 hover:bg-emerald-500/20 text-stone-400 border border-stone-800 text-[10px]"
                         >
-                          📖 Đọc
+                          Bài đọc
                         </button>
                         <button
                           onClick={() => addSection(lIdx, 'pdf')}
-                          className="px-1.5 py-1 rounded-lg bg-stone-900 hover:bg-rose-500/20 text-stone-400 border border-stone-800 text-[10px]"
+                          className="px-2 py-1 rounded-lg bg-stone-900 hover:bg-rose-500/20 text-stone-400 border border-stone-800 text-[10px]"
                         >
-                          📑 PDF
+                          PDF
                         </button>
                       </div>
                     </div>
@@ -1327,16 +1321,16 @@ function VisualCourseStudioContent() {
               {/* Section Type Switcher Tabs */}
               <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-stone-900/80 border border-stone-800">
                 {[
-                  { id: 'poll_hook', label: '🕯️ Khởi Động' },
-                  { id: 'silence_station', label: '🌙 Thinh Lặng' },
-                  { id: 'interactive_video', label: '🔒 Video COS' },
-                  { id: 'quiz', label: '❓ Quiz' },
-                  { id: 'udl_challenge', label: '🧭 UDL 7 Ngày' },
-                  { id: 'closing_prayer', label: '🏅 Nguyện Kết' },
-                  { id: 'video', label: '🎬 Video Thường' },
-                  { id: 'text', label: '📖 Bài Đọc' },
-                  { id: 'pdf', label: '📑 PDF' },
-                  { id: 'audio', label: '🎧 Audio' },
+                  { id: 'poll_hook', label: 'VIA · Khởi Hành' },
+                  { id: 'silence_station', label: 'VIA · Thinh Lặng' },
+                  { id: 'interactive_video', label: 'VERITAS · Video' },
+                  { id: 'quiz', label: 'VERITAS · Quiz' },
+                  { id: 'udl_challenge', label: 'VITA · Sống Đạo' },
+                  { id: 'closing_prayer', label: 'VITA · Nguyện Kết' },
+                  { id: 'video', label: 'Video Thường' },
+                  { id: 'text', label: 'Bài Đọc' },
+                  { id: 'pdf', label: 'Tài Liệu PDF' },
+                  { id: 'audio', label: 'Audio' },
                 ].map(tab => (
                   <button
                     key={tab.id}

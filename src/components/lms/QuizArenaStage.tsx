@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, HelpCircle, Layers, Lock, RefreshCw, RotateCw, Sparkles } from 'lucide-react';
+import { Check, HelpCircle, Lock, RefreshCw, RotateCw } from 'lucide-react';
+import { VeriduCrownIcon, VeriduScrollIcon } from '@/components/icons/VeriduIcons';
 import { QuizSectionConfig, SectionProgressState } from '@/types/lms';
 
 export interface RawQuizQuestion {
@@ -151,8 +152,8 @@ export default function QuizArenaStage({
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Đấu Trường Quiz ({quizData.length} câu)</span>
+              <VeriduCrownIcon className="w-3.5 h-3.5" />
+              <span>Ôn Tập Trắc Nghiệm ({quizData.length} câu)</span>
             </button>
             <button
               type="button"
@@ -163,8 +164,8 @@ export default function QuizArenaStage({
                   : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Ôn Tập Nhanh ({flashcards.length} Flashcards)</span>
+              <VeriduScrollIcon className="w-3.5 h-3.5" />
+              <span>Thẻ Ghi Nhớ ({flashcards.length})</span>
             </button>
           </div>
           {attemptCount > 0 && shuffleOnRetry && (
@@ -300,7 +301,7 @@ export default function QuizArenaStage({
                     onClick={onCompleteAndNext}
                     className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer"
                   >
-                    <Sparkles className="w-4 h-4" />
+                    <VeriduCrownIcon className="w-4 h-4" />
                     <span>Hoàn Thành &amp; Sang Chặng Tiếp Theo ✓</span>
                   </button>
                 )}

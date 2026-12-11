@@ -23,13 +23,18 @@ import {
   Volume2,
   ExternalLink,
   Settings,
-  Flame,
-  Sparkles,
-  Compass,
   LogIn,
   UserPlus,
-  Moon,
 } from 'lucide-react';
+import {
+  VeriduCandleIcon,
+  VeriduCrossIcon,
+  VeriduCrownIcon,
+  VeriduKeysIcon,
+  VeriduScriptureIcon,
+  VeriduScrollIcon,
+  VeriduStarIcon,
+} from '@/components/icons/VeriduIcons';
 import {
   fetchCourseBySlug,
   CourseDetail,
@@ -369,49 +374,50 @@ export default function CoursePlayerPage() {
   const getSectionIcon = (type: string, className = 'w-4 h-4') => {
     switch (type) {
       case 'poll_hook':
-        return <Flame className={className} />;
+        return <VeriduCandleIcon lit className={className} />;
       case 'silence_station':
-        return <Moon className={className} />;
+        return <VeriduScriptureIcon className={className} />;
       case 'interactive_video':
+        return <VeriduKeysIcon className={className} />;
       case 'video':
         return <Video className={className} />;
       case 'pdf':
         return <FileText className={className} />;
       case 'quiz':
-        return <HelpCircle className={className} />;
+        return <VeriduCrownIcon className={className} />;
       case 'udl_challenge':
-        return <Compass className={className} />;
+        return <VeriduCrossIcon className={className} />;
       case 'closing_prayer':
-        return <Sparkles className={className} />;
+        return <VeriduStarIcon className={className} />;
       case 'audio':
         return <Headphones className={className} />;
       default:
-        return <BookOpen className={className} />;
+        return <VeriduScrollIcon className={className} />;
     }
   };
 
   const getSectionTypeLabel = (type: string) => {
     switch (type) {
       case 'poll_hook':
-        return 'Khởi Động & Thắp Nến';
+        return 'VIA · Khởi Hành';
       case 'silence_station':
-        return 'Trạm Thinh Lặng & Lời Chúa';
+        return 'VIA · Lắng Nghe';
       case 'interactive_video':
-        return 'Video Khóa Tua & Giáo Thuyết';
+        return 'VERITAS · Khám Phá';
       case 'video':
-        return 'Video Bài Giảng';
+        return 'VERITAS · Bài Giảng';
       case 'pdf':
-        return 'Tài Liệu Chuyên Khảo PDF';
+        return 'Tài Liệu PDF';
       case 'quiz':
-        return 'Đấu Trường Quiz (≥ 80%)';
+        return 'VERITAS · Chinh Phục';
       case 'udl_challenge':
-        return 'Dự Án Thực Hành 7 Ngày (UDL)';
+        return 'VITA · Sống Đạo';
       case 'closing_prayer':
-        return 'Cầu Nguyện Kết & Huy Hiệu';
+        return 'VITA · Sai Đi';
       case 'audio':
         return 'Audio Suy Niệm';
       default:
-        return 'Bài Đọc Khảo Cứu';
+        return 'VERITAS · Khảo Cứu';
     }
   };
 
@@ -454,7 +460,7 @@ export default function CoursePlayerPage() {
         <div className="text-center space-y-4">
           <Loader2 className="w-10 h-10 text-amber-500 animate-spin mx-auto" />
           <p className="font-serif text-[var(--text-muted)] text-sm tracking-wide">
-            Đang khởi tạo Trình học tập trung VERIDU LMS 2.0...
+            Đang mở không gian học tập Học Viện VERIDU...
           </p>
         </div>
       </div>
@@ -548,8 +554,8 @@ export default function CoursePlayerPage() {
         {/* Right Controls (Hidden in Sanctuary Mode per DFC 217-219 / UDL!) */}
         {isSanctuaryMode ? (
           <div className="text-[11px] font-mono uppercase tracking-widest text-purple-300 flex items-center gap-2 shrink-0">
-            <Moon className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden sm:inline">Đang trong Trạm Thinh Lặng</span>
+            <VeriduScriptureIcon className="w-4 h-4 text-amber-300" />
+            <span className="hidden sm:inline">VIA · Trạm Thinh Lặng</span>
           </div>
         ) : (
           <div className="flex items-center gap-3 shrink-0">
@@ -609,8 +615,11 @@ export default function CoursePlayerPage() {
       {/* Guest Free-Preview Banner (shown on Lesson 1 when not logged in, hidden in Sanctuary Mode) */}
       {!user && !isSanctuaryMode && !isCurrentLessonLockedForGuest && (
         <div className="bg-gradient-to-r from-amber-500/15 via-purple-600/15 to-amber-500/15 border-b border-amber-500/30 px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-serif">
-          <span className="text-[var(--text-main)]">
-            ✨ Bạn đang <strong>học thử miễn phí Bài 1</strong>. Đăng ký tài khoản VERIDU để lưu tiến độ vĩnh viễn, nhận Huy hiệu và mở khóa toàn bộ các tuần học tiếp theo!
+          <span className="text-[var(--text-main)] inline-flex items-center gap-2">
+            <VeriduStarIcon className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>
+              Bạn đang <strong>học thử miễn phí Bài 1</strong>. Đăng ký tài khoản VERIDU để lưu tiến độ, nhận Huy hiệu và mở khóa trọn khóa học.
+            </span>
           </span>
           <div className="flex items-center gap-2">
             <Link

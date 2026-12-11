@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
-import { Lock, Play, Pause, Volume2, BookOpen, Shield, CheckCircle2, Save, Loader2 } from 'lucide-react';
+import { Lock, Play, Pause, Volume2, Shield, CheckCircle2, Save, Loader2 } from 'lucide-react';
+import { VeriduScriptureIcon } from '@/components/icons/VeriduIcons';
 import { SilenceStationConfig, SectionProgressState } from '@/types/lms';
 
 interface SilenceStationStageProps {
@@ -166,14 +167,14 @@ export default function SilenceStationStage({
       <div className="p-4 sm:p-5 rounded-2xl bg-purple-950/60 border border-purple-400/25 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-amber-300 shrink-0">
-            <BookOpen className="w-5 h-5" />
+            <VeriduScriptureIcon className="w-5 h-5" />
           </div>
           <div>
             <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-300 font-bold">
-              CHẾ ĐỘ THINH LẶNG CẦU NGUYỆN (SANCTUARY MODE)
+              VIA · TRẠM THINH LẶNG BÊN LỜI CHÚA
             </div>
             <p className="text-xs text-purple-200/85 font-serif mt-0.5">
-              Mọi thanh tiến độ và thông báo đã được tạm ẩn để tâm hồn lắng đọng bên Lời Chúa.
+              Tạm gác mọi ồn ào và thanh tiến độ để tâm hồn lắng đọng trước Lời Chúa.
             </p>
           </div>
         </div>

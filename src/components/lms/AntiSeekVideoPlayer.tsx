@@ -13,9 +13,9 @@ import {
   CheckCircle2,
   AlertTriangle,
   Subtitles,
-  Sparkles,
   ShieldCheck,
 } from 'lucide-react';
+import { VeriduStarIcon } from '@/components/icons/VeriduIcons';
 import { InteractiveVideoConfig, SectionProgressState, VideoCheckpoint } from '@/types/lms';
 
 declare global {
@@ -517,8 +517,9 @@ export default function AntiSeekVideoPlayer({
         <div className="space-y-1.5 max-w-lg mx-auto">
           <h4 className="font-serif font-bold text-base sm:text-lg text-white">{title}</h4>
           <p className="text-xs sm:text-sm text-purple-200/85 font-serif leading-relaxed">
-            Video bài giảng 9 phút (YouTube Unlisted khóa tua) cho phần này đang được hoàn thiện và cập nhật.
-            Bạn vẫn có thể học đầy đủ qua <strong>Dàn ý 3 phân đoạn</strong>, <strong>Vòng lá Mùa Vọng tương tác</strong> và <strong>Bảng Ghi Nhớ 3 cột</strong> ngay bên dưới.
+            Video bài giảng cho phần này hiện đang được hoàn thiện và cập nhật. Bạn vẫn có thể học trọn vẹn qua{' '}
+            <strong>Dàn ý bài giảng</strong>, <strong>Vòng Nến Mùa Vọng</strong> và{' '}
+            <strong>Bảng Ghi Nhớ</strong> ngay bên dưới.
           </p>
         </div>
         {!videoCompleted ? (
@@ -555,7 +556,7 @@ export default function AntiSeekVideoPlayer({
           {antiSeekEnabled && !videoCompleted ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold">
               <Lock className="w-3 h-3" />
-              <span>Khóa Tua Lần Xem Đầu (Chuẩn COS)</span>
+              <span>Chế độ học trọn vẹn</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
@@ -668,8 +669,8 @@ export default function AntiSeekVideoPlayer({
             <div className="w-full max-w-xl rounded-3xl bg-[#1D1138] border-2 border-amber-400/70 p-5 sm:p-6 shadow-2xl space-y-4 text-stone-100 my-auto">
               <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[11px] font-bold uppercase">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Điểm Dừng Tương Tác • {formatTime(activeCheckpoint.atSeconds)}</span>
+                  <VeriduStarIcon className="w-3.5 h-3.5" />
+                  <span>Điểm Dừng Ôn Tập • {formatTime(activeCheckpoint.atSeconds)}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-serif">Trả lời đúng để xem tiếp</span>
               </div>

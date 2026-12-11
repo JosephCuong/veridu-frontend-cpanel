@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Clock, Download, FileText, Layers } from 'lucide-react';
+import { Clock, Download } from 'lucide-react';
+import {
+  VeriduCandleIcon,
+  VeriduKeysIcon,
+  VeriduScrollIcon,
+} from '@/components/icons/VeriduIcons';
 import { InteractiveVideoConfig, SectionProgressState } from '@/types/lms';
 import AntiSeekVideoPlayer from './AntiSeekVideoPlayer';
 import AdventWreathInteractive from './AdventWreathInteractive';
@@ -110,8 +115,8 @@ export default function InteractiveVideoStage({
                   : 'bg-[var(--bg-main)] text-[var(--text-muted)] border-[var(--border-card)] hover:border-amber-500/40'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Bảng Ghi Nhớ 3 Cột</span>
+              <VeriduKeysIcon className="w-3.5 h-3.5" />
+              <span>Bảng Ghi Nhớ</span>
             </button>
           )}
           {config.segments && config.segments.length > 0 && (
@@ -125,7 +130,7 @@ export default function InteractiveVideoStage({
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>Dàn Ý {config.segments.length} Phân Đoạn</span>
+              <span>Dàn Ý Bài Giảng</span>
             </button>
           )}
           {config.visualExplorer?.type === 'advent_wreath_interactive' && (
@@ -138,8 +143,8 @@ export default function InteractiveVideoStage({
                   : 'bg-[var(--bg-main)] text-[var(--text-muted)] border-[var(--border-card)] hover:border-purple-500/40'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Vòng Lá Mùa Vọng Tương Tác</span>
+              <VeriduCandleIcon lit className="w-3.5 h-3.5" />
+              <span>Vòng Nến Mùa Vọng</span>
             </button>
           )}
         </div>
@@ -161,8 +166,8 @@ export default function InteractiveVideoStage({
       {activeSubTab === 'study_guide' && config.studyGuideRows && config.studyGuideRows.length > 0 && (
         <div className="rounded-3xl border border-[var(--border-card)] bg-[var(--bg-main)] overflow-hidden shadow-md">
           <div className="px-5 py-3.5 bg-purple-950/70 border-b border-purple-500/30 flex items-center gap-2 text-xs font-serif font-bold text-amber-300 uppercase tracking-wider">
-            <FileText className="w-4 h-4" />
-            <span>Bảng Tóm Tắt Giáo Lý (Study Guide 3 Cột — Chuẩn Hồng Ân)</span>
+            <VeriduScrollIcon className="w-4 h-4" />
+            <span>Bảng Ghi Nhớ Giáo Lý</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm font-serif">

@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Plus, Trash2, Lock, Sparkles, Moon, Flame, Compass, Award } from 'lucide-react';
+import { Plus, Trash2, Lock, Award } from 'lucide-react';
+import {
+  VeriduCandleIcon,
+  VeriduCrossIcon,
+  VeriduScriptureIcon,
+  VeriduStarIcon,
+} from '@/components/icons/VeriduIcons';
 import { LmsSectionConfig, LmsSectionType } from '@/types/lms';
 
 interface LmsStageConfigEditorProps {
@@ -41,8 +47,8 @@ export default function LmsStageConfigEditor({
       <div className="space-y-5">
         <div className="p-4 rounded-2xl bg-purple-950/40 border border-purple-500/30 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-2">
-            <Flame className="w-4 h-4 text-amber-400" />
-            Chặng 1 — Thăm Dò Nhanh 1 Chạm (Quick Poll)
+            <VeriduCandleIcon lit className="w-4 h-4 text-amber-400" />
+            VIA · Khởi Hành (Thăm Dò &amp; Thắp Nến)
           </h4>
           <input
             type="text"
@@ -169,8 +175,8 @@ export default function LmsStageConfigEditor({
     return (
       <div className="space-y-4 p-5 rounded-2xl bg-purple-950/35 border border-purple-500/30">
         <h4 className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-2">
-          <Moon className="w-4 h-4 text-amber-300" />
-          Chặng 2 — Trạm Thinh Lặng &amp; Lắng Nghe Lời Chúa (Sanctuary Mode)
+          <VeriduScriptureIcon className="w-4 h-4 text-amber-300" />
+          VIA · Lắng Nghe (Trạm Thinh Lặng &amp; Lời Chúa)
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
@@ -469,8 +475,8 @@ export default function LmsStageConfigEditor({
       <div className="space-y-4 p-5 rounded-2xl bg-indigo-950/30 border border-indigo-500/30">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-2">
-            <Compass className="w-4 h-4 text-amber-400" />
-            Chặng 5 — Dự Án Thực Hành 7 Ngày (UDL) &amp; Kết Nối Phụ Huynh
+            <VeriduCrossIcon className="w-4 h-4 text-amber-400" />
+            VITA · Sống Đạo (Thực Hành 7 Ngày)
           </h4>
           <button
             type="button"
@@ -577,8 +583,8 @@ export default function LmsStageConfigEditor({
     return (
       <div className="space-y-4 p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30">
         <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
-          <Sparkles className="w-4 h-4" />
-          Chặng 6 — Lời Nguyện Kết, Huy Hiệu &amp; Sai Đi
+          <VeriduStarIcon className="w-4 h-4" />
+          VITA · Sai Đi (Lời Nguyện Kết &amp; Huy Hiệu)
         </h4>
         <textarea
           rows={4}

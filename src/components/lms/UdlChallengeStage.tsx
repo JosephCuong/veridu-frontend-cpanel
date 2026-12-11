@@ -3,15 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
-  Copy,
   Mail,
-  ShieldCheck,
   CalendarDays,
   Send,
   Loader2,
-  ClipboardList,
   Check,
 } from 'lucide-react';
+import { VeriduCrossIcon } from '@/components/icons/VeriduIcons';
 import { SectionProgressState, UdlChallengeConfig } from '@/types/lms';
 
 const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -46,7 +44,6 @@ export default function UdlChallengeStage({
   const [journalText, setJournalText] = useState('');
   const [proofUrl, setProofUrl] = useState('');
   const [parentEmail, setParentEmail] = useState('');
-  const [zaloCopied, setZaloCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string; type: 'ok' | 'info' } | null>(null);
   const [committed, setCommitted] = useState<boolean>(
@@ -97,17 +94,6 @@ export default function UdlChallengeStage({
   }, [selectedChoiceId, committed, isAlreadyCompleted, onGateChange]);
 
   const activeChoice = (config.choices || []).find((c) => c.id === selectedChoiceId) || null;
-
-  const handleCopyZalo = () => {
-    const text =
-      config.parentZaloTemplate ||
-      `Kính chào Quý Phụ huynh! Con vừa chọn thử thách 7 ngày "${config.challengeTitle}" (${
-        activeChoice?.title || ''
-      }) trong khóa học ${courseTitle} trên VERIDU. Kính nhờ ba/mẹ đồng hành và khích lệ con trong tuần này nhé!`;
-    navigator.clipboard.writeText(text);
-    setZaloCopied(true);
-    setTimeout(() => setZaloCopied(false), 2500);
-  };
 
   const handleSaveCommitment = async () => {
     if (!selectedChoiceId || !activeChoice) return;
@@ -175,14 +161,15 @@ export default function UdlChallengeStage({
     <div className="space-y-6">
       {/* Header Banner */}
       <div className="p-5 rounded-3xl bg-gradient-to-r from-purple-950/70 via-indigo-950/60 to-slate-900 border border-purple-500/35 space-y-2 text-stone-100">
-        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-300 font-bold block">
-          DỰ ÁN THỰC HÀNH {config.durationDays || 7} NGÀY • ĐA DẠNG BIỂU ĐẠT (UDL)
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-amber-300 font-bold">
+          <VeriduCrossIcon className="w-3.5 h-3.5" />
+          <span>VITA · THỰC HÀNH SỐNG ĐẠO ({config.durationDays || 7} NGÀY)</span>
         </span>
         <h3 className="font-serif font-black text-lg sm:text-xl text-white">
           {config.challengeTitle}
         </h3>
         <p className="text-xs sm:text-sm font-serif text-purple-200/90 leading-relaxed">
-          Hãy chọn <strong>1 trong {config.choices?.length || 3} thử thách</strong> phù hợp nhất với hoàn cảnh của bạn để thực hành từ Thứ Hai đến Thứ Bảy và đồng hành cùng gia đình.
+          Chọn <strong>1 trong {config.choices?.length || 3} việc thực hành</strong> phù hợp với hoàn cảnh của bạn để sống lời Chúa mỗi ngày trong tuần.
         </p>
       </div>
 
@@ -321,30 +308,8 @@ export default function UdlChallengeStage({
             </div>
           </div>
 
-          {/* Safe Environment + Zalo Parent Message Helper */}
-          <div className="p-4 rounded-2xl bg-indigo-950/35 border border-indigo-500/30 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-indigo-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>An Toàn Số (Safe Environment) &amp; Kết Nối Zalo Phụ Huynh</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyZalo}
-                className="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>{zaloCopied ? 'Đã Sao Chép Mẫu Tin Zalo!' : 'Copy Mẫu Tin Gửi Zalo Phụ Huynh'}</span>
-              </button>
-            </div>
-            <p className="text-[11px] font-serif text-[var(--text-muted)] leading-relaxed">
-              {config.safeEnvironmentNote ||
-                'Không yêu cầu đăng ảnh khuôn mặt cá nhân công khai; khuyến khích phụ huynh đồng hành và xác nhận cùng Huynh trưởng tại giáo xứ.'}
-            </p>
-          </div>
-
           {/* Confirm Commitment CTA */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-card)]">
             <div className="text-xs font-serif">
               {saveMessage ? (
                 <span className={saveMessage.type === 'ok' ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
@@ -352,11 +317,11 @@ export default function UdlChallengeStage({
                 </span>
               ) : committed ? (
                 <span className="text-emerald-400 font-semibold">
-                  ✓ Đã ghi nhận cam kết thử thách! Bạn có thể sang Chặng 6 ngay bây giờ.
+                  ✓ Đã ghi nhận cam kết thực hành! Bạn có thể sang chặng tiếp theo.
                 </span>
               ) : (
                 <span className="text-[var(--text-muted)]">
-                  Nhấn xác nhận cam kết để mở khóa Chặng 6 (Cầu Nguyện Kết &amp; Nhận Huy Hiệu).
+                  Xác nhận cam kết để mở khóa chặng cầu nguyện kết thúc.
                 </span>
               )}
             </div>
@@ -368,42 +333,10 @@ export default function UdlChallengeStage({
               className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs inline-flex items-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer transition disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-              <span>{committed ? 'Cập Nhật Tiến Độ Thực Hành' : 'Xác Nhận Cam Kết Thử Thách ✓'}</span>
+              <span>{committed ? 'Cập Nhật Tiến Độ Thực Hành' : 'Xác Nhận Cam Kết ✓'}</span>
             </button>
           </div>
         </div>
-      )}
-
-      {/* Optional Rubric Reference Accordion */}
-      {config.rubricCriteria && config.rubricCriteria.length > 0 && (
-        <details className="rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] p-4">
-          <summary className="cursor-pointer font-serif font-bold text-xs text-amber-500 flex items-center gap-2">
-            <ClipboardList className="w-4 h-4" />
-            <span>Xem Tiêu Chí Đánh Giá (Rubric 3 Mức Dành Cho Huynh Trưởng / Phụ Huynh)</span>
-          </summary>
-          <div className="overflow-x-auto mt-3">
-            <table className="w-full text-left border-collapse text-xs font-serif">
-              <thead>
-                <tr className="border-b border-[var(--border-card)] text-[11px] text-purple-400">
-                  <th className="p-2">Tiêu chí</th>
-                  <th className="p-2">Cần cố gắng</th>
-                  <th className="p-2 text-emerald-400">Đạt yêu cầu (Mở Huy hiệu)</th>
-                  <th className="p-2 text-amber-400">Xuất sắc</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-card)] text-[var(--text-muted)]">
-                {config.rubricCriteria.map((r, i) => (
-                  <tr key={i}>
-                    <td className="p-2 font-bold text-[var(--text-main)]">{r.criterion}</td>
-                    <td className="p-2">{r.notYet}</td>
-                    <td className="p-2">{r.achieved}</td>
-                    <td className="p-2">{r.excellent}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       )}
     </div>
   );
