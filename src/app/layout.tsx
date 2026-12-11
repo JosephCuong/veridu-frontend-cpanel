@@ -7,7 +7,6 @@ import CookieConsentBanner from "@/components/CookieConsentBanner";
 import { ToastProvider } from "@/components/Toast";
 import { LanguageProvider } from "@/context/LanguageContext";
 import "./globals.css";
-import "leaflet/dist/leaflet.css";
 
 const openSans = Open_Sans({
   variable: "--font-open-sans",
@@ -27,12 +26,14 @@ const cinzel = Cinzel({
   variable: "--font-cinzel",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin", "vietnamese"],
   display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {

@@ -56,16 +56,28 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const defaultImage = (article.thumbnail && !article.thumbnail.includes('default-og-image')) ? article.thumbnail : ((article.featured_image && !article.featured_image.includes('default-og-image')) ? article.featured_image : ogDynamicUrl);
 
   const seo = article.seo || {};
+  const hasEnglishTranslation = Boolean(
+    article.title_en &&
+      typeof article.title_en === 'string' &&
+      article.title_en.trim().length > 0 &&
+      article.content_en &&
+      typeof article.content_en === 'string' &&
+      article.content_en.trim().length > 0
+  );
 
   return {
     title: seo.title || defaultTitle,
     description: seo.description || defaultDesc,
     alternates: {
       canonical: `${siteUrl}/${resolvedParams.slug}`,
-      languages: {
-        'vi-VN': `${siteUrl}/${resolvedParams.slug}`,
-        'en-US': `${siteUrl}/en/${getArticleEnSlug(article)}`,
-      },
+      ...(hasEnglishTranslation
+        ? {
+            languages: {
+              'vi-VN': `${siteUrl}/${resolvedParams.slug}`,
+              'en-US': `${siteUrl}/en/${getArticleEnSlug(article)}`,
+            },
+          }
+        : {}),
     },
     openGraph: {
       url: `${siteUrl}/${resolvedParams.slug}`,

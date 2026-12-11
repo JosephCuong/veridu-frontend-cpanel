@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabaseClient';
+import { slugify } from '@/lib/slugHelper';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,23 +31,55 @@ export async function POST(request: Request) {
         `${BASE_URL}/kinh-thanh`,
         `${BASE_URL}/giao-ly`,
         `${BASE_URL}/khoa-hoc`,
+        `${BASE_URL}/thanh-nhac`,
+        `${BASE_URL}/ung-dung`,
+        `${BASE_URL}/ung-dung/huong-dan`,
         `${BASE_URL}/ban-do`,
         `${BASE_URL}/lich-su`,
         `${BASE_URL}/nhan-vat`,
         `${BASE_URL}/quiz`,
         `${BASE_URL}/game`,
-        `${BASE_URL}/sach-tranh`
+        `${BASE_URL}/sach-tranh`,
+        `${BASE_URL}/en`
       );
 
-      // Fetch all published articles
+      // Fetch all published articles (Vietnamese + English canonical slugs)
       const { data: posts } = await supabase
         .from('posts')
-        .select('slug')
+        .select('slug, title_en')
         .eq('status', 'published');
 
       if (posts) {
         posts.forEach((p) => {
           if (p.slug) targetUrls.push(`${BASE_URL}/${p.slug}`);
+          if (p.title_en && typeof p.title_en === 'string' && p.title_en.trim()) {
+            const enSlug = slugify(p.title_en);
+            if (enSlug) targetUrls.push(`${BASE_URL}/en/${enSlug}`);
+          }
+        });
+      }
+
+      // Fetch published courses
+      const { data: courses } = await supabase
+        .from('courses')
+        .select('slug')
+        .eq('published', true);
+
+      if (courses) {
+        courses.forEach((c) => {
+          if (c.slug) targetUrls.push(`${BASE_URL}/khoa-hoc/${c.slug}`);
+        });
+      }
+
+      // Fetch published sacred music hymns
+      const { data: sacredMusic } = await supabase
+        .from('sacred_music')
+        .select('slug')
+        .eq('status', 'published');
+
+      if (sacredMusic) {
+        sacredMusic.forEach((sm) => {
+          if (sm.slug) targetUrls.push(`${BASE_URL}/thanh-nhac/${sm.slug}`);
         });
       }
 

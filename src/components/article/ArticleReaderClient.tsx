@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
@@ -16,7 +17,9 @@ import {
 } from 'lucide-react';
 import { VeriduCrossIcon } from '@/components/icons/VeriduIcons';
 import VisualArticleRenderer from '@/components/VisualArticleRenderer';
-import ArticleGeoTimelineWidget from '@/components/ArticleGeoTimelineWidget';
+const ArticleGeoTimelineWidget = dynamic(() => import('@/components/ArticleGeoTimelineWidget'), {
+  ssr: false,
+});
 import ShareButtons from '@/components/ShareButtons';
 import TableOfContents from '@/components/TableOfContents';
 import AdminEditFloatingButton from '@/components/AdminEditFloatingButton';
@@ -177,6 +180,24 @@ export default function ArticleReaderClient({
       setLocale(initialLocale);
     }
   }, [initialLocale, contextLocale, setLocale]);
+
+  // Lightweight session-deduplicated article view tracking (runs once per browser session per slug)
+  useEffect(() => {
+    const slug = article?.slug;
+    if (!slug || typeof window === 'undefined') return;
+    const storageKey = `veridu_viewed_post_${slug}`;
+    try {
+      if (window.sessionStorage.getItem(storageKey)) return;
+      window.sessionStorage.setItem(storageKey, '1');
+    } catch {
+      // Proceed even if sessionStorage is restricted
+    }
+
+    fetch(`/api/posts/view/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      keepalive: true,
+    }).catch(() => {});
+  }, [article?.slug]);
 
   // Handle language switch
   const handleSwitchLanguage = React.useCallback((targetLang: 'vi' | 'en') => {

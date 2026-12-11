@@ -25,6 +25,15 @@ export async function generateMetadata({
     return { title: 'Article Not Found | CRUX VERITATIS' };
   }
 
+  const hasEnglishTranslation = Boolean(
+    article.title_en &&
+      typeof article.title_en === 'string' &&
+      article.title_en.trim().length > 0 &&
+      article.content_en &&
+      typeof article.content_en === 'string' &&
+      article.content_en.trim().length > 0
+  );
+
   const title = (article.title_en || article.title || 'Scholarly Treatise').replace(/<[^>]+>/g, '');
   const description = (article.excerpt_en || article.excerpt || 'Catholic theological treatise on CRUX VERITATIS.').replace(/<[^>]+>/g, '').substring(0, 160);
   const enSlug = getArticleEnSlug(article);
@@ -35,14 +44,26 @@ export async function generateMetadata({
     title: `${title} | CRUX VERITATIS`,
     description,
     alternates: {
-      canonical: articleUrl,
-      languages: {
-        'vi-VN': viUrl,
-        'en-US': articleUrl,
-      },
+      canonical: hasEnglishTranslation ? articleUrl : viUrl,
+      ...(hasEnglishTranslation
+        ? {
+            languages: {
+              'vi-VN': viUrl,
+              'en-US': articleUrl,
+            },
+          }
+        : {}),
     },
+    ...(hasEnglishTranslation
+      ? {}
+      : {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }),
     openGraph: {
-      url: articleUrl,
+      url: hasEnglishTranslation ? articleUrl : viUrl,
       siteName: 'CRUX VERITATIS',
       title: `${title} | CRUX VERITATIS`,
       description,

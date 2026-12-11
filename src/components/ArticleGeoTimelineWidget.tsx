@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import { MapLocation, TimelineEventData } from '@/lib/api';
 import { parseScriptureReferences } from '@/lib/bibleReferenceParser';
