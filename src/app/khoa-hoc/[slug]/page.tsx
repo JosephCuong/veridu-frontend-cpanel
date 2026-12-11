@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `${SITE_URL}/khoa-hoc/${course.slug}`;
 
   return {
-    title: `${cleanTitle} | Khóa Học VERIDU`,
+    title: `${cleanTitle} | Khóa Học`,
     description: cleanDescription,
     alternates: {
       canonical: canonicalUrl,
