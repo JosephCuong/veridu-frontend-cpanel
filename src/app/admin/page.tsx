@@ -211,6 +211,13 @@ export default function AdminHubPage() {
               <span>Làm Mới</span>
             </button>
             <Link
+              href="/quiz/control"
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-serif font-bold text-xs flex items-center gap-1.5 transition shadow-md hover:scale-105"
+            >
+              <Gamepad2 className="w-3.5 h-3.5" />
+              <span>Tạo Phòng Thi Live</span>
+            </Link>
+            <Link
               href="/soan-bai"
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs flex items-center gap-1.5 transition shadow-md hover:scale-105"
             >

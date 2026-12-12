@@ -49,6 +49,7 @@ export default function QuizBankPickerModal({
   const [subject, setSubject] = useState('all');
   const [difficulty, setDifficulty] = useState('all');
   const [questions, setQuestions] = useState<QuizBankQuestion[]>([]);
+  const [totalAvailable, setTotalAvailable] = useState(0);
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
@@ -68,6 +69,7 @@ export default function QuizBankPickerModal({
         const data = await res.json();
         if (data.success && Array.isArray(data.questions)) {
           setQuestions(data.questions);
+          setTotalAvailable(typeof data.total === 'number' ? data.total : data.questions.length);
         }
       } catch (err) {
         console.error('Error fetching quiz bank:', err);
@@ -137,9 +139,9 @@ export default function QuizBankPickerModal({
             </div>
             <div>
               <h3 className="font-serif text-lg sm:text-xl font-bold text-amber-100 flex items-center gap-2">
-                Ngân Hàng 230 Câu Hỏi Giáo Lý & Kinh Thánh
+                Ngân Hàng Câu Hỏi Giáo Lý &amp; Kinh Thánh
                 <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-sans border border-amber-500/30">
-                  {questions.length} câu
+                  {questions.length}{totalAvailable > questions.length ? ` / ${totalAvailable}` : ''} câu
                 </span>
               </h3>
               <p className="text-xs text-stone-400 font-sans">
@@ -173,11 +175,13 @@ export default function QuizBankPickerModal({
             onChange={(e) => setSubject(e.target.value)}
             className="px-3 py-2 rounded-xl bg-stone-950/60 border border-stone-700/80 text-sm text-stone-300 focus:border-amber-500 focus:outline-hidden"
           >
-            <option value="all">Tất cả môn học</option>
-            <option value="kinh-thanh">Kinh Thánh</option>
-            <option value="giao-ly">Giáo Lý Căn Bản</option>
-            <option value="phung-vu">Phụng Vụ & Bí Tích</option>
-            <option value="lich-su-giao-hoi">Lịch Sử Giáo Hội</option>
+            <option value="all">Tất cả phân môn</option>
+            <option value="Giáo Lý">Giáo Lý</option>
+            <option value="Cựu Ước">Cựu Ước</option>
+            <option value="Tân Ước">Tân Ước</option>
+            <option value="Phụng Vụ">Phụng Vụ</option>
+            <option value="Kinh Thánh">Kinh Thánh</option>
+            <option value="Hành Các Thánh">Hành Các Thánh</option>
           </select>
 
           <select
@@ -186,9 +190,9 @@ export default function QuizBankPickerModal({
             className="px-3 py-2 rounded-xl bg-stone-950/60 border border-stone-700/80 text-sm text-stone-300 focus:border-amber-500 focus:outline-hidden"
           >
             <option value="all">Mọi độ khó</option>
-            <option value="easy">Cơ Bản (Easy)</option>
-            <option value="medium">Trung Cấp (Medium)</option>
-            <option value="hard">Nâng Cao (Hard)</option>
+            <option value="Dễ">Dễ</option>
+            <option value="Trung Bình">Trung Bình</option>
+            <option value="Khó">Khó</option>
           </select>
 
           {questions.length > 0 && (
@@ -259,9 +263,9 @@ export default function QuizBankPickerModal({
                         )}
                         {q.difficulty && (
                           <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                            q.difficulty === 'hard' 
-                              ? 'bg-red-500/15 text-red-300 border border-red-500/30' 
-                              : q.difficulty === 'medium'
+                            q.difficulty === 'Khó' || q.difficulty === 'hard'
+                              ? 'bg-red-500/15 text-red-300 border border-red-500/30'
+                              : q.difficulty === 'Trung Bình' || q.difficulty === 'medium'
                               ? 'bg-blue-500/15 text-blue-300 border border-blue-500/30'
                               : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                           }`}>
@@ -296,7 +300,7 @@ export default function QuizBankPickerModal({
                       )}
                       {q.explanation && (
                         <p className="text-xs text-stone-400 italic mt-2 line-clamp-2">
-                          💡 {q.explanation}
+                          Giải thích: {q.explanation}
                         </p>
                       )}
                     </div>

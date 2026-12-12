@@ -18,6 +18,7 @@ export interface VerifiedAuthResult {
     displayName?: string;
     isAdmin: boolean;
     isAuthor: boolean;
+    isQuizManager: boolean;
     providers?: string[];
   };
   error?: string;
@@ -130,7 +131,7 @@ async function refreshSupabaseTokens(
 
 export async function verifyApiAuth(
   req: Request | NextRequest,
-  requiredRole?: 'admin' | 'author' | 'any'
+  requiredRole?: 'admin' | 'author' | 'quiz_manager' | 'any'
 ): Promise<VerifiedAuthResult> {
   try {
     let token: string | null = null;
@@ -235,20 +236,26 @@ export async function verifyApiAuth(
       dbRoleLower === 'quản trị viên' ||
       dbRoleLower === 'super_admin';
 
-    const isAuthor =
+    const isQuizManager =
       isAdmin ||
+      roleIds.some((r) => ['catechist', 'instructor'].includes(r)) ||
+      [
+        'giáo lý viên',
+        'catechist',
+        'giảng viên thần học',
+        'instructor',
+      ].includes(dbRoleLower);
+
+    const isAuthor =
+      isQuizManager ||
       Boolean(profile?.is_verified_author) ||
-      roleIds.some((r) => ['author', 'scholar', 'instructor', 'catechist', 'editor'].includes(r)) ||
+      roleIds.some((r) => ['author', 'scholar', 'editor'].includes(r)) ||
       [
         'tác giả / học giả',
         'học giả veridu',
-        'giảng viên thần học',
-        'giáo lý viên',
         'người đóng góp',
         'author',
         'scholar',
-        'instructor',
-        'catechist',
         'teacher',
       ].includes(dbRoleLower);
 
@@ -259,6 +266,17 @@ export async function verifyApiAuth(
         error: 'Bạn không có quyền quản trị để thực hiện thao tác này.',
         response: NextResponse.json(
           { success: false, error: 'Truy cập bị từ chối: Yêu cầu quyền Quản Trị Viên.' },
+          { status: 403 }
+        ),
+      };
+    }
+
+    if (requiredRole === 'quiz_manager' && !isQuizManager) {
+      return {
+        authenticated: false,
+        error: 'Bạn cần quyền Giáo Lý Viên, Giảng Viên hoặc Quản Trị Viên để thực hiện thao tác này.',
+        response: NextResponse.json(
+          { success: false, error: 'Truy cập bị từ chối: Yêu cầu quyền Giáo Lý Viên hoặc Quản Trị Viên.' },
           { status: 403 }
         ),
       };
@@ -286,6 +304,7 @@ export async function verifyApiAuth(
         displayName: profile?.full_name || authUser.user_metadata?.full_name || userEmail,
         isAdmin,
         isAuthor,
+        isQuizManager,
         providers,
       },
     };

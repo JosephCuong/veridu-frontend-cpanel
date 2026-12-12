@@ -6,11 +6,10 @@ const AUTH_REQUIRED_ROUTES = [
   '/ho-so',
   '/cai-dat',
   '/soan-bai',
-  '/tac-gia/dashboard',
-  '/quiz/control'
+  '/tac-gia/dashboard'
 ];
 
-// Routes strictly requiring administrator role
+// Routes requiring administrator or catechist/instructor role
 const ADMIN_REQUIRED_ROUTES = [
   '/admin',
   '/admin/quiz-bank',
@@ -19,6 +18,7 @@ const ADMIN_REQUIRED_ROUTES = [
   '/admin/thanh-nhac',
   '/admin/quang-ba',
   '/admin/soan-bai',
+  '/quiz/control',
   '/quiz/studio',
   '/sach-tranh/studio',
   '/khoa-hoc/studio'
@@ -168,7 +168,13 @@ export async function middleware(request: NextRequest) {
         const isAdmin = userRole.includes('quản trị') || userRole === 'admin';
         const isInstructor = userRole.includes('giảng viên') || userRole === 'instructor' || userRole.includes('giáo lý') || userRole === 'catechist';
 
-        if (cleanPath.startsWith('/admin/khoa-hoc') || cleanPath.startsWith('/khoa-hoc/studio')) {
+        if (
+          cleanPath.startsWith('/admin/khoa-hoc') ||
+          cleanPath.startsWith('/khoa-hoc/studio') ||
+          cleanPath.startsWith('/admin/quiz-bank') ||
+          cleanPath.startsWith('/quiz/studio') ||
+          cleanPath.startsWith('/quiz/control')
+        ) {
           isAuthorized = isAdmin || isInstructor;
         } else {
           isAuthorized = isAdmin;
