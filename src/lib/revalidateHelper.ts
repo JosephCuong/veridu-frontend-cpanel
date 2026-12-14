@@ -17,6 +17,7 @@ export function revalidatePostPaths(options?: {
     revalidatePath('/thu-vien');
     revalidatePath('/en');
     revalidatePath('/sitemap.xml');
+    revalidatePath('/feed.xml');
 
     const slugs = new Set<string>();
     if (options?.slug) slugs.add(options.slug);

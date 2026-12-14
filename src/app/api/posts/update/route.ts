@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
 import { verifyApiAuth } from '@/lib/apiAuth';
-import { formatImageUrl, convertGoogleDriveImagesInHtml } from '@/lib/htmlProcessor';
+import {
+  formatImageUrl,
+  convertGoogleDriveImagesInHtml,
+  extractFeaturedImageFromHtml,
+  syncVeriduArticleIconsInHtml,
+} from '@/lib/htmlProcessor';
 import { calculateReadingTime } from '@/lib/api';
 import { revalidatePostPaths } from '@/lib/revalidateHelper';
 
@@ -93,11 +98,16 @@ export async function POST(request: Request) {
       ? 'published' 
       : (status || existingPost.status || 'published');
 
-    const formattedImage = featured_image !== undefined ? formatImageUrl(featured_image) : existingPost.featured_image;
-    const cleanContent = convertGoogleDriveImagesInHtml(rawContent);
-    const cleanExcerpt = excerpt !== undefined ? (excerpt ? excerpt.trim() : '') : (existingPost.excerpt || '');
     const postCategory = category || existingPost.category || 'Thần Học';
     const postArticleType = (article_type === 'interactive') ? 'interactive' : (existingPost.article_type || 'standard');
+    const rawCleanContent = convertGoogleDriveImagesInHtml(rawContent);
+    const cleanContent = postArticleType === 'interactive'
+      ? rawCleanContent
+      : syncVeriduArticleIconsInHtml(rawCleanContent);
+    const formattedImage = featured_image !== undefined
+      ? (formatImageUrl(featured_image, 'cover') || formatImageUrl(extractFeaturedImageFromHtml(cleanContent), 'cover'))
+      : (existingPost.featured_image || formatImageUrl(extractFeaturedImageFromHtml(cleanContent), 'cover'));
+    const cleanExcerpt = excerpt !== undefined ? (excerpt ? excerpt.trim() : '') : (existingPost.excerpt || '');
 
     const finalReadingTime = (reading_time && typeof reading_time === 'string' && reading_time.trim())
       ? reading_time.trim()
@@ -151,7 +161,10 @@ export async function POST(request: Request) {
       updatePayload.excerpt_en = excerpt_en ? String(excerpt_en).trim() : null;
     }
     if (content_en !== undefined) {
-      updatePayload.content_en = content_en ? String(content_en) : null;
+      const rawEn = content_en ? convertGoogleDriveImagesInHtml(String(content_en)) : null;
+      updatePayload.content_en = rawEn
+        ? (postArticleType === 'interactive' ? rawEn : syncVeriduArticleIconsInHtml(rawEn))
+        : null;
     }
     if (available_languages !== undefined) {
       updatePayload.available_languages = available_languages;

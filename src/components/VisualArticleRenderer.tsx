@@ -109,7 +109,10 @@ export default function VisualArticleRenderer({
             let chartHtml = `
               <div class="p-6 rounded-2xl bg-[var(--bg-card)] border border-amber-500/30 space-y-4 my-6 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-[var(--border-card)] pb-3">
-                  <span class="text-xs font-bold uppercase tracking-wider text-amber-500">📊 Biểu Đồ Thống Kê Phụng Vụ</span>
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-500">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.2h10.8a2 2 0 0 1 2 2v1.3a2 2 0 0 1-2 2H17"/><path d="M7 4.2a2.2 2.2 0 0 0-2.2 2.2v11.2a2.2 2.2 0 0 0 2.2 2.2h9.2a2.2 2.2 0 0 0 2.2-2.2V9.5"/><path d="M7 4.2a2.2 2.2 0 0 1 2.2 2.2v11.2a2.2 2.2 0 0 1-2.2 2.2"/><path d="M11.6 10.5h4.2M11.6 13.8h4.2M11.6 17h2.6" stroke-opacity="0.7"/></svg>
+                    Biểu Đồ Thống Kê Phụng Vụ
+                  </span>
                   <div class="flex gap-4 text-xs font-medium">
                     ${series.map((s: any) => `
                       <span class="flex items-center gap-1.5 text-[var(--text-muted)]">

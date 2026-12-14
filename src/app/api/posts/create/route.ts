@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
 import { verifyApiAuth } from '@/lib/apiAuth';
-import { formatImageUrl, convertGoogleDriveImagesInHtml } from '@/lib/htmlProcessor';
+import {
+  formatImageUrl,
+  convertGoogleDriveImagesInHtml,
+  extractFeaturedImageFromHtml,
+  syncVeriduArticleIconsInHtml,
+} from '@/lib/htmlProcessor';
 import { calculateReadingTime } from '@/lib/api';
 import { revalidatePostPaths } from '@/lib/revalidateHelper';
 
@@ -76,7 +81,13 @@ export async function POST(request: Request) {
       : 'pending';
 
     const normalizedArticleType = (article_type === 'interactive') ? 'interactive' : 'standard';
-    const cleanContent = convertGoogleDriveImagesInHtml(content);
+    const rawCleanContent = convertGoogleDriveImagesInHtml(content);
+    const cleanContent = normalizedArticleType === 'interactive'
+      ? rawCleanContent
+      : syncVeriduArticleIconsInHtml(rawCleanContent);
+    const resolvedFeaturedImage =
+      formatImageUrl(featured_image, 'cover') ||
+      formatImageUrl(extractFeaturedImageFromHtml(cleanContent), 'cover');
     const finalReadingTime = (reading_time && typeof reading_time === 'string' && reading_time.trim())
       ? reading_time.trim()
       : calculateReadingTime(cleanContent);
@@ -92,6 +103,10 @@ export async function POST(request: Request) {
     const finalVideoUrl = (video_url && typeof video_url === 'string' && video_url.trim())
       ? video_url.trim()
       : null;
+    const rawCleanContentEn = content_en ? convertGoogleDriveImagesInHtml(String(content_en)) : null;
+    const cleanContentEn = rawCleanContentEn
+      ? (normalizedArticleType === 'interactive' ? rawCleanContentEn : syncVeriduArticleIconsInHtml(rawCleanContentEn))
+      : null;
 
     const { data, error } = await supabase
       .from('posts')
@@ -102,7 +117,7 @@ export async function POST(request: Request) {
           excerpt: excerpt ? excerpt.trim() : '',
           category: category || 'Thần Học',
           article_type: normalizedArticleType,
-          featured_image: formatImageUrl(featured_image),
+          featured_image: resolvedFeaturedImage,
           content: cleanContent,
           status: effectiveStatus,
           author_id: validAuthorId,
@@ -113,7 +128,7 @@ export async function POST(request: Request) {
           video_url: finalVideoUrl,
           title_en: title_en ? String(title_en).trim() : null,
           excerpt_en: excerpt_en ? String(excerpt_en).trim() : null,
-          content_en: content_en ? convertGoogleDriveImagesInHtml(String(content_en)) : null,
+          content_en: cleanContentEn,
           available_languages: available_languages || ((title_en || content_en) ? ['vi', 'en'] : ['vi'])
         }
       ])

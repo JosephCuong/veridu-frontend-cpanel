@@ -19,6 +19,7 @@ export async function GET() {
     const { data: posts, error } = await supabase
       .from('posts')
       .select('id, title, slug, excerpt, content, created_at, category, author_name')
+      .eq('status', 'published')
       .order('created_at', { ascending: false })
       .limit(30);
 

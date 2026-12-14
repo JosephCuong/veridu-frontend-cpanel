@@ -11,6 +11,96 @@ import {
   matchAllScriptureReferences,
 } from '@/lib/bibleData';
 
+// ─── VERIDU OFFICIAL CATHOLIC INLINE SVG ICONS (VeriduIcons & LiturgicalIcons) ─
+const VERIDU_INLINE_SVG_ATTRS =
+  'class="veridu-inline-icon inline-block w-[1.125em] h-[1.125em] align-[-0.18em] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+
+export const VERIDU_ARTICLE_SVG = {
+  // PillarIonicIcon (LiturgicalIcons.tsx)
+  pillar: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M4 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2H4V4z"/><circle cx="5" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><line x1="7" y1="6" x2="7" y2="18"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="14" y1="6" x2="14" y2="18"/><line x1="17" y1="6" x2="17" y2="18"/><path d="M3 18h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2z"/></svg>`,
+  // VeriduScriptureIcon (VeriduIcons.tsx)
+  scripture: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M12 6.8c-2.2-1.7-5.4-2.1-8.5-1.5v12.8c3.1-.6 6.3-.2 8.5 1.5"/><path d="M12 6.8c2.2-1.7 5.4-2.1 8.5-1.5v12.8c-3.1-.6-6.3-.2-8.5 1.5"/><path d="M12 6.8v12.8"/><path d="M12 2.2v3.1"/><path d="M10.6 3.5h2.8"/></svg>`,
+  // DoveSpiritIcon (LiturgicalIcons.tsx)
+  dove: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M18 8c1.5 0 3-1 3-2.5S19.5 3 18 3c-2 0-3.5 1.5-4 3L11 8"/><path d="M11 8c-3 0-6 2-7 5 3 0 5-1 7-2"/><path d="M11 8l-2 9c3-1 6-4 7-7"/><path d="M16 10c2 2 4 3 6 3"/><path d="M21 4.5c1 .5 2 0 2-1" stroke-width="1.5"/></svg>`,
+  // VeriduCrossIcon (VeriduIcons.tsx)
+  cross: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M12 3v18"/><path d="M6.5 9h11"/><path d="M10.5 3h3"/><path d="M10.5 21h3"/><path d="M6.5 7.7v2.6"/><path d="M17.5 7.7v2.6"/></svg>`,
+  // VeriduKeysIcon (VeriduIcons.tsx)
+  keys: `<svg ${VERIDU_INLINE_SVG_ATTRS}><circle cx="8.2" cy="8.2" r="3.4"/><path d="M10.7 10.7 19 19"/><path d="M16.2 16.2 18 14.4M17.8 17.8l1.8-1.8"/><circle cx="15.8" cy="8.2" r="3.4" stroke-opacity="0.65"/><path d="M13.3 10.7 5 19" stroke-opacity="0.65"/><path d="M7.8 16.2 6 14.4" stroke-opacity="0.65"/></svg>`,
+  // AncientLampIcon (LiturgicalIcons.tsx)
+  lamp: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M3 13c0 4 3.5 7 9 7s9-3 9-7c0-2-2-4-5-4H8c-3 0-5 2-5 4z"/><path d="M19 12c2.5 0 4-1.5 4-3.5S21.5 5 19 6"/><path d="M4 12V9c0-1 1-2 2-2h1"/><path d="M6 3c1 1.5 1 2.5 0 4-1-1.5-1-2.5 0-4z" fill="currentColor" fill-opacity="0.3"/><path d="M9 20h6"/></svg>`,
+  // VeriduCandleIcon (VeriduIcons.tsx)
+  candle: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M12 2.4c-1.3 1.7-2 2.9-2 4.1a2 2 0 1 0 4 0c0-1.2-.7-2.4-2-4.1Z" fill="currentColor" fill-opacity="0.25"/><rect x="8.8" y="10" width="6.4" height="10.2" rx="1.2"/><path d="M8.8 12.6c1.1.7 2.2.7 3.2 0s2.1-.7 3.2 0" stroke-opacity="0.55"/><path d="M6.2 21h11.6"/></svg>`,
+  // VeriduLyreIcon (VeriduIcons.tsx)
+  lyre: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M6.2 5.2h11.6"/><path d="M7.2 5.2C5.2 9.5 6.4 15.2 9.4 17.5"/><path d="M16.8 5.2c2 4.3.8 10-2.2 12.3"/><path d="M10 5.2v12M12 5.2v12M14 5.2v12" stroke-opacity="0.65"/><path d="M8.4 17.5h7.2l-.9 3.2H9.3l-.9-3.2Z"/></svg>`,
+  // VeriduScrollIcon (VeriduIcons.tsx)
+  scroll: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M7 4.2h10.8a2 2 0 0 1 2 2v1.3a2 2 0 0 1-2 2H17"/><path d="M7 4.2a2.2 2.2 0 0 0-2.2 2.2v11.2a2.2 2.2 0 0 0 2.2 2.2h9.2a2.2 2.2 0 0 0 2.2-2.2V9.5"/><path d="M7 4.2a2.2 2.2 0 0 1 2.2 2.2v11.2a2.2 2.2 0 0 1-2.2 2.2"/><path d="M11.6 10.5h4.2M11.6 13.8h4.2M11.6 17h2.6" stroke-opacity="0.7"/></svg>`,
+  // VeriduStarIcon (VeriduIcons.tsx)
+  star: `<svg ${VERIDU_INLINE_SVG_ATTRS}><circle cx="12" cy="12" r="5.2" stroke-opacity="0.55"/><path d="M12 2.2 13.8 10.2 21.8 12 13.8 13.8 12 21.8 10.2 13.8 2.2 12 10.2 10.2 12 2.2Z"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  // VeriduEmblemIcon (VeriduIcons.tsx)
+  emblem: `<svg ${VERIDU_INLINE_SVG_ATTRS}><path d="M12 2.2C10.2 5.4 6.2 7.8 6.2 13.6c0 3.7 2.6 6.7 5.8 7.7 3.2-1 5.8-4 5.8-7.7 0-2.7-1.1-4.9-2.4-6.6-.4 1.3-1.2 2.1-2 2.4.7-2.2.3-4.9-1.4-7.2Z"/><circle cx="12" cy="11.4" r="1.4"/><path d="M12 12.8v4.3"/><path d="M12 15.2h1.4"/><path d="M9.4 16.4 12 19.2l2.6-2.8"/></svg>`,
+} as const;
+
+const EMOJI_TO_VERIDU_ICON: Array<[RegExp, string]> = [
+  [/🏛️?/g, VERIDU_ARTICLE_SVG.pillar],
+  [/📖/g, VERIDU_ARTICLE_SVG.scripture],
+  [/🕊️?/g, VERIDU_ARTICLE_SVG.dove],
+  [/✝️?/g, VERIDU_ARTICLE_SVG.cross],
+  [/⚠️?/g, VERIDU_ARTICLE_SVG.keys],
+  [/💡/g, VERIDU_ARTICLE_SVG.lamp],
+  [/🕯️?|🌿/g, VERIDU_ARTICLE_SVG.candle],
+  [/🎧|🎙️?/g, VERIDU_ARTICLE_SVG.lyre],
+  [/📜|🎴/g, VERIDU_ARTICLE_SVG.scroll],
+  [/✨|🌟/g, VERIDU_ARTICLE_SVG.star],
+  [/🔥/g, VERIDU_ARTICLE_SVG.emblem],
+  [/👉/g, '→'],
+];
+
+/**
+ * Replaces decorative emojis in article prose/badges/callouts with official VERIDU Catholic SVG icons
+ * (sourced strictly from VeriduIcons.tsx & LiturgicalIcons.tsx).
+ * Safely skips HTML attributes and content inside <script>, <style>, <pre>, <code>, <svg>, <math>.
+ */
+export function syncVeriduArticleIconsInHtml(html: string): string {
+  if (!html || typeof html !== 'string') return '';
+
+  const tokens = html.split(/(<[^>]+>)/g);
+  let skipDepth = 0;
+  const skipTagRegex = /^<\/?(pre|code|script|style|svg|math)\b/i;
+  const isStartTag = /^<([a-z0-9]+)\b[^>]*>/i;
+  const isEndTag = /^<\/([a-z0-9]+)>/i;
+
+  const result: string[] = [];
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (!token) continue;
+
+    if (token.startsWith('<') && token.endsWith('>')) {
+      const startMatch = token.match(isStartTag);
+      const endMatch = token.match(isEndTag);
+
+      if (startMatch && skipTagRegex.test(token)) {
+        if (!token.endsWith('/>')) {
+          skipDepth++;
+        }
+      } else if (endMatch && skipTagRegex.test(token)) {
+        skipDepth = Math.max(0, skipDepth - 1);
+      }
+      result.push(token);
+    } else if (skipDepth === 0) {
+      let updated = token;
+      for (const [pattern, replacement] of EMOJI_TO_VERIDU_ICON) {
+        updated = updated.replace(pattern, replacement);
+      }
+      result.push(updated);
+    } else {
+      result.push(token);
+    }
+  }
+
+  return result.join('');
+}
+
 /**
  * Strips HTML tags and decodes common HTML entities to return clean plain text.
  */
@@ -614,13 +704,16 @@ export function normalizeAndSyncHtml(
     .replace(/<div\s+class=["'][^"']*toc[^"']*["'][\s\S]*?<\/div>/gi, '')
     .replace(/<div\s+class=["'][^"']*veridu-lang-switcher[^"']*["'][\s\S]*?<\/div>/gi, '');
 
-  // 🌟 Automatically transform all Scripture Quotes & Poetry Blocks to Sacred Scripture Callouts
+  // Automatically synchronize decorative emojis to official VERIDU Catholic SVG icons
+  cleanHtml = syncVeriduArticleIconsInHtml(cleanHtml);
+
+  // Automatically transform all Scripture Quotes & Poetry Blocks to Sacred Scripture Callouts
   cleanHtml = transformScriptureQuotesInHtml(cleanHtml);
 
-  // 🌟 Automatically transform and enhance Footnote In-text refs & Backref return links
+  // Automatically transform and enhance Footnote In-text refs & Backref return links
   cleanHtml = normalizeFootnotesInHtml(cleanHtml);
 
-  // 🌟 Automatically turn Scripture references into interactive Superlinks with modal query
+  // Automatically turn Scripture references into interactive Superlinks with modal query
   cleanHtml = autoLinkScriptureReferences(cleanHtml);
 
   return cleanHtml.trim();
@@ -730,7 +823,7 @@ export function transformScriptureQuotesInHtml(html: string): string {
 <div class="veridu-scripture-quote my-8 p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border-l-4 border-amber-500 shadow-lg backdrop-blur-sm relative overflow-hidden not-prose">
   <div class="flex items-start gap-4">
     <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5 border border-amber-500/30">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+      ${VERIDU_ARTICLE_SVG.scripture}
     </div>
     <div class="space-y-2.5 flex-1">
       <blockquote class="font-serif italic text-lg sm:text-xl text-amber-950 dark:text-amber-100 leading-relaxed m-0 p-0 border-0 bg-transparent">
@@ -764,7 +857,7 @@ export function transformScriptureQuotesInHtml(html: string): string {
 <div class="veridu-scripture-quote my-8 p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border-l-4 border-amber-500 shadow-lg backdrop-blur-sm relative overflow-hidden not-prose">
   <div class="flex items-start gap-4">
     <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5 border border-amber-500/30">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+      ${VERIDU_ARTICLE_SVG.scripture}
     </div>
     <div class="space-y-2.5 flex-1">
       <blockquote class="font-serif italic text-lg sm:text-xl text-amber-950 dark:text-amber-100 leading-relaxed m-0 p-0 border-0 bg-transparent">

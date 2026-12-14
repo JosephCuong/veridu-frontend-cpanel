@@ -1857,6 +1857,18 @@ html.dark .article-type-tag.article {
   border-color: rgba(245, 158, 11, 0.35);
 }
 
+.article-type-tag .badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.article-type-tag .badge-icon svg {
+  width: 0.95rem !important;
+  height: 0.95rem !important;
+  min-width: 0.95rem;
+}
+
 .abstract-tags {
   display: flex;
   flex-wrap: wrap;
@@ -2059,14 +2071,20 @@ body {
 .prose-veridu-sanitized .callout-header svg,
 .prose-veridu-sanitized .prayer-title svg,
 .prose-veridu-sanitized .prayer-block svg,
+.prose-veridu-sanitized .audio-label svg,
+.prose-veridu-sanitized .theological-focus-header svg,
+.prose-veridu-sanitized .veridu-inline-icon,
 .article-content .abstract-title svg,
 .article-content .callout-header svg,
-.article-content .prayer-title svg {
+.article-content .prayer-title svg,
+.article-content .audio-label svg,
+.article-content .veridu-inline-icon {
   width: 1.125rem !important;
   height: 1.125rem !important;
   min-width: 1.125rem;
   flex-shrink: 0;
   display: inline-block;
+  vertical-align: -0.18em;
 }
 
 .prose-veridu-sanitized .sacred-scripture .icon-box svg,
