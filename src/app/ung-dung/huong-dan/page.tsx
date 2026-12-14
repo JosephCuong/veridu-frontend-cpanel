@@ -28,14 +28,23 @@ import { supabaseUrl, supabaseAnonKey } from '@/lib/supabaseClient';
 
 export const revalidate = 60;
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata: Metadata = {
-  title: 'Hướng Dẫn Cài Đặt & Sử Dụng VERIDU | Ứng Dụng Kinh Thánh Windows',
+  title: 'Hướng Dẫn Cài Đặt & Sử Dụng VERIDU cho Windows',
   description:
     'Cẩm nang hướng dẫn cài đặt, khắc phục Windows SmartScreen, kiểm tra mã SHA-256, sử dụng ngoại tuyến (Offline), đồng bộ Thư Viện Giáo Lý và bảng phím tắt nhanh của phần mềm VERIDU cho Windows.',
+  alternates: {
+    canonical: `${SITE_URL}/ung-dung/huong-dan`,
+  },
   openGraph: {
     title: 'Hướng Dẫn Cài Đặt & Sử Dụng VERIDU cho Windows',
     description:
       'Hướng dẫn từng bước cài đặt bản Setup & Portable, dùng 100% Offline 73 sách Kinh Thánh, Lịch Phụng Vụ trọn văn, Passage Guide và Sổ Tay trên VERIDU.',
+    url: `${SITE_URL}/ung-dung/huong-dan`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'article',
     images: ['/images/app-v1/banner.webp'],
   },
 };

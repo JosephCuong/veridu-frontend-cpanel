@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 export default function CatechismDocIndexPage() {
-  redirect('/giao-ly/doc/phan-1');
+  permanentRedirect('/giao-ly/doc/phan-1');
 }

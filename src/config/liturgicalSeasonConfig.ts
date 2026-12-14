@@ -44,7 +44,7 @@ export const ADVENT_WEEKS: AdventWeekConfig[] = [
     candleLabel: 'Nến Tím — Nến Bê-lem',
     scriptureQuote: '“Hãy dọn sẵn con đường của Đức Chúa, sửa lối cho thẳng để Người đi.”',
     scriptureRef: 'Is 40,3',
-    scriptureHref: '/kinh-thanh/isaia/40',
+    scriptureHref: '/kinh-thanh/i-sai-a/40',
     summary:
       'Tiếng hô của ngôn sứ Isaia và Thánh Gioan Tẩy Giả mời gọi hoán cải nội tâm, san bằng mọi đồi núi kiêu căng để đón Đấng Cứu Độ.',
   },
@@ -58,7 +58,7 @@ export const ADVENT_WEEKS: AdventWeekConfig[] = [
     candleLabel: 'Nến Hồng — Nến Mục Đồng',
     scriptureQuote: '“Anh em hãy vui luôn trong niềm vui của Chúa, vì Chúa đã gần đến.”',
     scriptureRef: 'Pl 4,4-5',
-    scriptureHref: '/kinh-thanh/philipphe/4',
+    scriptureHref: '/kinh-thanh/phi-lip-phe/4',
     summary:
       'Ngọn nến hồng Gaudete bừng sáng giữa Mùa Vọng, loan báo niềm vui cứu độ cận kề cho những tâm hồn khiêm nhu và trông đợi.',
   },
@@ -72,7 +72,7 @@ export const ADVENT_WEEKS: AdventWeekConfig[] = [
     candleLabel: 'Nến Tím — Nến Thiên Thần',
     scriptureQuote: '“Vâng, tôi đây là nữ tỳ của Chúa, xin Chúa cứ làm cho tôi như lời sứ thần nói.”',
     scriptureRef: 'Lc 1,38',
-    scriptureHref: '/kinh-thanh/luca/1',
+    scriptureHref: '/kinh-thanh/lu-ca/1',
     summary:
       'Cùng Đức Trinh Nữ Maria chiêm ngắm mầu nhiệm Ngôi Lời Nhập Thể, chuẩn bị tâm hồn thành máng cỏ đơn sơ đón Chúa Giáng Sinh.',
   },

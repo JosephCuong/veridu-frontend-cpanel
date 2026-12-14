@@ -40,13 +40,13 @@ const RESERVED_SLUGS = new Set([
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
   if (RESERVED_SLUGS.has(resolvedParams.slug)) {
-    return { title: 'Trang | VERIDU' };
+    return { title: 'Trang' };
   }
 
   const article = await getLibraryArticleBySlug(resolvedParams.slug);
 
   if (!article) {
-    return { title: 'Không tìm thấy bài viết | VERIDU' };
+    return { title: 'Không tìm thấy bài viết' };
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';

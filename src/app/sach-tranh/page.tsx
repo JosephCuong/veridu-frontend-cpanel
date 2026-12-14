@@ -15,9 +15,22 @@ import {
 
 export const revalidate = 3600; // ISR 1h cache + on-demand revalidatePath on storybook save/delete
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata = {
-  title: 'Sách Tranh Kinh Thánh Thiếu Nhi & Gia Đình | VERIDU',
-  description: 'Kho sách tranh Kinh Thánh nghệ thuật tương tác dành cho thiếu nhi, giáo lý viên và gia đình. Tích hợp giọng đọc truyền cảm, nhạc nền du dương, lật sách 3D và câu đố đức tin vui nhộn.'
+  title: 'Sách Tranh Kinh Thánh Thiếu Nhi & Gia Đình',
+  description: 'Kho sách tranh Kinh Thánh nghệ thuật tương tác dành cho thiếu nhi, giáo lý viên và gia đình. Tích hợp giọng đọc truyền cảm, nhạc nền du dương, lật sách 3D và câu đố đức tin vui nhộn.',
+  alternates: {
+    canonical: `${SITE_URL}/sach-tranh`,
+  },
+  openGraph: {
+    title: 'Sách Tranh Kinh Thánh Thiếu Nhi & Gia Đình | VERIDU',
+    description: 'Kho sách tranh Kinh Thánh nghệ thuật tương tác dành cho thiếu nhi, giáo lý viên và gia đình trên VERIDU.',
+    url: `${SITE_URL}/sach-tranh`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'website',
+  },
 };
 
 export default async function StorybooksLibraryPage() {

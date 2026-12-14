@@ -591,7 +591,8 @@ export function formatScriptureUrl(
   translation: string = 'ntt'
 ): string {
   const canonical = getCanonicalBookSlug(bookSlug) || bookSlug;
-  const base = `/kinh-thanh/${canonical}/${chapter}?t=${translation}`;
+  const querySuffix = translation && translation !== 'ntt' ? `?t=${encodeURIComponent(translation)}` : '';
+  const base = `/kinh-thanh/${canonical}/${chapter}${querySuffix}`;
   if (verseStart) {
     return `${base}#v${verseStart}`;
   }

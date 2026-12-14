@@ -23,9 +23,22 @@ import {
 
 export const revalidate = 3600; // ISR 1h cache + on-demand revalidatePath on course save
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata = {
-  title: 'Khóa Học Giáo Lý & Kinh Thánh Trực Tuyến | VERIDU',
+  title: 'Khóa Học Giáo Lý & Kinh Thánh Trực Tuyến',
   description: 'Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.',
+  alternates: {
+    canonical: `${SITE_URL}/khoa-hoc`,
+  },
+  openGraph: {
+    title: 'Khóa Học Giáo Lý & Kinh Thánh Trực Tuyến | VERIDU',
+    description: 'Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.',
+    url: `${SITE_URL}/khoa-hoc`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'website',
+  },
 };
 
 export default async function CoursesPage({

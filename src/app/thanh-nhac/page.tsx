@@ -7,7 +7,7 @@ import SacredMusicCatalogClient from '@/components/sacred-music/SacredMusicCatal
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'Thư Viện Thánh Nhạc & Đáp Ca Phụng Vụ | VERIDU',
+  title: 'Thư Viện Thánh Nhạc & Đáp Ca Phụng Vụ',
   description:
     'Nghe Đáp Ca, Thánh Ca Công Giáo theo từng Mùa Phụng Vụ, liên kết bản văn Thánh Vịnh Kinh Thánh và tải sheet nhạc PDF dành cho ca đoàn tại VERIDU.',
   alternates: {

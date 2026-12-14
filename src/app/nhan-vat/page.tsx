@@ -6,13 +6,22 @@ import { Scroll, BookOpen, Crown } from 'lucide-react';
 
 export const revalidate = 3600; // Cache for 1 hour with ISR
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata: Metadata = {
-  title: 'Nhân Vật Kinh Thánh | Thư Viện Wiki VERIDU',
+  title: 'Nhân Vật Kinh Thánh — Thư Viện Bách Khoa Cựu & Tân Ước',
   description: 'Khám phá tiểu sử, niên biểu lịch sử, ý nghĩa thần học và các trích đoạn Kinh Thánh của các nhân vật then chốt trong Lịch sử Cứu Độ.',
+  alternates: {
+    canonical: `${SITE_URL}/nhan-vat`,
+  },
   openGraph: {
     title: 'Nhân Vật Kinh Thánh | VERIDU',
     description: 'Bản đồ nhân vật và bách khoa toàn thư đức tin Công giáo về các nhân vật Cựu Ước và Tân Ước.',
-  }
+    url: `${SITE_URL}/nhan-vat`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'website',
+  },
 };
 
 export default async function CharactersPage() {

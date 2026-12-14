@@ -1,8 +1,18 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { fetchCourses, fetchGlobalSearch, Course, Article } from '@/lib/api';
 import { Search, BookOpen, Book, FileText, PlayCircle, Calendar } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Tìm Kiếm Toàn Hệ Sinh Thái',
+  description: 'Tra cứu bài học, bài viết nghiên cứu Thần học và câu Kinh Thánh trên hệ sinh thái VERIDU.',
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default async function SearchPage({
   searchParams,

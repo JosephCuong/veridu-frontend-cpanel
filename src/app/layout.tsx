@@ -61,9 +61,6 @@ export const metadata: Metadata = {
   authors: [{ name: "VERIDU Editorial & Tech Team", url: SITE_URL }],
   creator: "VERIDU",
   publisher: "VERIDU Catholic Knowledge Platform",
-  alternates: {
-    canonical: SITE_URL,
-  },
   icons: {
     icon: [
       { url: "/favicon.ico?v=2", sizes: "any" },

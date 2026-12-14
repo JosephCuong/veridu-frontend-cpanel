@@ -6,9 +6,22 @@ import { ChevronLeft, Scroll, BookOpen, Trophy, Award, RotateCw } from 'lucide-r
 
 export const revalidate = 3600;
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata = {
-  title: 'Trung Tâm Thẻ Lật Ghi Nhớ Giáo Lý | VERIDU',
-  description: 'Học và ôn tập các tín điều, mầu nhiệm và giáo huấn cốt lõi của Hội Thánh Công Giáo qua hệ thống Thẻ Lật Flashcard 3D thông minh tích lũy điểm kinh nghiệm Faith XP.'
+  title: 'Trung Tâm Thẻ Lật Ghi Nhớ Giáo Lý',
+  description: 'Học và ôn tập các tín điều, mầu nhiệm và giáo huấn cốt lõi của Hội Thánh Công Giáo qua hệ thống Thẻ Lật Flashcard 3D thông minh tích lũy điểm kinh nghiệm Faith XP.',
+  alternates: {
+    canonical: `${SITE_URL}/giao-ly/the-lat`,
+  },
+  openGraph: {
+    title: 'Trung Tâm Thẻ Lật Ghi Nhớ Giáo Lý | VERIDU',
+    description: 'Học và ôn tập các tín điều, mầu nhiệm và giáo huấn cốt lõi của Hội Thánh Công Giáo qua hệ thống Thẻ Lật Flashcard 3D trên VERIDU.',
+    url: `${SITE_URL}/giao-ly/the-lat`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'website',
+  },
 };
 
 export default async function CatechismFlashcardsPage() {

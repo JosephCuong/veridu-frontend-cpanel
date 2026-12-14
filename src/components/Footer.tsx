@@ -250,7 +250,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/soan-bai" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
+                <Link href="/soan-bai" rel="nofollow" prefetch={false} className="text-[var(--text-muted)] hover:text-amber-500 transition-colors flex items-center gap-2 group">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500/60 group-hover:scale-125 transition-transform"></span>
                   <span>{locale === 'en' ? 'Write Studio' : (locale === 'la' ? 'Scriptorium' : 'Soạn Thảo Bài Viết')}</span>
                 </Link>

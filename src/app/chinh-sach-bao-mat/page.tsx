@@ -6,9 +6,14 @@ import {
   CheckCircle2, AlertTriangle, ShieldCheck, UserCheck, Key
 } from 'lucide-react';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata: Metadata = {
-  title: 'Chính Sách Bảo Mật | VERIDU',
+  title: 'Chính Sách Bảo Mật',
   description: 'Chính sách bảo vệ dữ liệu cá nhân theo Nghị định 13/2023/NĐ-CP của website riêng Nhóm Nghiên Cứu Công Giáo, Kinh Thánh Và Loan Báo Tin Mừng VERIDU.',
+  alternates: {
+    canonical: `${SITE_URL}/chinh-sach-bao-mat`,
+  },
 };
 
 export default function ChinhSachBaoMatPage() {

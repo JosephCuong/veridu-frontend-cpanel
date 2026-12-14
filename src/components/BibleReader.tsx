@@ -272,7 +272,8 @@ export default function BibleReader({
   const handleNav = (slug: string, chapter: number, trans: string) => {
     setSelectedVerseNumber(null);
     setIsNavDocked(true);
-    router.push(`/kinh-thanh/${slug}/${chapter}?t=${trans}`);
+    const querySuffix = trans && trans !== 'ntt' ? `?t=${encodeURIComponent(trans)}` : '';
+    router.push(`/kinh-thanh/${slug}/${chapter}${querySuffix}`);
   };
 
   const openToolTab = (tab: 'commentary' | 'parallel' | 'map' | 'video') => {
@@ -1185,7 +1186,7 @@ export default function BibleReader({
                     {relatedArticles.map((art) => (
                       <Link
                         key={art.id}
-                        href={`/thu-vien/${art.slug}`}
+                        href={`/${art.slug}`}
                         prefetch={false}
                         className="group flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--bg-main)]/60 hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition-all"
                       >

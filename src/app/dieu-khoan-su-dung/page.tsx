@@ -6,9 +6,14 @@ import {
   AlertCircle, CheckCircle2, FileText, Cross, Users
 } from 'lucide-react';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata: Metadata = {
-  title: 'Điều Khoản Sử Dụng | VERIDU',
+  title: 'Điều Khoản Sử Dụng',
   description: 'Quy định và điều khoản sử dụng website riêng của Nhóm Nghiên Cứu Công Giáo, Kinh Thánh Và Loan Báo Tin Mừng theo pháp luật Việt Nam.',
+  alternates: {
+    canonical: `${SITE_URL}/dieu-khoan-su-dung`,
+  },
 };
 
 export default function DieuKhoanSuDungPage() {

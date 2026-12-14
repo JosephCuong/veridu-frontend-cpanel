@@ -22,14 +22,23 @@ import AppShowcaseGallery from '@/components/AppShowcaseGallery';
 
 export const revalidate = 60;
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata: Metadata = {
-  title: 'Tải Ứng Dụng VERIDU cho Windows | Nghiên Cứu Kinh Thánh Đa Khung',
+  title: 'Tải Ứng Dụng VERIDU cho Windows — Nghiên Cứu Kinh Thánh Đa Khung',
   description:
     'Tải miễn phí phần mềm VERIDU v1.1.0 cho Windows 64-bit: trọn bộ 73 sách Kinh Thánh 2 bản dịch CGKPV & Lm. Nguyễn Thế Thuấn, đọc đa khung song song, Lịch Phụng Vụ Offline, Passage Guide và Sách Giáo Lý Hội Thánh Công Giáo.',
+  alternates: {
+    canonical: `${SITE_URL}/ung-dung`,
+  },
   openGraph: {
     title: 'VERIDU cho Windows — Phần Mềm Nghiên Cứu Kinh Thánh Công Giáo',
     description:
       'Đọc Kinh Thánh đa khung 2 bản dịch, Lịch Phụng Vụ ngoại tuyến, Sổ Tay học hỏi và Thư Viện Giáo Lý Hội Thánh Công Giáo.',
+    url: `${SITE_URL}/ung-dung`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'website',
     images: ['/images/app-v1/banner.webp'],
   },
 };

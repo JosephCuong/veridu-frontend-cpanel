@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import EditorialLandingHome from '@/components/EditorialLandingHome';
 import { fetchCourses, fetchHomepageData } from '@/lib/api';
 import { supabase } from '@/lib/supabaseClient';
@@ -10,6 +11,18 @@ import {
   AdventShowcaseItem,
   getCurrentAdventWeekIndex,
 } from '@/config/liturgicalSeasonConfig';
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: SITE_URL,
+    languages: {
+      'vi-VN': SITE_URL,
+      'en-US': `${SITE_URL}/en`,
+    },
+  },
+};
 
 export const revalidate = 300; // ISR 5m cache so new Advent articles & hymns surface promptly on homepage
 

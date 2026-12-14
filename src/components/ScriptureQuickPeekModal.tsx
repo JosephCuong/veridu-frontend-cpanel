@@ -261,7 +261,7 @@ export default function ScriptureQuickPeekModal({
   const vStart = target.verseStart || 1;
   const vEnd = target.verseEnd || vStart;
   const rangeDisplay = vStart === vEnd ? `${vStart}` : `${vStart}-${vEnd}`;
-  const readerUrl = data?.readerUrl || `/kinh-thanh/${target.bookSlug}/${target.chapter}?t=ntt#v${vStart}`;
+  const readerUrl = data?.readerUrl || `/kinh-thanh/${target.bookSlug}/${target.chapter}#v${vStart}`;
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 1. MOBILE VIEW: BOTTOM SHEET (Trượt từ đáy lên, chạm ngón cái tiện dụng)

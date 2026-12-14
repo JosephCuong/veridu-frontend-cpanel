@@ -23,7 +23,7 @@ export const revalidate = 3600;
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
 
 export const metadata: Metadata = {
-  title: 'Giáo Lý Hội Thánh Công Giáo — Khảo Cứu & Học Hỏi Toàn Thư (CCC 1 – 2865) | VERIDU',
+  title: 'Giáo Lý Hội Thánh Công Giáo — Khảo Cứu & Học Hỏi Toàn Thư (CCC 1 – 2865)',
   description: 'Trung tâm khảo cứu toàn văn Sách Giáo Lý Hội Thánh Công Giáo với 4 Trụ Cột Đức Tin, 2.865 số điều khoản chuẩn mực, trình đọc toàn văn, thẻ lật ghi nhớ và đấu trường Quiz tương tác.',
   keywords: [
     'Giáo lý Hội Thánh Công Giáo',

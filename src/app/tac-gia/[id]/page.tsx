@@ -21,17 +21,31 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
   const { data: profile } = await supabase
     .from('profiles')
     .select('full_name, christian_name, role, specialty, bio')
     .eq('id', id)
     .maybeSingle();
 
-  if (!profile) return { title: 'Tác Giả VERIDU' };
+  if (!profile) return { title: 'Tác Giả' };
   const name = profile.christian_name ? `${profile.christian_name} ${profile.full_name}` : (profile.full_name || 'Tác Giả');
+  const description = profile.bio || `Hồ sơ tác giả ${name} trên Mạng lưới Giáo lý & Thần học VERIDU.`;
+  const pageUrl = `${siteUrl}/tac-gia/${id}`;
   return {
-    title: `${name} — Tác Giả & Học Giả | VERIDU`,
-    description: profile.bio || `Hồ sơ tác giả ${name} trên Mạng lưới Giáo lý & Thần học VERIDU.`
+    title: `${name} — Tác Giả & Học Giả`,
+    description,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      title: `${name} — Tác Giả & Học Giả | VERIDU`,
+      description,
+      url: pageUrl,
+      siteName: 'VERIDU',
+      locale: 'vi_VN',
+      type: 'profile',
+    },
   };
 }
 

@@ -3,12 +3,21 @@ import { Metadata } from 'next';
 import BibleMap from '@/components/BibleMap';
 import { Compass, MapPin, Globe, Scroll } from 'lucide-react';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+
 export const metadata: Metadata = {
-  title: 'Bản Đồ Kinh Thánh & Địa Danh Thánh Địa | VERIDU',
+  title: 'Bản Đồ Kinh Thánh & Địa Danh Thánh Địa',
   description: 'Khám phá bản đồ số tương tác về các địa danh lịch sử Cựu Ước, Tân Ước và hành trình truyền giáo của các Tông đồ trên Thánh Địa.',
+  alternates: {
+    canonical: `${SITE_URL}/ban-do`,
+  },
   openGraph: {
     title: 'Bản Đồ Kinh Thánh Tương Tác | VERIDU',
     description: 'Trực quan hóa địa lý Thánh Địa với tọa độ GPS thực tế, bối cảnh khảo cổ học và trích đoạn Kinh Thánh.',
+    url: `${SITE_URL}/ban-do`,
+    siteName: 'VERIDU',
+    locale: 'vi_VN',
+    type: 'website',
     images: [{ url: 'https://images.unsplash.com/photo-1548625361-9c8eb25c56df?q=80&w=1200' }]
   }
 };

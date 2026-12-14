@@ -1,5 +1,5 @@
 import React from 'react';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -22,7 +22,7 @@ export async function generateMetadata({
   const article = await getLibraryArticleBySlug(resolvedParams.slug);
 
   if (!article) {
-    return { title: 'Article Not Found | CRUX VERITATIS' };
+    return { title: { absolute: 'Article Not Found | CRUX VERITATIS' } };
   }
 
   const hasEnglishTranslation = Boolean(
@@ -41,7 +41,9 @@ export async function generateMetadata({
   const viUrl = `${SITE_URL}/${article.slug}`;
 
   return {
-    title: `${title} | CRUX VERITATIS`,
+    title: {
+      absolute: `${title} | CRUX VERITATIS`,
+    },
     description,
     alternates: {
       canonical: hasEnglishTranslation ? articleUrl : viUrl,
@@ -91,7 +93,7 @@ export default async function EnglishArticlePage({
   // If requested via Vietnamese slug (/en/hom-bia-giao-uoc...) and official English slug exists,
   // permanently redirect to the English SEO URL (/en/the-ark-of-the-covenant...)
   if (enSlug && resolvedParams.slug !== enSlug && resolvedParams.slug === article.slug) {
-    redirect(`/en/${enSlug}`);
+    permanentRedirect(`/en/${enSlug}`);
   }
 
   const articleType = article.article_type || 'standard';

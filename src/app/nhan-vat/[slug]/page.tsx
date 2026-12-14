@@ -30,24 +30,38 @@ export const revalidate = 3600; // Cache for 1 hour
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
   const character = await fetchCharacterBySlug(resolvedParams.slug);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
 
   if (!character) {
-    return { title: 'Không tìm thấy nhân vật | VERIDU' };
+    return { title: 'Không tìm thấy nhân vật' };
   }
 
-  const title = `${character.name} — Tiểu Sử & Ý Nghĩa Thần Học | VERIDU`;
+  const pageUrl = `${siteUrl}/nhan-vat/${character.slug}`;
+  const title = `${character.name} — Tiểu Sử & Ý Nghĩa Thần Học`;
   const description = character.short_description || `Khám phá cuộc đời, vai trò và ý nghĩa thần học của ${character.name} trong Kinh Thánh.`;
-  const image = character.avatar_url || character.cover_image || 'https://www.cruxveritatis.org/images/veridu_logo_dark.png';
+  const image = character.avatar_url || character.cover_image || `${siteUrl}/images/veridu_logo_dark.png`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: pageUrl,
+    },
     openGraph: {
-      title,
+      title: `${title} | VERIDU`,
       description,
+      url: pageUrl,
+      siteName: 'VERIDU',
+      locale: 'vi_VN',
       images: [{ url: image }],
       type: 'article',
-    }
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | VERIDU`,
+      description,
+      images: [image],
+    },
   };
 }
 

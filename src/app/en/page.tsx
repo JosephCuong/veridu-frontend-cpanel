@@ -8,7 +8,9 @@ export const revalidate = 3600; // ISR 1h cache + on-demand revalidatePath on pu
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
 
 export const metadata: Metadata = {
-  title: 'CRUX VERITATIS — Catholic Biblical Studies & Sacred Theology',
+  title: {
+    absolute: 'CRUX VERITATIS — Catholic Biblical Studies & Sacred Theology',
+  },
   description: 'An international academic portal dedicated to Catholic Scripture studies, Patristics, Dogmatic Theology, and Church History.',
   alternates: {
     canonical: `${SITE_URL}/en`,

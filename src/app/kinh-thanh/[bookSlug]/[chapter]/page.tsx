@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import BibleReader from '@/components/BibleReader';
 import { fetchBibleChapter, fetchBibleMetadata } from '@/lib/api';
 import { getCanonicalBookSlug, CANONICAL_BIBLE_BOOKS } from '@/lib/bibleData';
-import { redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 
 export const revalidate = 86400; // 24 hours Edge CDN cache for Holy Scripture
@@ -50,17 +50,30 @@ interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const resolvedParams = await params;
+  const resolvedSearchParams = await searchParams;
   const rawBookSlug = resolvedParams.bookSlug || 'sang-the';
   const canonicalBookSlug = getCanonicalBookSlug(rawBookSlug) || rawBookSlug;
   const chapterStr = resolvedParams.chapter || '1';
-  const chapterNumber = parseInt(chapterStr, 10) || 1;
+  const chapterNumber = parseInt(chapterStr, 10);
+  const translationSlug = (resolvedSearchParams.t as string) || 'ntt';
 
   const metadata = await fetchBibleMetadata();
-  const book = metadata.books.find(b => b.slug.toLowerCase() === canonicalBookSlug.toLowerCase()) || { nameVi: 'Kinh Thánh' };
+  const book = metadata.books.find(b => b.slug.toLowerCase() === canonicalBookSlug.toLowerCase());
+  const maxChapters = book?.slug === 'de-nhi-luat' ? 34 : (book?.totalChapters || 150);
+
+  if (!book || isNaN(chapterNumber) || chapterNumber < 1 || chapterNumber > maxChapters) {
+    return {
+      title: 'Không tìm thấy chương Kinh Thánh',
+      robots: { index: false, follow: true },
+    };
+  }
+
+  const chapterData = await fetchBibleChapter(translationSlug, canonicalBookSlug, chapterNumber);
+  const hasVerses = Boolean(chapterData?.verses && chapterData.verses.length > 0);
   
-  const title = `Sách ${book.nameVi} — Chương ${chapterNumber} | Kinh Thánh VERIDU`;
+  const title = `Sách ${book.nameVi} — Chương ${chapterNumber} | Kinh Thánh`;
   const description = `Đọc, nghiên cứu và suy niệm Sách ${book.nameVi} Chương ${chapterNumber} trọn bộ 73 Sách Cựu Ước & Tân Ước với bản dịch chuẩn xác, hệ thống chú giải phụng vụ và đối chiếu Lời Chúa trên VERIDU.`;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
   const pageUrl = `${siteUrl}/kinh-thanh/${canonicalBookSlug}/${chapterNumber}`;
@@ -71,8 +84,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: pageUrl,
     },
+    ...(!hasVerses
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
     openGraph: {
-      title,
+      title: `${title} | VERIDU`,
       description,
       url: pageUrl,
       siteName: 'VERIDU',
@@ -88,7 +109,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | VERIDU`,
       description,
     },
   };
@@ -101,13 +122,19 @@ export default async function KinhThanhPage({ params, searchParams }: PageProps)
   const rawBookSlug = resolvedParams.bookSlug || 'sang-the';
   const canonicalBookSlug = getCanonicalBookSlug(rawBookSlug) || rawBookSlug;
   const chapterStr = resolvedParams.chapter || '1';
-  const chapterNumber = parseInt(chapterStr, 10) || 1;
-  const translationSlug = (resolvedSearchParams.t as string) || 'ntt';
+  const chapterNumber = parseInt(chapterStr, 10);
+  const rawT = typeof resolvedSearchParams.t === 'string' ? resolvedSearchParams.t : '';
+  const translationSlug = rawT || 'ntt';
 
-  // Only redirect if the book slug is an abbreviation/alias (e.g. 1-sm, sm, st)
-  // Do NOT redirect when ?t= is omitted so canonical URLs (/kinh-thanh/sang-the/1) return 200 OK for Googlebot
+  if (isNaN(chapterNumber) || chapterNumber < 1) {
+    notFound();
+  }
+
+  // Only permanently redirect if the book slug is an abbreviation/alias (e.g. 1-sm, isaia, luca)
+  // Do NOT append ?t=ntt for the default translation
   if (canonicalBookSlug !== rawBookSlug) {
-    redirect(`/kinh-thanh/${canonicalBookSlug}/${chapterNumber}${resolvedSearchParams.t ? `?t=${translationSlug}` : ''}`);
+    const querySuffix = rawT && rawT !== 'ntt' ? `?t=${encodeURIComponent(rawT)}` : '';
+    permanentRedirect(`/kinh-thanh/${canonicalBookSlug}/${chapterNumber}${querySuffix}`);
   }
 
   const [metadata, data] = await Promise.all([
@@ -116,6 +143,10 @@ export default async function KinhThanhPage({ params, searchParams }: PageProps)
   ]);
 
   const currentBook = metadata.books.find(b => b.slug.toLowerCase() === canonicalBookSlug.toLowerCase());
+  const maxChapters = currentBook?.slug === 'de-nhi-luat' ? 34 : (currentBook?.totalChapters || 150);
+  if (!currentBook || chapterNumber > maxChapters) {
+    notFound();
+  }
   const bookNameVi = currentBook ? currentBook.nameVi : 'Kinh Thánh';
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
   const pageUrl = `${siteUrl}/kinh-thanh/${canonicalBookSlug}/${chapterNumber}`;
@@ -144,7 +175,7 @@ export default async function KinhThanhPage({ params, searchParams }: PageProps)
             "@type": "ListItem",
             "position": 3,
             "name": `Sách ${bookNameVi}`,
-            "item": `${siteUrl}/kinh-thanh/${canonicalBookSlug}/1?t=${translationSlug}`
+            "item": `${siteUrl}/kinh-thanh/${canonicalBookSlug}/1`
           },
           {
             "@type": "ListItem",

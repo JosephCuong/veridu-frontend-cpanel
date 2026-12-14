@@ -43,16 +43,23 @@ export async function POST(request: Request) {
         `${BASE_URL}/en`
       );
 
-      // Fetch all published articles (Vietnamese + English canonical slugs)
+      // Fetch all published articles (Vietnamese + English canonical slugs with actual translation)
       const { data: posts } = await supabase
         .from('posts')
-        .select('slug, title_en')
+        .select('slug, title_en, content_en')
         .eq('status', 'published');
 
       if (posts) {
         posts.forEach((p) => {
           if (p.slug) targetUrls.push(`${BASE_URL}/${p.slug}`);
-          if (p.title_en && typeof p.title_en === 'string' && p.title_en.trim()) {
+          if (
+            p.title_en &&
+            typeof p.title_en === 'string' &&
+            p.title_en.trim() &&
+            p.content_en &&
+            typeof p.content_en === 'string' &&
+            p.content_en.trim()
+          ) {
             const enSlug = slugify(p.title_en);
             if (enSlug) targetUrls.push(`${BASE_URL}/en/${enSlug}`);
           }

@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!item) {
     return {
-      title: 'Không tìm thấy bài Thánh Ca | VERIDU',
+      title: 'Không tìm thấy bài Thánh Ca',
     };
   }
 
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     `${item.title} (${item.composer}) – ${item.mass_part}, ${item.liturgical_season}. Nghe bản hát mẫu YouTube và tải sheet nhạc PDF tại VERIDU.`;
 
   return {
-    title: `${item.title} | Thánh Nhạc VERIDU`,
+    title: `${item.title} | Thánh Nhạc`,
     description,
     alternates: {
       canonical: `https://www.cruxveritatis.org/thanh-nhac/${item.slug}`,

@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: { params: Promise<{ part: str
   const { part } = await params;
   const partInfo = PARTS_MAP[part];
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
-  if (!partInfo) return { title: 'Trình Đọc Giáo Lý | VERIDU' };
+  if (!partInfo) return { title: 'Trình Đọc Giáo Lý' };
 
   const ogImages: Record<string, string> = {
     'loi-mo-dau': `${siteUrl}/images/sacred_cathedral.jpg`,
@@ -98,7 +98,7 @@ export async function generateMetadata({ params }: { params: Promise<{ part: str
   const ogImage = ogImages[partInfo.slug] || `${siteUrl}/images/stained_glass_christ.jpg`;
 
   return {
-    title: `${partInfo.title} (${partInfo.range}) — Trình Đọc Toàn Văn | VERIDU`,
+    title: `${partInfo.title} (${partInfo.range}) — Trình Đọc Toàn Văn`,
     description: `Khảo cứu toàn văn ${partInfo.title} (${partInfo.range}) của Sách Giáo Lý Hội Thánh Công Giáo. ${partInfo.desc} Đối chiếu Kinh Thánh và chú dẫn nguồn Huấn Quyền.`,
     keywords: [
       partInfo.title,

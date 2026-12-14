@@ -11,23 +11,19 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/admin/',
+          '/auth/',
           '/cai-dat',
           '/ho-so',
-          '/quen-mat-khau'
+          '/soan-bai',
+          '/tac-gia/dashboard',
+          '/quiz/control',
+          '/quiz/studio',
+          '/quiz/room',
+          '/sach-tranh/studio',
+          '/go/',
         ],
       },
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-        disallow: [
-          '/api/',
-          '/admin/',
-          '/cai-dat',
-          '/ho-so'
-        ],
-      }
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
   };
 }

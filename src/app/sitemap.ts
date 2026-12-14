@@ -7,198 +7,199 @@ export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
+  const staticLastMod = new Date('2026-12-14T00:00:00Z');
 
-  // 1. Static Core Routes
+  // 1. Static Core Routes (use stable lastModified instead of new Date() on every request)
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/thu-vien`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/thu-vien/sach`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/thu-vien/tai-lieu`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/kinh-thanh`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/giao-ly`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/giao-ly/doc/loi-mo-dau`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/giao-ly/doc/phan-1`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/giao-ly/doc/phan-2`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/giao-ly/doc/phan-3`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/giao-ly/doc/phan-4`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/giao-ly/the-lat`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.75,
     },
     {
       url: `${baseUrl}/khoa-hoc`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/ban-do`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.75,
     },
     {
       url: `${baseUrl}/lich-su`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.75,
     },
     {
       url: `${baseUrl}/nhan-vat`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.75,
     },
     {
       url: `${baseUrl}/quiz`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/game`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/game/hanh-trinh-dat-hua`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/game/trieu-phu-duc-tin`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/sach-tranh`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/thanh-nhac`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/ung-dung`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/ung-dung/huong-dan`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.75,
     },
     {
       url: `${baseUrl}/tac-gia`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/dong-gop`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
       url: `${baseUrl}/noi-dung-can-thiet`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'weekly',
       priority: 0.65,
     },
     {
       url: `${baseUrl}/huong-dan-viet-bai`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/dieu-khoan-tac-gia`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'yearly',
       priority: 0.4,
     },
     {
       url: `${baseUrl}/en`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'daily',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/dieu-khoan-su-dung`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'yearly',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/chinh-sach-bao-mat`,
-      lastModified: new Date(),
+      lastModified: staticLastMod,
       changeFrequency: 'yearly',
       priority: 0.3,
     }
@@ -210,25 +211,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 2. Dynamic Articles (Short SEO URLs)
     const { data: posts } = await supabase
       .from('posts')
-      .select('slug, title_en, updated_at, created_at')
+      .select('slug, title_en, content_en, updated_at, created_at')
       .eq('status', 'published');
 
     if (posts) {
       posts.forEach((post) => {
-                dynamicRoutes.push({
+        dynamicRoutes.push({
           url: `${baseUrl}/${post.slug}`,
-          lastModified: new Date(post.updated_at || post.created_at || Date.now()),
+          lastModified: new Date(post.updated_at || post.created_at || staticLastMod),
           changeFrequency: 'weekly',
           priority: 0.8,
         });
 
-        // Dual-Slug SEO: Add English canonical URL to sitemap if title_en exists
-        if (post.title_en && typeof post.title_en === 'string' && post.title_en.trim()) {
+        // Dual-Slug SEO: Only add English canonical URL to sitemap if BOTH title_en and content_en exist
+        // (Matches /en/[slug] indexability guard so noindex EN fallbacks never enter sitemap)
+        if (
+          post.title_en &&
+          typeof post.title_en === 'string' &&
+          post.title_en.trim() &&
+          post.content_en &&
+          typeof post.content_en === 'string' &&
+          post.content_en.trim()
+        ) {
           const enSlug = slugify(post.title_en);
           if (enSlug) {
             dynamicRoutes.push({
               url: `${baseUrl}/en/${enSlug}`,
-              lastModified: new Date(post.updated_at || post.created_at || Date.now()),
+              lastModified: new Date(post.updated_at || post.created_at || staticLastMod),
               changeFrequency: 'weekly',
               priority: 0.85,
             });
@@ -287,10 +296,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
 
-    // 6. Dynamic Library Items (Books & Docs)
+    // 6. Dynamic Library Items (Books & Docs — published only)
     const { data: libraryItems } = await supabase
       .from('library_items')
-      .select('slug, item_type, updated_at, created_at');
+      .select('slug, item_type, updated_at, created_at')
+      .eq('status', 'published');
 
     if (libraryItems) {
       libraryItems.forEach((item) => {
@@ -336,7 +346,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           seenBookSlugs.add(bookSlug);
           dynamicRoutes.push({
             url: `${baseUrl}/kinh-thanh/${bookSlug}/1`,
-            lastModified: new Date(),
+            lastModified: staticLastMod,
             changeFrequency: 'monthly',
             priority: 0.85,
           });

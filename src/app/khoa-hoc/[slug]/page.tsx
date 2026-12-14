@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!course) {
     return {
-      title: 'Không tìm thấy khóa học | VERIDU',
+      title: 'Không tìm thấy khóa học',
     };
   }
 
