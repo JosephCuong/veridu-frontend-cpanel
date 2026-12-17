@@ -264,7 +264,7 @@ export default async function AuthorProfilePage({ params }: { params: Promise<{ 
                     </div>
 
                     <Link
-                      href={`/thu-vien/${r.item_type === 'sach' ? 'sach' : 'tai-lieu'}/${r.slug}`}
+                      href={`/thu-vien/${(r.item_type === 'book' || r.item_type === 'sach') ? 'sach' : 'tai-lieu'}/${r.slug}`}
                       className="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition flex items-center gap-1 shadow-sm"
                     >
                       <span>Xem</span>

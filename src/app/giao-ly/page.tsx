@@ -522,7 +522,7 @@ export default async function GiaoLyLandingPage() {
             {giaoLyArticles.slice(0, 3).map((article) => (
               <Link 
                 key={article.id}
-                href={`/thu-vien/${article.slug}`}
+                href={`/${article.slug}`}
                 className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
               >
                 <div className="space-y-3">

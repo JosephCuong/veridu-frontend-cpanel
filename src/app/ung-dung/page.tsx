@@ -307,7 +307,7 @@ export default async function DesktopAppDownloadPage() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
-                <span>Tự động nhận thông báo khi có phiên bản VERIDU mới và quản lý máy tính gắn kết tại trang <Link href="/ho-so?tab=desktop" className="text-amber-600 dark:text-amber-400 underline font-bold">Hồ Sơ</Link>.</span>
+                <span>Tự động nhận thông báo khi có phiên bản VERIDU mới và quản lý máy tính gắn kết tại trang <Link href="/ho-so?tab=desktop" rel="nofollow" prefetch={false} className="text-amber-600 dark:text-amber-400 underline font-bold">Hồ Sơ</Link>.</span>
               </li>
             </ul>
           </div>
@@ -384,6 +384,8 @@ export default async function DesktopAppDownloadPage() {
               </h2>
               <Link
                 href="/ho-so?tab=desktop"
+                rel="nofollow"
+                prefetch={false}
                 className="text-xs font-serif font-bold text-amber-600 dark:text-amber-400 hover:underline"
               >
                 Quản lý thiết bị &amp; gói của tôi →

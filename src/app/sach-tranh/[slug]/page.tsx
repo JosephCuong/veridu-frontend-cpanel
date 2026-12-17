@@ -94,10 +94,56 @@ export default async function StorybookReaderPage({ params }: { params: Promise<
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
   const pageUrl = `${siteUrl}/sach-tranh/${slug}`;
+  const pagesList = Array.isArray(book.pages_data) ? book.pages_data : [];
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Trang Chủ', item: siteUrl },
+          { '@type': 'ListItem', position: 2, name: 'Sách Tranh Kinh Thánh', item: `${siteUrl}/sach-tranh` },
+          { '@type': 'ListItem', position: 3, name: book.title, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'Book',
+        name: book.title,
+        description: book.description || book.subtitle || '',
+        url: pageUrl,
+        inLanguage: 'vi',
+        audience: { '@type': 'Audience', audienceType: 'Thiếu nhi & Gia đình Công giáo' },
+        publisher: { '@type': 'Organization', name: 'VERIDU', url: siteUrl },
+        ...(book.cover_image ? { image: book.cover_image } : {}),
+        ...(pagesList.length > 0 ? { numberOfPages: pagesList.length } : {}),
+      },
+    ],
+  };
 
   return (
     <div className="min-h-screen bg-stone-950 text-stone-100 flex flex-col font-sans select-none">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <StorybookReaderClient book={book} />
+      {/* Accessible full-text transcript for screen readers & search indexing */}
+      <article className="sr-only" aria-label={`Nội dung sách tranh ${book.title}`}>
+        <h2>{book.title}</h2>
+        {book.subtitle && <p>{book.subtitle}</p>}
+        {book.description && <p>{book.description}</p>}
+        {book.moral_lesson && <p>Bài học đức tin: {book.moral_lesson}</p>}
+        {pagesList.map((p) => (
+          <section key={p.page_number}>
+            <h3>Trang {p.page_number}{p.caption ? ` — ${p.caption}` : ''}</h3>
+            {p.text_script && <p>{p.text_script}</p>}
+          </section>
+        ))}
+        {book.parent_guide?.family_prayer && (
+          <p>Lời nguyện gia đình: {book.parent_guide.family_prayer}</p>
+        )}
+      </article>
     </div>
   );
 }

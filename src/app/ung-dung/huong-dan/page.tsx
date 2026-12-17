@@ -383,7 +383,7 @@ export default async function DesktopAppGuidePage() {
                   <CheckCircle className="w-3.5 h-3.5 text-sky-500 shrink-0 mt-1" />
                   <span>
                     Mỗi tài khoản kích hoạt trên <strong>1 thiết bị</strong> (có thể gỡ máy cũ tại{' '}
-                    <Link href="/ho-so?tab=desktop" className="text-amber-600 dark:text-amber-400 underline font-bold">
+                    <Link href="/ho-so?tab=desktop" rel="nofollow" prefetch={false} className="text-amber-600 dark:text-amber-400 underline font-bold">
                       Hồ Sơ
                     </Link>{' '}
                     khi đổi máy).

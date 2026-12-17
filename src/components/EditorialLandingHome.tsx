@@ -208,6 +208,8 @@ export default function EditorialLandingHome({
               <Link
                 key={pillar.id}
                 href={pillar.href}
+                rel={pillar.href.includes('?') ? 'nofollow' : undefined}
+                prefetch={false}
                 className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-amber-500/60 transition-all duration-300 flex flex-col justify-between min-h-[300px] p-6 bg-slate-900/60 hover:-translate-y-1 shadow-lg hover:shadow-2xl"
               >
                 {/* Background Image with Cinematic Dark Gradient */}

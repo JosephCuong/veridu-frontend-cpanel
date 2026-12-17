@@ -1,6 +1,6 @@
 import React, { cache } from 'react';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { fetchLibraryItems, LibraryItem } from '@/lib/api';
 import DocumentDetailClient from './DocumentDetailClient';
@@ -103,6 +103,11 @@ export default async function DocumentDetailPage({
 
   if (!item) {
     notFound();
+  }
+
+  const normalizedType = String(item.item_type || '').toLowerCase();
+  if (normalizedType === 'book' || normalizedType === 'sach') {
+    permanentRedirect(`/thu-vien/sach/${item.slug}`);
   }
 
   const related = await fetchLibraryItems('document', item.category);

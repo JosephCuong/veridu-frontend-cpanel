@@ -623,6 +623,8 @@ export default function LiturgicalHeader() {
                             <Link
                               key={item.href}
                               href={item.href}
+                              rel={item.href.includes('?') || item.href.startsWith('/ho-so') ? 'nofollow' : undefined}
+                              prefetch={false}
                               onClick={() => setOpenDropdown(null)}
                               className={`block w-full text-left px-3.5 py-2 rounded-xl text-xs font-serif font-bold uppercase tracking-wider transition-colors ${
                                 isItemActive
@@ -700,6 +702,8 @@ export default function LiturgicalHeader() {
                             <Link
                               key={item.href}
                               href={item.href}
+                              rel={item.href.includes('?') || item.href.startsWith('/ho-so') ? 'nofollow' : undefined}
+                              prefetch={false}
                               onClick={() => setOpenDropdown(null)}
                               className={`block w-full text-left px-3.5 py-2 rounded-xl text-xs font-serif font-bold uppercase tracking-wider transition-colors ${
                                 isItemActive
@@ -815,6 +819,8 @@ export default function LiturgicalHeader() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        rel={item.href.includes('?') || item.href.startsWith('/ho-so') ? 'nofollow' : undefined}
+                        prefetch={false}
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="block text-center p-2 rounded-xl bg-stone-200/60 dark:bg-white/5 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 text-xs text-stone-800 dark:text-slate-200 font-serif font-bold uppercase tracking-wider"
                       >

@@ -98,7 +98,7 @@ export function syncVeriduArticleIconsInHtml(html: string): string {
     }
   }
 
-  return result.join('');
+  return result.join('').replace(/(\/kinh-thanh\/[a-z0-9-]+\/[0-9]+)\?t=ntt\b/gi, '$1');
 }
 
 /**
@@ -934,5 +934,5 @@ export function autoLinkScriptureReferences(html: string): string {
     }
   }
 
-  return result.join('');
+  return result.join('').replace(/(\/kinh-thanh\/[a-z0-9-]+\/[0-9]+)\?t=ntt\b/gi, '$1');
 }

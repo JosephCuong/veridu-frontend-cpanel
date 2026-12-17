@@ -103,6 +103,24 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/kinh-thanh', request.url), { status: 301 });
   }
 
+  // Strip redundant default translation param ?t=ntt on /kinh-thanh/* to prevent duplicate canonical URLs
+  if (cleanPath.startsWith('/kinh-thanh/') && request.nextUrl.searchParams.get('t') === 'ntt') {
+    const cleanUrl = new URL(request.url);
+    cleanUrl.searchParams.delete('t');
+    return NextResponse.redirect(cleanUrl, { status: 301 });
+  }
+
+  // Legacy thapgia.com citation URLs -> canonical VERIDU article slugs
+  if (cleanPath === '/bai-viet/giai-ma-sach-levi-nam-hong-an') {
+    return NextResponse.redirect(new URL('/giai-ma-sach-levi-y-nghia-than-hoc-cua-nam-hong-an-yovel-va-su-chuoc-lai-dat-dai-geullah', request.url), { status: 301 });
+  }
+  if (cleanPath === '/bai-viet/boi-canh-ane-va-luat-phap-ngu-kinh') {
+    return NextResponse.redirect(new URL('/boi-canh-can-dong-co-dai-ane-va-luat-phap-trong-bo-ngu-kinh-khao-co-cau-truc-than-phuc-va-su-kien-toan-thien-sai', request.url), { status: 301 });
+  }
+  if (cleanPath === '/nghien-cuu-tu-ngu-hipri-hesed') {
+    return NextResponse.redirect(new URL('/giai-ma-tu-ngu-hipri-hesed-trai-tim-giao-uoc-mau-nhiem-long-thuong-xot-va-su-kien-toan-trong-duc-kito', request.url), { status: 301 });
+  }
+
 
   // Preserve dedicated library subpages like /thu-vien/sach/*, /thu-vien/tai-lieu/*, and /thu-vien/doc/*
   if (

@@ -127,7 +127,7 @@ const DEFAULT_INITIAL_CONTENT = `<p class="lead font-serif text-lg leading-relax
         “Lời Chúa là ngọn đèn soi cho con bước, là ánh sáng chỉ đường con đi.”
       </blockquote>
       <div class="flex items-center gap-2 pt-1">
-        <a href="/kinh-thanh/thanh-vinh/119?t=ntt#v105" target="_blank" rel="noopener noreferrer" data-book="thanh-vinh" data-book-name="Thánh Vịnh" data-chapter="119" data-verse="105" data-verse-end="105" data-raw-ref="Tv 119:105" title="Tra cứu Lời Chúa: Tv 119:105" class="scripture-superlink scripture-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-300 font-mono text-xs font-bold border border-amber-500/30 transition-all shadow-xs group cursor-pointer">
+        <a href="/kinh-thanh/thanh-vinh/119#v105" target="_blank" rel="noopener noreferrer" data-book="thanh-vinh" data-book-name="Thánh Vịnh" data-chapter="119" data-verse="105" data-verse-end="105" data-raw-ref="Tv 119:105" title="Tra cứu Lời Chúa: Tv 119:105" class="scripture-superlink scripture-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-300 font-mono text-xs font-bold border border-amber-500/30 transition-all shadow-xs group cursor-pointer">
           <span>Tv 119:105</span>
           <span class="text-[10px] text-amber-600 dark:text-amber-400 group-hover:translate-x-0.5 transition-transform">↗</span>
         </a>

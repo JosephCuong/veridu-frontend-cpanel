@@ -200,6 +200,8 @@ export default async function CoursesPage({
                 <div className="flex items-center gap-1 bg-[var(--bg-main)] p-1 rounded-2xl border border-[var(--border-card)]">
                   <Link
                     href={`/khoa-hoc?category=${activeCategory}&s=${searchQuery}&sort=newest`}
+                    rel="nofollow"
+                    prefetch={false}
                     className={`px-3 py-1 rounded-xl transition ${
                       sortOrder === 'newest'
                         ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
@@ -210,6 +212,8 @@ export default async function CoursesPage({
                   </Link>
                   <Link
                     href={`/khoa-hoc?category=${activeCategory}&s=${searchQuery}&sort=oldest`}
+                    rel="nofollow"
+                    prefetch={false}
                     className={`px-3 py-1 rounded-xl transition ${
                       sortOrder === 'oldest'
                         ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
@@ -343,7 +347,9 @@ export default async function CoursesPage({
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
                 {searchQuery && (
                   <Link
-                    href={`/khoa-hoc?category=${activeCategory}`}
+                    href={activeCategory === 'all' ? '/khoa-hoc' : `/khoa-hoc?category=${activeCategory}`}
+                    rel={activeCategory === 'all' ? undefined : 'nofollow'}
+                    prefetch={false}
                     className="absolute right-3 top-3 text-[var(--text-muted)] hover:text-rose-500"
                   >
                     <X className="w-4 h-4" />
@@ -362,10 +368,13 @@ export default async function CoursesPage({
               <div className="space-y-1.5">
                 {categories.map((cat) => {
                   const isActive = activeCategory === cat.id;
+                  const isCleanAll = cat.id === 'all' && !searchQuery;
                   return (
                     <Link
                       key={cat.id}
-                      href={`/khoa-hoc?category=${cat.id}${searchQuery ? `&s=${searchQuery}` : ''}`}
+                      href={isCleanAll ? '/khoa-hoc' : `/khoa-hoc?category=${cat.id}${searchQuery ? `&s=${searchQuery}` : ''}`}
+                      rel={isCleanAll ? undefined : 'nofollow'}
+                      prefetch={false}
                       className={`w-full px-4 py-2.5 rounded-2xl text-xs font-serif flex items-center justify-between transition-all ${
                         isActive
                           ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
