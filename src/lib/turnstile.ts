@@ -13,8 +13,8 @@ function getExpectedHostnames(): Set<string> {
   const raw =
     process.env.TURNSTILE_HOSTNAMES ||
     (process.env.NODE_ENV === 'production'
-      ? 'www.cruxveritatis.org,cruxveritatis.org'
-      : 'localhost,127.0.0.1,www.cruxveritatis.org,cruxveritatis.org');
+      ? 'www.cruxveritatis.org,cruxveritatis.org,thapgia.com,www.thapgia.com'
+      : 'localhost,127.0.0.1,www.cruxveritatis.org,cruxveritatis.org,thapgia.com,www.thapgia.com');
 
   return new Set(
     raw
@@ -102,10 +102,18 @@ export async function verifyTurnstileToken(
     const codes: string[] = Array.isArray(data?.['error-codes']) ? data['error-codes'] : [];
 
     if (data?.success !== true) {
+      let friendly = 'Xác thực chống bot Cloudflare chưa hợp lệ hoặc đã hết hạn. Vui lòng bấm tải lại hộp xác thực và thử lại.';
+      if (codes.includes('timeout-or-duplicate')) {
+        friendly = 'Mã xác thực Cloudflare đã hết hạn hoặc đã được sử dụng. Vui lòng đợi hộp xác thực tải lại rồi bấm tiếp.';
+      } else if (codes.includes('invalid-input-secret') || codes.includes('missing-input-secret')) {
+        friendly = 'Cấu hình khóa bí mật Cloudflare Turnstile trên máy chủ chưa khớp. Vui lòng báo Quản trị viên.';
+      } else if (codes.includes('internal-error')) {
+        friendly = 'Máy chủ xác thực Cloudflare tạm thời bận. Vui lòng thử lại sau vài giây.';
+      }
       return {
         ok: false,
         codes,
-        error: 'Xác thực chống bot chưa hợp lệ hoặc đã hết hạn. Vui lòng thử lại.',
+        error: friendly,
       };
     }
 

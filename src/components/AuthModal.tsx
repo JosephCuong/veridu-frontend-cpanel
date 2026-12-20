@@ -53,24 +53,35 @@ export default function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthMo
       const email = username.includes('@') ? username.trim() : `${username.trim()}@veridu.com`;
 
       if (mode === 'login') {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ email, password, rememberMe, turnstileToken }),
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        let res: Response;
+        try {
+          res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            signal: controller.signal,
+            body: JSON.stringify({ email, password, rememberMe, turnstileToken }),
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
         const result = await res.json().catch(() => ({}));
 
         if (!res.ok || !result?.success || !result?.user) {
           setErrorMsg(result?.error || 'Đăng nhập thất bại. Vui lòng kiểm tra lại email hoặc mật khẩu.');
         } else {
           if (result.session?.access_token && result.session?.refresh_token) {
-            await supabase.auth
-              .setSession({
-                access_token: result.session.access_token,
-                refresh_token: result.session.refresh_token,
-              })
-              .catch(() => {});
+            await Promise.race([
+              supabase.auth
+                .setSession({
+                  access_token: result.session.access_token,
+                  refresh_token: result.session.refresh_token,
+                })
+                .catch(() => {}),
+              new Promise((resolve) => setTimeout(resolve, 2500)),
+            ]);
           }
           const userObj: UserProfile = result.user;
           saveAuthSession('veridu_active_session', userObj, rememberMe);
@@ -79,20 +90,28 @@ export default function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthMo
           onClose();
         }
       } else {
-        const res = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            email,
-            password,
-            fullName: displayName,
-            christianName,
-            parish,
-            diocese: '',
-            turnstileToken,
-          }),
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        let res: Response;
+        try {
+          res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            signal: controller.signal,
+            body: JSON.stringify({
+              email,
+              password,
+              fullName: displayName,
+              christianName,
+              parish,
+              diocese: '',
+              turnstileToken,
+            }),
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
         const result = await res.json().catch(() => ({}));
 
         if (!res.ok || !result?.success) {
@@ -101,12 +120,15 @@ export default function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthMo
           setSuccessMsg('Đăng ký thành công! Vui lòng kiểm tra hộp thư Email để xác nhận tài khoản.');
         } else {
           if (result.session?.access_token && result.session?.refresh_token) {
-            await supabase.auth
-              .setSession({
-                access_token: result.session.access_token,
-                refresh_token: result.session.refresh_token,
-              })
-              .catch(() => {});
+            await Promise.race([
+              supabase.auth
+                .setSession({
+                  access_token: result.session.access_token,
+                  refresh_token: result.session.refresh_token,
+                })
+                .catch(() => {}),
+              new Promise((resolve) => setTimeout(resolve, 2500)),
+            ]);
           }
           const userObj: UserProfile = result.user;
           saveAuthSession('veridu_active_session', userObj, rememberMe);
@@ -115,8 +137,13 @@ export default function AuthModal({ isOpen, onClose, onSuccess, notice }: AuthMo
           onClose();
         }
       }
-    } catch {
-      setErrorMsg('Thao tác thất bại. Vui lòng kiểm tra kết nối mạng.');
+    } catch (err: any) {
+      const isTimeout = err?.name === 'AbortError';
+      setErrorMsg(
+        isTimeout
+          ? 'Kết nối tới máy chủ quá thời gian chờ. Vui lòng thử lại.'
+          : 'Thao tác thất bại. Vui lòng kiểm tra kết nối mạng.'
+      );
     } finally {
       setIsLoading(false);
       setTurnstileReset((n) => n + 1);

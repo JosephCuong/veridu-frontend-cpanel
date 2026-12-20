@@ -7,7 +7,8 @@ import { saveAuthSession, UserProfile } from '@/lib/auth';
 import { supabase } from '@/lib/supabaseClient';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { VIETNAM_DIOCESES, VOCATION_OPTIONS } from '@/lib/catholicConstants';
-import { UserPlus, Lock, Mail, User, Church, Compass, ShieldCheck, CheckCircle, Loader2, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { UserPlus, Lock, Mail, User, Church, Compass, ShieldCheck, CheckCircle, Loader2, Eye, EyeOff } from 'lucide-react';
+import { VeriduCrossIcon } from '@/components/icons/VeriduIcons';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -79,21 +80,29 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          email,
-          password,
-          fullName: displayName,
-          christianName,
-          parish,
-          diocese,
-          vocation,
-          turnstileToken,
-        }),
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          signal: controller.signal,
+          body: JSON.stringify({
+            email,
+            password,
+            fullName: displayName,
+            christianName,
+            parish,
+            diocese,
+            vocation,
+            turnstileToken,
+          }),
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
       const result = await res.json().catch(() => ({}));
 
@@ -105,23 +114,31 @@ export default function RegisterPage() {
         );
       } else {
         if (result.session?.access_token && result.session?.refresh_token) {
-          await supabase.auth
-            .setSession({
-              access_token: result.session.access_token,
-              refresh_token: result.session.refresh_token,
-            })
-            .catch(() => {});
+          await Promise.race([
+            supabase.auth
+              .setSession({
+                access_token: result.session.access_token,
+                refresh_token: result.session.refresh_token,
+              })
+              .catch(() => {}),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
+          ]);
         }
         const userProfile: UserProfile = result.user;
         saveAuthSession('veridu_active_session', userProfile, false);
         setSuccessMsg('Đăng ký thành công! Đang chuyển vào Hồ Sơ của bạn...');
         setTimeout(() => {
           router.push('/ho-so');
-        }, 800);
+        }, 650);
       }
     } catch (err: any) {
       console.error('Register error:', err);
-      setErrorMsg(err.message || 'Không thể kết nối máy chủ đăng ký.');
+      const isTimeout = err?.name === 'AbortError';
+      setErrorMsg(
+        isTimeout
+          ? 'Kết nối tới máy chủ đăng ký quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.'
+          : err.message || 'Không thể kết nối máy chủ đăng ký.'
+      );
     } finally {
       setIsLoading(false);
       setTurnstileReset((n) => n + 1);
@@ -287,7 +304,7 @@ export default function RegisterPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-serif font-bold text-[var(--text-muted)] flex items-center">
-                  <Sparkles className="w-3.5 h-3.5 mr-1.5" /> Bậc Sống
+                  <VeriduCrossIcon className="w-3.5 h-3.5 mr-1.5" /> Bậc Sống
                 </label>
                 <select
                   value={vocation}

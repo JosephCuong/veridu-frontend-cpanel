@@ -95,16 +95,24 @@ function AuthCallbackInner() {
         }
 
         // 3. Exchange verified token with VERIDU server to mint HttpOnly session cookies & sync profile
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-            rememberMe,
-          }),
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        let res: Response;
+        try {
+          res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            signal: controller.signal,
+            body: JSON.stringify({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+              rememberMe,
+            }),
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
 
         const result = await res.json().catch(() => ({}));
         if (!res.ok || !result?.success || !result?.user) {

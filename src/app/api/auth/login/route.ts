@@ -29,6 +29,7 @@ export async function POST(request: Request) {
           apikey: supabaseAnonKey,
           Authorization: `Bearer ${providedToken}`,
         },
+        signal: AbortSignal.timeout(12_000),
         cache: 'no-store',
       });
       if (!userRes.ok) {
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
           email: String(email).trim().toLowerCase(),
           password: String(password),
         }),
+        signal: AbortSignal.timeout(12_000),
         cache: 'no-store',
       });
 
@@ -117,7 +119,7 @@ export async function POST(request: Request) {
         diocese: meta.diocese || '',
         vocation: meta.vocation || 'layperson',
         avatar_url: meta.avatar_url || meta.picture || '',
-        role: 'Học Viên',
+        role: 'student',
         points: 100,
         manna: 100,
         streak: 1,
@@ -149,7 +151,15 @@ export async function POST(request: Request) {
       dbRoleLower === 'quản trị viên' ||
       dbRoleLower === 'super_admin';
 
-    const resolvedRole = isAdmin ? 'Quản Trị Viên' : (profile?.role || 'Học Viên');
+    const resolvedRole = isAdmin
+      ? 'Quản Trị Viên'
+      : dbRoleLower === 'catechist' || dbRoleLower === 'teacher' || dbRoleLower === 'giáo lý viên'
+        ? 'Giáo Lý Viên'
+        : dbRoleLower === 'instructor' || dbRoleLower === 'giảng viên'
+          ? 'Giảng Viên'
+          : dbRoleLower === 'student' || !profile?.role
+            ? 'Học Viên'
+            : profile.role;
     const needsOnboarding = isNewProfile || profile?.profile_completed === false;
 
     const userProfile = {
@@ -222,7 +232,15 @@ export async function POST(request: Request) {
     response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
 
     return response;
-  } catch {
-    return NextResponse.json({ error: 'Lỗi máy chủ trong quá trình đăng nhập.' }, { status: 500 });
+  } catch (err: any) {
+    const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    return NextResponse.json(
+      {
+        error: isTimeout
+          ? 'Máy chủ xác thực phản hồi chậm. Vui lòng thử đăng nhập lại sau vài giây.'
+          : 'Lỗi máy chủ trong quá trình đăng nhập.',
+      },
+      { status: isTimeout ? 504 : 500 }
+    );
   }
 }

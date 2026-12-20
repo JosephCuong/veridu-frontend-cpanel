@@ -52,14 +52,22 @@ function LoginFormContent() {
     try {
       const email = username.includes('@') ? username.trim() : `${username.trim()}@veridu.com`;
 
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email, password, rememberMe, turnstileToken }),
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      let res: Response;
+      try {
+        res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          signal: controller.signal,
+          body: JSON.stringify({ email, password, rememberMe, turnstileToken }),
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
-      const result = await res.json();
+      const result = await res.json().catch(() => ({}));
 
       if (!res.ok || !result?.success || !result?.user) {
         setErrorMsg(result?.error || 'Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.');
@@ -68,10 +76,13 @@ function LoginFormContent() {
 
         if (result.session?.access_token && result.session?.refresh_token) {
           try {
-            await supabase.auth.setSession({
-              access_token: result.session.access_token,
-              refresh_token: result.session.refresh_token,
-            });
+            await Promise.race([
+              supabase.auth.setSession({
+                access_token: result.session.access_token,
+                refresh_token: result.session.refresh_token,
+              }),
+              new Promise((resolve) => setTimeout(resolve, 2500)),
+            ]);
           } catch (e) {
             console.warn('Supabase client session sync warning:', e);
           }
@@ -84,11 +95,16 @@ function LoginFormContent() {
           redirectTarget.startsWith('/') && !redirectTarget.startsWith('//') ? redirectTarget : '/ho-so';
         setTimeout(() => {
           window.location.href = safeTarget;
-        }, 450);
+        }, 350);
       }
     } catch (err: any) {
       console.error('Login error:', err);
-      setErrorMsg(err.message || 'Không thể kết nối đến máy chủ xác thực.');
+      const isTimeout = err?.name === 'AbortError';
+      setErrorMsg(
+        isTimeout
+          ? 'Kết nối tới máy chủ đăng nhập quá thời gian chờ. Vui lòng kiểm tra mạng và thử lại.'
+          : err.message || 'Không thể kết nối đến máy chủ xác thực.'
+      );
     } finally {
       setIsLoading(false);
       setTurnstileReset((n) => n + 1);

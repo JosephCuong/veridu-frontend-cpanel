@@ -82,6 +82,7 @@ export async function POST(request: Request) {
             vocation,
           },
         }),
+        signal: AbortSignal.timeout(12_000),
         cache: 'no-store',
       }
     );
@@ -129,7 +130,7 @@ export async function POST(request: Request) {
             parish,
             diocese,
             vocation,
-            role: 'Học Viên',
+            role: 'student',
             points: 100,
             manna: 100,
             streak: 1,
@@ -198,10 +199,16 @@ export async function POST(request: Request) {
 
     response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     return response;
-  } catch {
+  } catch (err: any) {
+    const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
     return NextResponse.json(
-      { success: false, error: 'Lỗi máy chủ trong quá trình đăng ký tài khoản.' },
-      { status: 500 }
+      {
+        success: false,
+        error: isTimeout
+          ? 'Máy chủ đăng ký phản hồi chậm. Vui lòng thử lại sau vài giây.'
+          : 'Lỗi máy chủ trong quá trình đăng ký tài khoản.',
+      },
+      { status: isTimeout ? 504 : 500 }
     );
   }
 }
