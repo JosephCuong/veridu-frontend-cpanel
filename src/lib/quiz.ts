@@ -3,7 +3,7 @@ import type { UserProfile } from './auth';
 
 export interface QuizQuestion {
   id: string;
-  category: 'Cựu Ước' | 'Tân Ước' | 'Giáo Lý' | 'Phụng Vụ' | string;
+  category: 'Cựu Ước' | 'Tân Ước' | 'Giáo Lý' | 'Phụng Vụ' | 'Hành Các Thánh' | string;
   questionText: string;
   options: string[];
   correctAnswerIndex: number;
@@ -11,6 +11,35 @@ export interface QuizQuestion {
   scriptureRef?: string;
   difficulty?: string;
   gradeLevel?: string;
+}
+
+/** Stripped question payload sent during Live question_active so answers cannot be inspected in DevTools */
+export interface PublicQuizQuestion {
+  id: string;
+  category: string;
+  questionText: string;
+  options: string[];
+  difficulty?: string;
+  gradeLevel?: string;
+}
+
+export function stripQuestionForLiveBroadcast(q: QuizQuestion): PublicQuizQuestion {
+  return {
+    id: q.id,
+    category: q.category,
+    questionText: q.questionText,
+    options: q.options,
+    difficulty: q.difficulty,
+    gradeLevel: q.gradeLevel,
+  };
+}
+
+export interface LiveRoundPlayerResult {
+  isCorrect: boolean;
+  scoreAdded: number;
+  totalScore: number;
+  streak: number;
+  answerIndex: number | null;
 }
 
 export type QuizRoomStatus =
@@ -70,6 +99,19 @@ export interface ParticipantState {
   lastAnswerTime?: number;
   isCorrect?: boolean;
   isFlagged?: boolean;
+}
+
+export interface QuizAttemptRecord {
+  id: string;
+  user_name?: string;
+  character_avatar?: string | null;
+  title: string;
+  score: number;
+  total: number;
+  percentage: number;
+  category?: string;
+  room_code?: string | null;
+  created_at: string;
 }
 
 export interface BiblicalAvatar {
@@ -213,12 +255,66 @@ export function shuffleQuestionOptions(q: QuizQuestion): QuizQuestion {
   };
 }
 
+/** Optional Web Audio cue (zero external files, fails silently if browser blocks autoplay) */
+export function playQuizTone(type: 'correct' | 'wrong' | 'tick' | 'finish', enabled: boolean = true) {
+  if (!enabled || typeof window === 'undefined') return;
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+    if (type === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } else if (type === 'wrong') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.linearRampToValueAtTime(190, now + 0.22);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    } else if (type === 'tick') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.1);
+      osc.frequency.setValueAtTime(783.99, now + 0.2);
+      osc.frequency.setValueAtTime(1046.5, now + 0.3);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now);
+      osc.stop(now + 0.56);
+    }
+    setTimeout(() => ctx.close().catch(() => {}), 700);
+  } catch {
+    // ignore audio context errors
+  }
+}
+
 interface QuizPoolCacheEntry {
   timestamp: number;
   data: QuizQuestion[];
 }
 const quizPoolCache = new Map<string, QuizPoolCacheEntry>();
-const QUIZ_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes pool cache
+const QUIZ_CACHE_TTL_MS = 2 * 60 * 1000;
 
 export interface FetchQuizOptions {
   difficulty?: string;
@@ -250,7 +346,7 @@ export async function fetchQuizQuestions(
         .from('catechism_quiz_bank')
         .select('id, title, subject, difficulty, grade_level, options, answer_index, explanation, hint, bible_book')
         .eq('status', 'published')
-        .limit(500);
+        .limit(1000);
 
       if (normCategory) {
         if (normCategory === 'Kinh Thánh') {
@@ -278,7 +374,7 @@ export async function fetchQuizQuestions(
             options: item.options,
             correctAnswerIndex: typeof item.answer_index === 'number' ? item.answer_index : 0,
             explanation: item.explanation || '',
-            scriptureRef: item.hint || item.bible_book || '',
+            scriptureRef: item.bible_book || item.hint || '',
             difficulty: item.difficulty || 'Trung Bình',
             gradeLevel: item.grade_level || 'song-dao',
           }));
@@ -396,6 +492,31 @@ export async function recordQuizAttempt(attempt: {
     console.error('Lỗi khi lưu kết quả quiz:', e);
     return false;
   }
+}
+
+export async function fetchQuizLeaderboard(limit: number = 10): Promise<QuizAttemptRecord[]> {
+  try {
+    const res = await fetch(`/api/quiz/attempts?scope=leaderboard&limit=${limit}`, { cache: 'no-store' });
+    const data = await res.json();
+    if (res.ok && data.success && Array.isArray(data.leaderboard)) {
+      return data.leaderboard;
+    }
+  } catch {}
+  return [];
+}
+
+export async function fetchMyQuizAttempts(limit: number = 6): Promise<QuizAttemptRecord[]> {
+  try {
+    const res = await fetch(`/api/quiz/attempts?scope=me&limit=${limit}`, {
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    const data = await res.json();
+    if (res.ok && data.success && Array.isArray(data.attempts)) {
+      return data.attempts;
+    }
+  } catch {}
+  return [];
 }
 
 export function calculateSpeedBonus(timeLeft: number, maxTime: number = 20, streak: number = 0): number {

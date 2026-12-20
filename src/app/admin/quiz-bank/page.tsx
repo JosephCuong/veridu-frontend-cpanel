@@ -278,7 +278,7 @@ export default function QuizBankStudioPage() {
     try {
       const params = new URLSearchParams({
         page: '1',
-        limit: '500',
+        limit: '1000',
         subject: subjectFilter,
         difficulty: difficultyFilter,
         grade_level: gradeFilter,
@@ -752,7 +752,7 @@ export default function QuizBankStudioPage() {
 
         {/* ── STATS RIBBON ── */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div className="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)]">
               <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Tổng Kho Đề</div>
               <div className="font-mono font-black text-xl text-amber-500">{stats.totalAll}</div>
@@ -773,6 +773,12 @@ export default function QuizBankStudioPage() {
               <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Phụng Vụ</div>
               <div className="font-mono font-black text-xl text-[var(--text-main)]">
                 {stats.bySubject['Phụng Vụ'] || 0}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)]">
+              <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Hành Các Thánh</div>
+              <div className="font-mono font-black text-xl text-[var(--text-main)]">
+                {stats.bySubject['Hành Các Thánh'] || 0}
               </div>
             </div>
             <div className="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)]">

@@ -9,12 +9,16 @@ import { getStoredUser, UserProfile } from '@/lib/auth';
 import {
   QuizQuestion,
   ParticipantState,
+  LiveRoundPlayerResult,
   fetchQuizQuestions,
   createQuizRoom,
   updateQuizRoom,
   isQuizManagerUser,
   shuffleArray,
   shuffleQuestionOptions,
+  stripQuestionForLiveBroadcast,
+  calculateSpeedBonus,
+  playQuizTone,
 } from '@/lib/quiz';
 import * as XLSX from 'xlsx';
 import {
@@ -39,6 +43,8 @@ import {
   Loader2,
   BarChart3,
   QrCode,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { VeriduCrownIcon, VeriduScriptureIcon, VeriduKeysIcon } from '@/components/icons/VeriduIcons';
 
@@ -75,7 +81,9 @@ export default function GLVRoomControlPage() {
     'setup' | 'waiting' | 'question_active' | 'showing_answer' | 'leaderboard' | 'ended'
   >('setup');
   const [isLocked, setIsLocked] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [participants, setParticipants] = useState<ParticipantState[]>([]);
+  const [connectedPlayerCount, setConnectedPlayerCount] = useState(0);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQIndex, setCurrentQIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(20);
@@ -84,21 +92,30 @@ export default function GLVRoomControlPage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [qrFailed, setQrFailed] = useState(false);
 
-  // Refs to prevent stale closures & avoid tearing down Realtime channel
+  // Authoritative refs (prevent stale closures & avoid tearing down Realtime channel)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const autoTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roomChannelRef = useRef<any>(null);
   const roomPinRef = useRef('');
+  const roomStatusRef = useRef<'setup' | 'waiting' | 'question_active' | 'showing_answer' | 'leaderboard' | 'ended'>('setup');
   const currentQIndexRef = useRef(0);
   const questionsRef = useRef<QuizQuestion[]>([]);
   const participantsRef = useRef<ParticipantState[]>([]);
+  const connectedCountRef = useRef(0);
   const progressionModeRef = useRef<'host_manual' | 'auto_timer'>('host_manual');
   const timePerQuestionRef = useRef(20);
+  const timeLeftRef = useRef(20);
   const isLockedRef = useRef(false);
+  const soundEnabledRef = useRef(true);
+  const roundResultsRef = useRef<Record<string, LiveRoundPlayerResult>>({});
+  const autoRevealScheduledRef = useRef(false);
 
   useEffect(() => {
     roomPinRef.current = roomPin;
   }, [roomPin]);
+  useEffect(() => {
+    roomStatusRef.current = roomStatus;
+  }, [roomStatus]);
   useEffect(() => {
     currentQIndexRef.current = currentQIndex;
   }, [currentQIndex]);
@@ -109,14 +126,23 @@ export default function GLVRoomControlPage() {
     participantsRef.current = participants;
   }, [participants]);
   useEffect(() => {
+    connectedCountRef.current = connectedPlayerCount;
+  }, [connectedPlayerCount]);
+  useEffect(() => {
     progressionModeRef.current = progressionMode;
   }, [progressionMode]);
   useEffect(() => {
     timePerQuestionRef.current = timePerQuestion;
   }, [timePerQuestion]);
   useEffect(() => {
+    timeLeftRef.current = timeLeft;
+  }, [timeLeft]);
+  useEffect(() => {
     isLockedRef.current = isLocked;
   }, [isLocked]);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   useEffect(() => {
     setUser(getStoredUser());
@@ -146,6 +172,7 @@ export default function GLVRoomControlPage() {
       clearTimeout(autoTimeoutRef.current);
       autoTimeoutRef.current = null;
     }
+    autoRevealScheduledRef.current = false;
   };
 
   // ── Setup & Creation ──
@@ -197,10 +224,12 @@ export default function GLVRoomControlPage() {
         setRoomPin(pin);
         setQuestions(finalQuestions);
         setParticipants([]);
+        setConnectedPlayerCount(0);
         setIsLocked(false);
         setCurrentQIndex(0);
         setAnswerCounts([0, 0, 0, 0]);
         setAnsweredPlayerIds([]);
+        roundResultsRef.current = {};
         setQrFailed(false);
         setRoomStatus('waiting');
       } else {
@@ -211,7 +240,7 @@ export default function GLVRoomControlPage() {
     }
   };
 
-  // ── Excel / CSV File Upload Handler (Supports both Vietnamese & standard templates) ──
+  // ── Excel / CSV File Upload Handler ──
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError('');
     const file = e.target.files?.[0];
@@ -319,7 +348,195 @@ export default function GLVRoomControlPage() {
     XLSX.writeFile(wb, 'Mau_Cau_Hoi_Quiz_VERIDU.xlsx');
   };
 
-  // ── Stable Realtime WebSocket Channel (Depends ONLY on roomPin!) ──
+  // ── Broadcast + Persist State Helper ──
+  const broadcastRoomState = useCallback(
+    (
+      status: 'waiting' | 'question_active' | 'showing_answer' | 'leaderboard' | 'ended',
+      extraData: Record<string, any> = {},
+      persistToDb: boolean = true
+    ) => {
+      const pin = roomPinRef.current;
+      const qIdx = typeof extraData.questionIndex === 'number' ? extraData.questionIndex : currentQIndexRef.current;
+      const qList = questionsRef.current;
+      const lb = Array.isArray(extraData.leaderboard)
+        ? extraData.leaderboard
+        : [...participantsRef.current].sort((a, b) => b.score - a.score);
+
+      // Anti-cheat: during question_active, NEVER send correctAnswerIndex or explanation to players
+      let payloadQuestionData: any = null;
+      if (extraData.questionData !== undefined) {
+        payloadQuestionData = extraData.questionData;
+      } else if (qList[qIdx]) {
+        payloadQuestionData =
+          status === 'question_active' ? stripQuestionForLiveBroadcast(qList[qIdx]) : qList[qIdx];
+      }
+
+      if (roomChannelRef.current && pin) {
+        roomChannelRef.current.send({
+          type: 'broadcast',
+          event: 'sync_state',
+          payload: {
+            status,
+            questionIndex: qIdx,
+            questionData: payloadQuestionData,
+            totalQuestions: qList.length,
+            time: typeof extraData.time === 'number' ? extraData.time : timeLeftRef.current,
+            maxTime: timePerQuestionRef.current,
+            isLocked: isLockedRef.current,
+            ...extraData,
+            // Ensure stripped question cannot be overwritten accidentally on question_active
+            ...(status === 'question_active' && qList[qIdx]
+              ? { questionData: stripQuestionForLiveBroadcast(qList[qIdx]) }
+              : {}),
+          },
+        });
+      }
+
+      if (persistToDb && pin) {
+        updateQuizRoom(pin, {
+          status,
+          current_question_index: qIdx,
+          is_locked: isLockedRef.current,
+          leaderboard: lb,
+        });
+      }
+    },
+    []
+  );
+
+  // ── Match Control Flows (Ref-safe for auto_timer & authoritative grading!) ──
+  const handleEndMatch = useCallback(() => {
+    clearTimers();
+    roomStatusRef.current = 'ended';
+    setRoomStatus('ended');
+    playQuizTone('finish', soundEnabledRef.current);
+    const sorted = [...participantsRef.current].sort((a, b) => b.score - a.score);
+    broadcastRoomState('ended', { leaderboard: sorted });
+  }, [broadcastRoomState]);
+
+  const handleShowLeaderboard = useCallback(() => {
+    roomStatusRef.current = 'leaderboard';
+    setRoomStatus('leaderboard');
+    const sorted = [...participantsRef.current].sort((a, b) => b.score - a.score);
+    broadcastRoomState('leaderboard', {
+      questionIndex: currentQIndexRef.current,
+      leaderboard: sorted,
+    });
+  }, [broadcastRoomState]);
+
+  const handleRevealAnswer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    autoRevealScheduledRef.current = false;
+    const idx = currentQIndexRef.current;
+    roomStatusRef.current = 'showing_answer';
+    setRoomStatus('showing_answer');
+    timeLeftRef.current = 0;
+    setTimeLeft(0);
+    playQuizTone('correct', soundEnabledRef.current);
+
+    // Reset streaks for any participant who did NOT answer this question
+    setParticipants((prev) =>
+      prev.map((p) => {
+        if (p.lastAnswerQuestionIndex !== idx) {
+          roundResultsRef.current[p.id] = {
+            isCorrect: false,
+            scoreAdded: 0,
+            totalScore: p.score,
+            streak: 0,
+            answerIndex: null,
+          };
+          return { ...p, streak: 0, isCorrect: false, lastAnswerIndex: null };
+        }
+        return p;
+      })
+    );
+
+    const sorted = [...participantsRef.current].sort((a, b) => b.score - a.score);
+    broadcastRoomState('showing_answer', {
+      questionIndex: idx,
+      questionData: questionsRef.current[idx] || null,
+      roundResults: { ...roundResultsRef.current },
+      leaderboard: sorted,
+      isShowingAnswer: true,
+      time: 0,
+    });
+  }, [broadcastRoomState]);
+
+  const scheduleAutoAdvanceAfterReveal = useCallback(
+    (startNextFn: (idx: number) => void) => {
+      if (progressionModeRef.current !== 'auto_timer') return;
+      autoTimeoutRef.current = setTimeout(() => {
+        handleShowLeaderboard();
+        autoTimeoutRef.current = setTimeout(() => {
+          const nextIdx = currentQIndexRef.current + 1;
+          if (nextIdx < questionsRef.current.length) {
+            startNextFn(nextIdx);
+          } else {
+            handleEndMatch();
+          }
+        }, 5000);
+      }, 5000);
+    },
+    [handleEndMatch, handleShowLeaderboard]
+  );
+
+  const startQuestion = useCallback(
+    (index: number) => {
+      clearTimers();
+      const qList = questionsRef.current;
+      if (!qList[index]) {
+        handleEndMatch();
+        return;
+      }
+
+      currentQIndexRef.current = index;
+      roomStatusRef.current = 'question_active';
+      setCurrentQIndex(index);
+      setRoomStatus('question_active');
+      setAnswerCounts([0, 0, 0, 0]);
+      setAnsweredPlayerIds([]);
+      roundResultsRef.current = {};
+
+      const duration = timePerQuestionRef.current;
+      timeLeftRef.current = duration;
+      setTimeLeft(duration);
+
+      broadcastRoomState('question_active', {
+        questionIndex: index,
+        questionData: stripQuestionForLiveBroadcast(qList[index]),
+        time: duration,
+        maxTime: duration,
+        isShowingAnswer: false,
+      });
+
+      let currentSec = duration;
+      timerRef.current = setInterval(() => {
+        currentSec -= 1;
+        const clamped = Math.max(0, currentSec);
+        timeLeftRef.current = clamped;
+        setTimeLeft(clamped);
+
+        if (clamped > 0 && clamped <= 5) {
+          playQuizTone('tick', soundEnabledRef.current);
+        }
+
+        if (clamped <= 0) {
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+          }
+          handleRevealAnswer();
+          scheduleAutoAdvanceAfterReveal(startQuestion);
+        }
+      }, 1000);
+    },
+    [broadcastRoomState, handleEndMatch, handleRevealAnswer, scheduleAutoAdvanceAfterReveal]
+  );
+
+  // ── Stable Realtime WebSocket Channel (Authoritative Grading + Reconnect Sync!) ──
   useEffect(() => {
     if (!roomPin) return;
 
@@ -335,8 +552,9 @@ export default function GLVRoomControlPage() {
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
+        const onlineKeys = Object.keys(state).filter((key) => !key.startsWith('host_'));
+        setConnectedPlayerCount(onlineKeys.length);
 
-        // Merge with existing scores so presence sync NEVER wipes accumulated scores!
         setParticipants((prev) => {
           const prevMap = new Map<string, ParticipantState>();
           for (const item of prev) {
@@ -344,30 +562,28 @@ export default function GLVRoomControlPage() {
           }
 
           const merged: ParticipantState[] = [];
-          Object.keys(state).forEach((key) => {
-            if (!key.startsWith('host_')) {
-              const presences: any = state[key];
-              if (presences && presences[0]) {
-                const existing = prevMap.get(key);
-                merged.push({
-                  id: key,
-                  userId: presences[0].userId || existing?.userId,
-                  name: presences[0].name || existing?.name || 'Thí sinh',
-                  avatarUrl: presences[0].avatarUrl || existing?.avatarUrl,
-                  characterSlug: presences[0].characterSlug || existing?.characterSlug,
-                  characterName: presences[0].characterName || existing?.characterName,
-                  score: existing ? existing.score : presences[0].score || 0,
-                  streak: existing ? existing.streak : presences[0].streak || 0,
-                  lastAnswerIndex: existing?.lastAnswerIndex,
-                  lastAnswerQuestionIndex: existing?.lastAnswerQuestionIndex,
-                  isCorrect: existing?.isCorrect,
-                  isFlagged: presences[0].isFlagged || existing?.isFlagged || false,
-                });
-              }
+          onlineKeys.forEach((key) => {
+            const presences: any = state[key];
+            if (presences && presences[0]) {
+              const existing = prevMap.get(key);
+              merged.push({
+                id: key,
+                userId: presences[0].userId || existing?.userId,
+                name: presences[0].name || existing?.name || 'Thí sinh',
+                avatarUrl: presences[0].avatarUrl || existing?.avatarUrl,
+                characterSlug: presences[0].characterSlug || existing?.characterSlug,
+                characterName: presences[0].characterName || existing?.characterName,
+                score: existing ? existing.score : 0,
+                streak: existing ? existing.streak : 0,
+                lastAnswerIndex: existing?.lastAnswerIndex,
+                lastAnswerQuestionIndex: existing?.lastAnswerQuestionIndex,
+                isCorrect: existing?.isCorrect,
+                isFlagged: presences[0].isFlagged || existing?.isFlagged || false,
+              });
             }
           });
 
-          // Preserve disconnected players who already scored so final podium doesn't lose them
+          // Preserve disconnected players who already scored
           for (const existing of prev) {
             if (existing.score > 0 && !merged.some((m) => m.id === existing.id)) {
               merged.push(existing);
@@ -377,27 +593,86 @@ export default function GLVRoomControlPage() {
           return merged;
         });
       })
-      .on('broadcast', { event: 'submit_answer' }, (payload) => {
-        const { playerId, userId, name, questionIndex, answerIndex, isCorrect, scoreAdded } =
-          payload.payload || {};
-        const activeIdx = currentQIndexRef.current;
-
-        // Ignore stale answers from previous questions
-        if (typeof questionIndex === 'number' && questionIndex !== activeIdx) {
-          return;
+      .on('broadcast', { event: 'request_sync' }, () => {
+        // Instantly sync late-joiners or refreshed tabs without hitting DB
+        const st = roomStatusRef.current;
+        if (st === 'setup') return;
+        const idx = currentQIndexRef.current;
+        const sorted = [...participantsRef.current].sort((a, b) => b.score - a.score);
+        if (st === 'question_active') {
+          broadcastRoomState(
+            'question_active',
+            {
+              questionIndex: idx,
+              questionData: questionsRef.current[idx]
+                ? stripQuestionForLiveBroadcast(questionsRef.current[idx])
+                : null,
+              time: timeLeftRef.current,
+              maxTime: timePerQuestionRef.current,
+            },
+            false
+          );
+        } else if (st === 'showing_answer') {
+          broadcastRoomState(
+            'showing_answer',
+            {
+              questionIndex: idx,
+              questionData: questionsRef.current[idx] || null,
+              roundResults: { ...roundResultsRef.current },
+              leaderboard: sorted,
+              time: 0,
+            },
+            false
+          );
+        } else if (st === 'leaderboard' || st === 'ended') {
+          broadcastRoomState(st, { questionIndex: idx, leaderboard: sorted }, false);
         }
+      })
+      .on('broadcast', { event: 'submit_answer' }, (payload) => {
+        // Strict authoritative Host grading: reject answers outside question_active!
+        if (roomStatusRef.current !== 'question_active') return;
 
-        // Track answer distribution (prevent double-counting same player on same question)
+        const { playerId, userId, name, questionIndex, answerIndex } = payload.payload || {};
+        const activeIdx = currentQIndexRef.current;
+        const currentQ = questionsRef.current[activeIdx];
+        if (!currentQ || !playerId) return;
+        if (typeof questionIndex === 'number' && questionIndex !== activeIdx) return;
+        if (typeof answerIndex !== 'number' || answerIndex < 0 || answerIndex >= currentQ.options.length) return;
+
+        // Authoritatively determine correctness on Host
+        const isCorrect = answerIndex === currentQ.correctAnswerIndex;
+        const hostTimeLeft = timeLeftRef.current;
+        const maxTime = timePerQuestionRef.current;
+
         setAnsweredPlayerIds((prevIds) => {
-          if (!playerId || prevIds.includes(playerId)) return prevIds;
-          if (typeof answerIndex === 'number' && answerIndex >= 0 && answerIndex < 4) {
-            setAnswerCounts((prevCounts) => {
-              const next = [...prevCounts];
-              next[answerIndex] = (next[answerIndex] || 0) + 1;
-              return next;
-            });
+          if (prevIds.includes(playerId)) return prevIds;
+          const nextIds = [...prevIds, playerId];
+
+          setAnswerCounts((prevCounts) => {
+            const next = [...prevCounts];
+            next[answerIndex] = (next[answerIndex] || 0) + 1;
+            return next;
+          });
+
+          // Auto-reveal smoothly in auto_timer mode when 100% of online players have answered
+          if (
+            progressionModeRef.current === 'auto_timer' &&
+            connectedCountRef.current > 0 &&
+            nextIds.length >= connectedCountRef.current &&
+            !autoRevealScheduledRef.current
+          ) {
+            autoRevealScheduledRef.current = true;
+            if (timerRef.current) {
+              clearInterval(timerRef.current);
+              timerRef.current = null;
+            }
+            autoTimeoutRef.current = setTimeout(() => {
+              handleRevealAnswer();
+              scheduleAutoAdvanceAfterReveal(startQuestion);
+            }, 1200);
           }
-          return [...prevIds, playerId];
+
+          return nextIds;
         });
 
         setParticipants((prev) => {
@@ -406,30 +681,47 @@ export default function GLVRoomControlPage() {
             if (p.id === playerId || (userId && p.userId === userId)) {
               matched = true;
               if (p.lastAnswerQuestionIndex === activeIdx) return p; // already graded
-              const newScore = p.score + (isCorrect ? Number(scoreAdded) || 0 : 0);
+              const scoreAdded = isCorrect ? calculateSpeedBonus(hostTimeLeft, maxTime, p.streak) : 0;
+              const newScore = p.score + scoreAdded;
               const newStreak = isCorrect ? p.streak + 1 : 0;
+              roundResultsRef.current[p.id] = {
+                isCorrect,
+                scoreAdded,
+                totalScore: newScore,
+                streak: newStreak,
+                answerIndex,
+              };
               return {
                 ...p,
                 score: newScore,
                 streak: newStreak,
                 lastAnswerIndex: answerIndex,
                 lastAnswerQuestionIndex: activeIdx,
-                isCorrect: Boolean(isCorrect),
+                isCorrect,
               };
             }
             return p;
           });
 
-          if (!matched && playerId) {
+          if (!matched) {
+            const scoreAdded = isCorrect ? calculateSpeedBonus(hostTimeLeft, maxTime, 0) : 0;
+            const newStreak = isCorrect ? 1 : 0;
+            roundResultsRef.current[playerId] = {
+              isCorrect,
+              scoreAdded,
+              totalScore: scoreAdded,
+              streak: newStreak,
+              answerIndex,
+            };
             updated.push({
               id: playerId,
               userId,
               name: name || 'Thí sinh',
-              score: isCorrect ? Number(scoreAdded) || 0 : 0,
-              streak: isCorrect ? 1 : 0,
+              score: scoreAdded,
+              streak: newStreak,
               lastAnswerIndex: answerIndex,
               lastAnswerQuestionIndex: activeIdx,
-              isCorrect: Boolean(isCorrect),
+              isCorrect,
             });
           }
           return updated;
@@ -442,136 +734,7 @@ export default function GLVRoomControlPage() {
       supabase.removeChannel(channel);
       roomChannelRef.current = null;
     };
-  }, [roomPin, user?.id]);
-
-  // ── Broadcast + Persist State Helper ──
-  const broadcastRoomState = useCallback(
-    (
-      status: 'waiting' | 'question_active' | 'showing_answer' | 'leaderboard' | 'ended',
-      extraData: Record<string, any> = {}
-    ) => {
-      const pin = roomPinRef.current;
-      const qIdx = typeof extraData.questionIndex === 'number' ? extraData.questionIndex : currentQIndexRef.current;
-      const qList = questionsRef.current;
-      const lb = Array.isArray(extraData.leaderboard)
-        ? extraData.leaderboard
-        : [...participantsRef.current].sort((a, b) => b.score - a.score);
-
-      if (roomChannelRef.current && pin) {
-        roomChannelRef.current.send({
-          type: 'broadcast',
-          event: 'sync_state',
-          payload: {
-            status,
-            questionIndex: qIdx,
-            questionData: extraData.questionData !== undefined ? extraData.questionData : qList[qIdx] || null,
-            totalQuestions: qList.length,
-            time: typeof extraData.time === 'number' ? extraData.time : timePerQuestionRef.current,
-            isLocked: isLockedRef.current,
-            ...extraData,
-          },
-        });
-      }
-
-      if (pin) {
-        updateQuizRoom(pin, {
-          status,
-          current_question_index: qIdx,
-          is_locked: isLockedRef.current,
-          leaderboard: lb,
-        });
-      }
-    },
-    []
-  );
-
-  // ── Match Control Flows (Ref-safe for auto_timer!) ──
-  const handleEndMatch = useCallback(() => {
-    clearTimers();
-    setRoomStatus('ended');
-    const sorted = [...participantsRef.current].sort((a, b) => b.score - a.score);
-    broadcastRoomState('ended', { leaderboard: sorted });
-  }, [broadcastRoomState]);
-
-  const handleShowLeaderboard = useCallback(() => {
-    setRoomStatus('leaderboard');
-    const sorted = [...participantsRef.current].sort((a, b) => b.score - a.score);
-    broadcastRoomState('leaderboard', {
-      questionIndex: currentQIndexRef.current,
-      leaderboard: sorted,
-    });
-  }, [broadcastRoomState]);
-
-  const handleRevealAnswer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    const idx = currentQIndexRef.current;
-    setRoomStatus('showing_answer');
-    broadcastRoomState('showing_answer', {
-      questionIndex: idx,
-      questionData: questionsRef.current[idx] || null,
-      isShowingAnswer: true,
-      time: 0,
-    });
-  }, [broadcastRoomState]);
-
-  const startQuestion = useCallback(
-    (index: number) => {
-      clearTimers();
-      const qList = questionsRef.current;
-      if (!qList[index]) {
-        handleEndMatch();
-        return;
-      }
-
-      currentQIndexRef.current = index;
-      setCurrentQIndex(index);
-      setRoomStatus('question_active');
-      setAnswerCounts([0, 0, 0, 0]);
-      setAnsweredPlayerIds([]);
-
-      const duration = timePerQuestionRef.current;
-      setTimeLeft(duration);
-
-      broadcastRoomState('question_active', {
-        questionIndex: index,
-        questionData: qList[index],
-        time: duration,
-        isShowingAnswer: false,
-      });
-
-      let currentSec = duration;
-      timerRef.current = setInterval(() => {
-        currentSec -= 1;
-        setTimeLeft(Math.max(0, currentSec));
-
-        if (currentSec <= 0) {
-          if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-          }
-          handleRevealAnswer();
-
-          if (progressionModeRef.current === 'auto_timer') {
-            autoTimeoutRef.current = setTimeout(() => {
-              handleShowLeaderboard();
-              autoTimeoutRef.current = setTimeout(() => {
-                const nextIdx = currentQIndexRef.current + 1;
-                if (nextIdx < questionsRef.current.length) {
-                  startQuestion(nextIdx);
-                } else {
-                  handleEndMatch();
-                }
-              }, 5000);
-            }, 5000);
-          }
-        }
-      }, 1000);
-    },
-    [broadcastRoomState, handleEndMatch, handleRevealAnswer, handleShowLeaderboard]
-  );
+  }, [roomPin, user?.id, broadcastRoomState, handleRevealAnswer, scheduleAutoAdvanceAfterReveal, startQuestion]);
 
   const handleStartMatch = () => {
     if (participants.length === 0) {
@@ -619,7 +782,7 @@ export default function GLVRoomControlPage() {
       'Tên Thí Sinh': p.name,
       'Nhân Vật Đại Diện': p.characterName || '',
       'Tổng Điểm': p.score,
-      'Chuỗi Đúng Cao Nhất / Hiện Tại': p.streak,
+      'Chuỗi Đúng Hiện Tại': p.streak,
       'Mã Phòng': roomPin,
       'Tên Đấu Trường': roomTitle,
     }));
@@ -644,6 +807,10 @@ export default function GLVRoomControlPage() {
 
   const sortedParticipants = [...participants].sort((a, b) => b.score - a.score);
   const totalAnsweredNow = answerCounts.reduce((a, b) => a + b, 0);
+  const allOnlineAnswered =
+    roomStatus === 'question_active' &&
+    connectedPlayerCount > 0 &&
+    answeredPlayerIds.length >= connectedPlayerCount;
 
   if (authChecked && (!user || !isQuizManagerUser(user))) {
     return (
@@ -693,13 +860,22 @@ export default function GLVRoomControlPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500 text-[var(--text-muted)] hover:text-amber-500 transition cursor-pointer"
+              title={soundEnabled ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng'}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+
             <Link
               href="/admin/quiz-bank"
               className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500 text-xs font-serif font-bold text-[var(--text-main)] flex items-center gap-1.5 transition"
             >
               <Database className="w-3.5 h-3.5 text-amber-500" />
-              <span>Kho Câu Hỏi ({bankStats?.totalAll ?? 229})</span>
+              <span>Kho Câu Hỏi ({bankStats?.totalAll ?? 429})</span>
             </Link>
 
             {roomPin && (
@@ -733,7 +909,7 @@ export default function GLVRoomControlPage() {
                 Thiết Lập Phòng Thi Đấu Trực Tiếp
               </h1>
               <p className="text-xs sm:text-sm text-[var(--text-muted)] italic">
-                Cấu hình ngân hàng câu hỏi, khối lớp, thời gian và chế độ điều khiển cho lớp Giáo Lý hoặc Giáo Xứ.
+                Chế độ chống lộ đáp án &amp; chấm điểm tập trung tại máy Quản trò, hỗ trợ máy chiếu và quét QR.
               </p>
             </div>
 
@@ -766,7 +942,7 @@ export default function GLVRoomControlPage() {
                         : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                     }`}
                   >
-                    <Database className="w-3.5 h-3.5" /> Kho VERIDU ({bankStats?.totalAll ?? 229})
+                    <Database className="w-3.5 h-3.5" /> Kho VERIDU ({bankStats?.totalAll ?? 429})
                   </button>
 
                   <button
@@ -791,11 +967,12 @@ export default function GLVRoomControlPage() {
                         onChange={(e) => setBankCategory(e.target.value)}
                         className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] text-xs font-bold text-[var(--text-main)] focus:outline-none focus:border-amber-500"
                       >
-                        <option value="Tất cả">Tất Cả ({bankStats?.totalAll ?? 229} câu)</option>
+                        <option value="Tất cả">Tất Cả ({bankStats?.totalAll ?? 429} câu)</option>
                         <option value="Giáo Lý">Giáo Lý ({bankStats?.bySubject?.['Giáo Lý'] ?? 204})</option>
-                        <option value="Cựu Ước">Cựu Ước ({bankStats?.bySubject?.['Cựu Ước'] ?? 10})</option>
-                        <option value="Tân Ước">Tân Ước ({bankStats?.bySubject?.['Tân Ước'] ?? 10})</option>
-                        <option value="Phụng Vụ">Phụng Vụ ({bankStats?.bySubject?.['Phụng Vụ'] ?? 5})</option>
+                        <option value="Cựu Ước">Cựu Ước ({bankStats?.bySubject?.['Cựu Ước'] ?? 60})</option>
+                        <option value="Tân Ước">Tân Ước ({bankStats?.bySubject?.['Tân Ước'] ?? 60})</option>
+                        <option value="Phụng Vụ">Phụng Vụ ({bankStats?.bySubject?.['Phụng Vụ'] ?? 55})</option>
+                        <option value="Hành Các Thánh">Hành Các Thánh ({bankStats?.bySubject?.['Hành Các Thánh'] ?? 50})</option>
                         <option value="Kinh Thánh">Kinh Thánh (Cựu &amp; Tân Ước)</option>
                       </select>
                     </div>
@@ -808,9 +985,9 @@ export default function GLVRoomControlPage() {
                         className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] text-xs font-bold text-[var(--text-main)] focus:outline-none focus:border-amber-500"
                       >
                         <option value="Tất cả">Mọi Độ Khó</option>
-                        <option value="Dễ">Dễ ({bankStats?.byDifficulty?.['Dễ'] ?? 99})</option>
-                        <option value="Trung Bình">Trung Bình ({bankStats?.byDifficulty?.['Trung Bình'] ?? 80})</option>
-                        <option value="Khó">Khó ({bankStats?.byDifficulty?.['Khó'] ?? 50})</option>
+                        <option value="Dễ">Dễ ({bankStats?.byDifficulty?.['Dễ'] ?? 214})</option>
+                        <option value="Trung Bình">Trung Bình ({bankStats?.byDifficulty?.['Trung Bình'] ?? 143})</option>
+                        <option value="Khó">Khó ({bankStats?.byDifficulty?.['Khó'] ?? 72})</option>
                       </select>
                     </div>
 
@@ -822,11 +999,11 @@ export default function GLVRoomControlPage() {
                         className="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] text-xs font-bold text-[var(--text-main)] focus:outline-none focus:border-amber-500"
                       >
                         <option value="Tất cả">Tất Cả Khối Lớp</option>
-                        <option value="song-dao">Sống Đạo</option>
-                        <option value="khai-tam">Khai Tâm</option>
-                        <option value="xung-toi">Rước Lễ / Xưng Tội</option>
-                        <option value="them-suc">Thêm Sức</option>
-                        <option value="vao-doi">Vào Đời</option>
+                        <option value="khai-tam">Khai Tâm ({bankStats?.byGrade?.['khai-tam'] ?? 89})</option>
+                        <option value="xung-toi">Rước Lễ / Xưng Tội ({bankStats?.byGrade?.['xung-toi'] ?? 68})</option>
+                        <option value="them-suc">Thêm Sức ({bankStats?.byGrade?.['them-suc'] ?? 103})</option>
+                        <option value="song-dao">Sống Đạo ({bankStats?.byGrade?.['song-dao'] ?? 90})</option>
+                        <option value="vao-doi">Vào Đời ({bankStats?.byGrade?.['vao-doi'] ?? 79})</option>
                       </select>
                     </div>
 
@@ -1007,7 +1184,6 @@ export default function GLVRoomControlPage() {
                   </div>
                 </div>
 
-                {/* Classroom Projection QR Code */}
                 {!qrFailed && (
                   <div className="p-4 rounded-2xl bg-white text-slate-900 shadow-xl flex flex-col items-center gap-2 shrink-0 border-2 border-amber-500/40">
                     <img
@@ -1105,9 +1281,16 @@ export default function GLVRoomControlPage() {
                 <span className="text-xs text-[var(--text-muted)] font-bold">
                   {questions[currentQIndex].category}
                 </span>
-                <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-500 border border-indigo-500/30 inline-flex items-center gap-1">
+                <span
+                  className={`text-xs font-mono font-bold px-2.5 py-1 rounded-full border inline-flex items-center gap-1 ${
+                    allOnlineAnswered
+                      ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/40'
+                      : 'bg-indigo-500/10 text-indigo-500 border-indigo-500/30'
+                  }`}
+                >
                   <BarChart3 className="w-3.5 h-3.5" />
-                  Đã trả lời: {answeredPlayerIds.length}/{participants.length}
+                  Đã trả lời: {answeredPlayerIds.length}/{Math.max(connectedPlayerCount, participants.length)}
+                  {allOnlineAnswered ? ' (Hoàn tất)' : ''}
                 </span>
               </div>
 
@@ -1127,7 +1310,11 @@ export default function GLVRoomControlPage() {
                   <button
                     type="button"
                     onClick={handleRevealAnswer}
-                    className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 hover:bg-amber-400 transition shadow-md cursor-pointer"
+                    className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition shadow-md cursor-pointer ${
+                      allOnlineAnswered
+                        ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                        : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                    }`}
                   >
                     <CheckCircle2 className="w-4 h-4" /> Công Bố Đáp Án
                   </button>
@@ -1418,9 +1605,11 @@ export default function GLVRoomControlPage() {
                 type="button"
                 onClick={() => {
                   clearTimers();
+                  roomStatusRef.current = 'setup';
                   setRoomStatus('setup');
                   setRoomPin('');
                   setParticipants([]);
+                  setConnectedPlayerCount(0);
                   setQuestions([]);
                   setIsLocked(false);
                 }}

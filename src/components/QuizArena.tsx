@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
@@ -8,6 +8,8 @@ import { getStoredUser, UserProfile } from '@/lib/auth';
 import AuthModal from '@/components/AuthModal';
 import {
   QuizQuestion,
+  PublicQuizQuestion,
+  LiveRoundPlayerResult,
   QuizRoomMetadata,
   ParticipantState,
   BIBLICAL_AVATARS,
@@ -16,6 +18,7 @@ import {
   fetchQuizQuestions,
   fetchQuizRoomByPin,
   recordQuizAttempt,
+  playQuizTone,
 } from '@/lib/quiz';
 import {
   Trophy,
@@ -31,6 +34,11 @@ import {
   Lock,
   Loader2,
   AlertCircle,
+  Volume2,
+  VolumeX,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { VeriduScriptureIcon, VeriduCrownIcon } from '@/components/icons/VeriduIcons';
 
@@ -39,6 +47,19 @@ interface QuizArenaProps {
   roomPin?: string;
   category?: string;
   difficulty?: string;
+  gradeLevel?: string;
+  questionCount?: number;
+}
+
+interface ReviewItem {
+  questionText: string;
+  category: string;
+  options: string[];
+  selectedOption: number | null;
+  correctAnswerIndex: number;
+  isCorrect: boolean;
+  explanation?: string;
+  scriptureRef?: string;
 }
 
 export default function QuizArena({
@@ -46,6 +67,8 @@ export default function QuizArena({
   roomPin = '',
   category = 'all',
   difficulty = 'all',
+  gradeLevel = 'all',
+  questionCount = 10,
 }: QuizArenaProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -59,6 +82,7 @@ export default function QuizArena({
   const [playerName, setPlayerName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState<BiblicalAvatar>(BIBLICAL_AVATARS[0]);
   const [hasJoinedLobby, setHasJoinedLobby] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   // Match State
   const [gameStatus, setGameStatus] = useState<'lobby' | 'question_active' | 'showing_answer' | 'leaderboard' | 'ended'>('lobby');
@@ -73,13 +97,16 @@ export default function QuizArena({
   const [soloLoading, setSoloLoading] = useState(mode === 'solo');
   const [soloEmptyError, setSoloEmptyError] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [currentLiveQuestion, setCurrentLiveQuestion] = useState<QuizQuestion | null>(null);
-  const [totalQuestions, setTotalQuestions] = useState(10);
+  const [currentLiveQuestion, setCurrentLiveQuestion] = useState<(QuizQuestion | PublicQuizQuestion) | null>(null);
+  const [totalQuestions, setTotalQuestions] = useState(questionCount);
   const [maxQuestionTime, setMaxQuestionTime] = useState(20);
   const [timeLeft, setTimeLeft] = useState(20);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [lastRoundScoreAdded, setLastRoundScoreAdded] = useState(0);
+  const [lastRoundCorrect, setLastRoundCorrect] = useState<boolean | null>(null);
+  const [reviewHistory, setReviewHistory] = useState<ReviewItem[]>([]);
+  const [showReview, setShowReview] = useState(false);
 
   // Live Room Presence & Leaderboard
   const [lobbyParticipants, setLobbyParticipants] = useState<ParticipantState[]>([]);
@@ -88,15 +115,17 @@ export default function QuizArena({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const attemptRecordedRef = useRef(false);
 
-  // Stable refs so Realtime channel NEVER tears down when score/streak changes
+  // Stable refs
   const playerKeyRef = useRef<string>('');
   const scoreRef = useRef(0);
   const correctCountRef = useRef(0);
-  const totalQuestionsRef = useRef(10);
+  const totalQuestionsRef = useRef(questionCount);
+  const selectedOptionRef = useRef<number | null>(null);
   const roomMetaRef = useRef<QuizRoomMetadata | null>(null);
   const userRef = useRef<UserProfile | null>(null);
   const playerNameRef = useRef('');
   const avatarRef = useRef<BiblicalAvatar>(BIBLICAL_AVATARS[0]);
+  const soundEnabledRef = useRef(true);
 
   useEffect(() => {
     scoreRef.current = score;
@@ -107,6 +136,9 @@ export default function QuizArena({
   useEffect(() => {
     totalQuestionsRef.current = totalQuestions;
   }, [totalQuestions]);
+  useEffect(() => {
+    selectedOptionRef.current = selectedOption;
+  }, [selectedOption]);
   useEffect(() => {
     roomMetaRef.current = roomMeta;
   }, [roomMeta]);
@@ -119,8 +151,10 @@ export default function QuizArena({
   useEffect(() => {
     avatarRef.current = selectedAvatar;
   }, [selectedAvatar]);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
-  // Check User on mount
   useEffect(() => {
     const stored = getStoredUser();
     setUser(stored);
@@ -180,7 +214,7 @@ export default function QuizArena({
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [gameStatus]);
 
-  // ── LIVE MODE REALTIME WEBSOCKET SYNC (Stable: does NOT depend on score/streak) ──
+  // ── LIVE MODE REALTIME WEBSOCKET SYNC (Authoritative Host Scoring + Auto Reconnect Sync) ──
   useEffect(() => {
     if (mode !== 'live' || !hasJoinedLobby || !roomPin) return;
 
@@ -204,8 +238,12 @@ export default function QuizArena({
       if (remaining <= 0) return;
       timerRef.current = setInterval(() => {
         remaining -= 1;
-        setTimeLeft(Math.max(0, remaining));
-        if (remaining <= 0 && timerRef.current) {
+        const clamped = Math.max(0, remaining);
+        setTimeLeft(clamped);
+        if (clamped > 0 && clamped <= 5) {
+          playQuizTone('tick', soundEnabledRef.current);
+        }
+        if (clamped <= 0 && timerRef.current) {
           clearInterval(timerRef.current);
           timerRef.current = null;
         }
@@ -241,14 +279,16 @@ export default function QuizArena({
 
         if (data.status === 'question_active') {
           const duration = Number(data.time) || roomMetaRef.current?.timePerQuestionSeconds || 20;
+          const fullDuration = Number(data.maxTime) || roomMetaRef.current?.timePerQuestionSeconds || duration;
           setGameStatus('question_active');
           setCurrentIndex(data.questionIndex || 0);
           setCurrentLiveQuestion(data.questionData || null);
           setTotalQuestions(data.totalQuestions || totalQuestionsRef.current || 10);
-          setMaxQuestionTime(duration);
+          setMaxQuestionTime(fullDuration);
           setSelectedOption(null);
           setIsAnswered(false);
           setLastRoundScoreAdded(0);
+          setLastRoundCorrect(null);
           startLiveCountdown(duration);
         } else if (data.status === 'showing_answer') {
           if (timerRef.current) {
@@ -258,7 +298,32 @@ export default function QuizArena({
           setTimeLeft(0);
           setGameStatus('showing_answer');
           setCurrentIndex(data.questionIndex || 0);
-          setCurrentLiveQuestion(data.questionData || null);
+          const revealedQ: QuizQuestion | null = data.questionData || null;
+          setCurrentLiveQuestion(revealedQ);
+
+          // Apply authoritative score & streak from Host's roundResults map
+          const roundResults: Record<string, LiveRoundPlayerResult> | undefined = data.roundResults;
+          const myResult = roundResults?.[stableKey];
+          if (myResult) {
+            setScore(myResult.totalScore);
+            setStreak(myResult.streak);
+            setLastRoundScoreAdded(myResult.scoreAdded);
+            setLastRoundCorrect(myResult.isCorrect);
+            if (myResult.isCorrect) {
+              setCorrectCount((prev) => prev + 1);
+              playQuizTone('correct', soundEnabledRef.current);
+            } else {
+              playQuizTone('wrong', soundEnabledRef.current);
+            }
+          } else if (revealedQ && typeof revealedQ.correctAnswerIndex === 'number') {
+            const localOk = selectedOptionRef.current === revealedQ.correctAnswerIndex;
+            setLastRoundCorrect(localOk);
+            playQuizTone(localOk ? 'correct' : 'wrong', soundEnabledRef.current);
+          }
+
+          if (Array.isArray(data.leaderboard)) {
+            setLiveLeaderboard(data.leaderboard);
+          }
         } else if (data.status === 'leaderboard') {
           if (timerRef.current) {
             clearInterval(timerRef.current);
@@ -274,8 +339,14 @@ export default function QuizArena({
             timerRef.current = null;
           }
           setGameStatus('ended');
+          playQuizTone('finish', soundEnabledRef.current);
           if (Array.isArray(data.leaderboard)) {
             setLiveLeaderboard(data.leaderboard);
+            const me = data.leaderboard.find((p: ParticipantState) => p.id === stableKey);
+            if (me) {
+              setScore(me.score);
+              scoreRef.current = me.score;
+            }
           }
           if (!attemptRecordedRef.current && userRef.current) {
             attemptRecordedRef.current = true;
@@ -313,6 +384,12 @@ export default function QuizArena({
             score: scoreRef.current,
             streak: 0,
           });
+          // Ask Host for active state immediately (handles late-join or page refresh seamlessly!)
+          channel.send({
+            type: 'broadcast',
+            event: 'request_sync',
+            payload: { playerId: stableKey },
+          });
         }
       });
 
@@ -327,7 +404,7 @@ export default function QuizArena({
   }, [mode, hasJoinedLobby, roomPin]);
 
   // ── SOLO MODE LOGIC ──
-  const startSoloQuestion = (idx: number, qList: QuizQuestion[]) => {
+  const startSoloQuestion = useCallback((idx: number, qList: QuizQuestion[]) => {
     if (timerRef.current) clearInterval(timerRef.current);
 
     setCurrentIndex(idx);
@@ -338,20 +415,44 @@ export default function QuizArena({
     setSelectedOption(null);
     setIsAnswered(false);
     setLastRoundScoreAdded(0);
+    setLastRoundCorrect(null);
 
     let sec = 20;
     timerRef.current = setInterval(() => {
       sec -= 1;
-      setTimeLeft(sec);
-      if (sec <= 0) {
+      const clamped = Math.max(0, sec);
+      setTimeLeft(clamped);
+      if (clamped > 0 && clamped <= 5) {
+        playQuizTone('tick', soundEnabledRef.current);
+      }
+      if (clamped <= 0) {
         if (timerRef.current) {
           clearInterval(timerRef.current);
           timerRef.current = null;
         }
+        const q = qList[idx];
+        setStreak(0);
+        setLastRoundCorrect(false);
+        playQuizTone('wrong', soundEnabledRef.current);
+        if (q) {
+          setReviewHistory((prev) => [
+            ...prev,
+            {
+              questionText: q.questionText,
+              category: q.category,
+              options: q.options,
+              selectedOption: null,
+              correctAnswerIndex: q.correctAnswerIndex,
+              isCorrect: false,
+              explanation: q.explanation,
+              scriptureRef: q.scriptureRef,
+            },
+          ]);
+        }
         setGameStatus('showing_answer');
       }
     }, 1000);
-  };
+  }, []);
 
   useEffect(() => {
     if (mode !== 'solo') return;
@@ -359,9 +460,12 @@ export default function QuizArena({
     async function initSolo() {
       setSoloLoading(true);
       setSoloEmptyError('');
+      setReviewHistory([]);
+      setShowReview(false);
       attemptRecordedRef.current = false;
-      const data = await fetchQuizQuestions(category === 'all' ? undefined : category, 10, {
+      const data = await fetchQuizQuestions(category === 'all' ? undefined : category, questionCount, {
         difficulty: difficulty === 'all' ? undefined : difficulty,
+        gradeLevel: gradeLevel === 'all' ? undefined : gradeLevel,
         shuffle: true,
         shuffleOptions: true,
       });
@@ -382,13 +486,14 @@ export default function QuizArena({
       cancelled = true;
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [mode, category, difficulty]);
+  }, [mode, category, difficulty, gradeLevel, questionCount, startSoloQuestion]);
 
-  const handleNextSoloQuestion = () => {
+  const handleNextSoloQuestion = useCallback(() => {
     if (currentIndex + 1 < questions.length) {
       startSoloQuestion(currentIndex + 1, questions);
     } else {
       setGameStatus('ended');
+      playQuizTone('finish', soundEnabledRef.current);
       if (!user) {
         const prev = parseInt(localStorage.getItem('veridu_solo_attempts') || '0', 10) || 0;
         localStorage.setItem('veridu_solo_attempts', String(prev + 1));
@@ -407,16 +512,19 @@ export default function QuizArena({
         });
       }
     }
-  };
+  }, [currentIndex, questions, startSoloQuestion, user, correctCount, playerName, selectedAvatar.avatarUrl, category, score]);
 
   const handleRestartSolo = async () => {
     setScore(0);
     setCorrectCount(0);
     setStreak(0);
+    setReviewHistory([]);
+    setShowReview(false);
     attemptRecordedRef.current = false;
     setSoloLoading(true);
-    const data = await fetchQuizQuestions(category === 'all' ? undefined : category, 10, {
+    const data = await fetchQuizQuestions(category === 'all' ? undefined : category, questionCount, {
       difficulty: difficulty === 'all' ? undefined : difficulty,
+      gradeLevel: gradeLevel === 'all' ? undefined : gradeLevel,
       shuffle: true,
       shuffleOptions: true,
     });
@@ -429,49 +537,98 @@ export default function QuizArena({
   };
 
   // ── PARTICIPANT ANSWER SELECTION ──
-  const handleSelectOption = (optionIndex: number) => {
-    if (isAnswered || gameStatus !== 'question_active' || !currentLiveQuestion) return;
+  const handleSelectOption = useCallback(
+    (optionIndex: number) => {
+      if (isAnswered || gameStatus !== 'question_active' || !currentLiveQuestion) return;
 
-    setIsAnswered(true);
-    setSelectedOption(optionIndex);
+      setIsAnswered(true);
+      setSelectedOption(optionIndex);
 
-    const isCorrect = optionIndex === currentLiveQuestion.correctAnswerIndex;
-    let addedScore = 0;
+      if (mode === 'live' && roomChannelRef.current) {
+        // Send ONLY chosen option index — Host grades authoritatively!
+        roomChannelRef.current.send({
+          type: 'broadcast',
+          event: 'submit_answer',
+          payload: {
+            playerId: playerKeyRef.current || `player_${user?.id || playerName}`,
+            userId: user?.id,
+            name: playerName,
+            questionIndex: currentIndex,
+            answerIndex: optionIndex,
+          },
+        });
+      } else if (mode === 'solo') {
+        if (timerRef.current) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        const fullQ = currentLiveQuestion as QuizQuestion;
+        const isCorrect = optionIndex === fullQ.correctAnswerIndex;
+        let addedScore = 0;
 
-    if (isCorrect) {
-      addedScore = calculateSpeedBonus(timeLeft, maxQuestionTime, streak);
-      setScore((prev) => prev + addedScore);
-      setCorrectCount((prev) => prev + 1);
-      setStreak((prev) => prev + 1);
-      setLastRoundScoreAdded(addedScore);
-    } else {
-      setStreak(0);
-      setLastRoundScoreAdded(0);
-    }
+        if (isCorrect) {
+          addedScore = calculateSpeedBonus(timeLeft, maxQuestionTime, streak);
+          setScore((prev) => prev + addedScore);
+          setCorrectCount((prev) => prev + 1);
+          setStreak((prev) => prev + 1);
+          setLastRoundScoreAdded(addedScore);
+          setLastRoundCorrect(true);
+          playQuizTone('correct', soundEnabledRef.current);
+        } else {
+          setStreak(0);
+          setLastRoundScoreAdded(0);
+          setLastRoundCorrect(false);
+          playQuizTone('wrong', soundEnabledRef.current);
+        }
 
-    if (mode === 'live' && roomChannelRef.current) {
-      roomChannelRef.current.send({
-        type: 'broadcast',
-        event: 'submit_answer',
-        payload: {
-          playerId: playerKeyRef.current || `player_${user?.id || playerName}`,
-          userId: user?.id,
-          name: playerName,
-          questionIndex: currentIndex,
-          answerIndex: optionIndex,
-          timeRemaining: timeLeft,
-          isCorrect,
-          scoreAdded: addedScore,
-        },
-      });
-    } else if (mode === 'solo') {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
+        setReviewHistory((prev) => [
+          ...prev,
+          {
+            questionText: fullQ.questionText,
+            category: fullQ.category,
+            options: fullQ.options,
+            selectedOption: optionIndex,
+            correctAnswerIndex: fullQ.correctAnswerIndex,
+            isCorrect,
+            explanation: fullQ.explanation,
+            scriptureRef: fullQ.scriptureRef,
+          },
+        ]);
+
+        setGameStatus('showing_answer');
       }
-      setGameStatus('showing_answer');
-    }
-  };
+    },
+    [isAnswered, gameStatus, currentLiveQuestion, mode, user?.id, playerName, currentIndex, timeLeft, maxQuestionTime, streak]
+  );
+
+  // ── Keyboard Shortcuts (A/B/C/D or 1/2/3/4; Enter to advance in Solo) ──
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (gameStatus === 'question_active' && !isAnswered && currentLiveQuestion) {
+        const keyMap: Record<string, number> = {
+          a: 0,
+          '1': 0,
+          b: 1,
+          '2': 1,
+          c: 2,
+          '3': 2,
+          d: 3,
+          '4': 3,
+        };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined && idx < currentLiveQuestion.options.length) {
+          e.preventDefault();
+          handleSelectOption(idx);
+        }
+      } else if (gameStatus === 'showing_answer' && mode === 'solo' && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        handleNextSoloQuestion();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [gameStatus, isAnswered, currentLiveQuestion, mode, handleSelectOption, handleNextSoloQuestion]);
 
   // ── LOBBY CONFIRMATION ──
   const handleConfirmJoinLobby = async (e: React.FormEvent) => {
@@ -500,6 +657,11 @@ export default function QuizArena({
     setRoomMeta(room);
     setHasJoinedLobby(true);
   };
+
+  const revealedQuestion =
+    gameStatus === 'showing_answer' && currentLiveQuestion && 'correctAnswerIndex' in currentLiveQuestion
+      ? (currentLiveQuestion as QuizQuestion)
+      : null;
 
   return (
     <div className="space-y-8 animate-fadeIn max-w-4xl mx-auto">
@@ -695,7 +857,7 @@ export default function QuizArena({
       {/* ── QUESTION ACTIVE STAGE ── */}
       {gameStatus === 'question_active' && currentLiveQuestion && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-md">
             <div className="flex items-center gap-2">
               <span className="text-xs font-black px-3 py-1 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-mono">
                 Câu {currentIndex + 1} / {totalQuestions}
@@ -715,6 +877,14 @@ export default function QuizArena({
                   <span>{streak}</span>
                 </div>
               )}
+              <button
+                type="button"
+                onClick={() => setSoundEnabled((prev) => !prev)}
+                className="p-1.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-card)] text-[var(--text-muted)] hover:text-amber-500 cursor-pointer"
+                title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+              >
+                {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              </button>
             </div>
 
             <div
@@ -727,6 +897,14 @@ export default function QuizArena({
               <Clock className="w-4 h-4" />
               <span>{timeLeft}s</span>
             </div>
+          </div>
+
+          {/* Visual progress bar */}
+          <div className="w-full h-1.5 rounded-full bg-[var(--border-card)] overflow-hidden">
+            <div
+              className="h-full bg-amber-500 transition-all duration-300"
+              style={{ width: `${Math.round(((currentIndex + 1) / Math.max(1, totalQuestions)) * 100)}%` }}
+            />
           </div>
 
           <div className="p-8 sm:p-12 rounded-3xl bg-[var(--bg-card)] border-2 border-amber-500/40 shadow-2xl text-center space-y-4">
@@ -770,6 +948,10 @@ export default function QuizArena({
             })}
           </div>
 
+          <div className="text-center text-[11px] text-[var(--text-muted)] hidden sm:block">
+            Mẹo nhanh: Nhấn phím <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-card)] font-mono">A</kbd>–<kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-card)] font-mono">D</kbd> hoặc <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-card)] font-mono">1</kbd>–<kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-card)] font-mono">4</kbd> để chọn đáp án nhanh.
+          </div>
+
           {isAnswered && mode === 'live' && (
             <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center justify-center gap-2 animate-fadeIn">
               <Lock className="w-4 h-4" />
@@ -780,10 +962,13 @@ export default function QuizArena({
       )}
 
       {/* ── SHOWING ANSWER STAGE ── */}
-      {gameStatus === 'showing_answer' && currentLiveQuestion && (
+      {gameStatus === 'showing_answer' && revealedQuestion && (
         <div className="space-y-6 animate-fadeIn">
           {(() => {
-            const isUserCorrect = selectedOption === currentLiveQuestion.correctAnswerIndex;
+            const isUserCorrect =
+              lastRoundCorrect !== null
+                ? lastRoundCorrect
+                : selectedOption === revealedQuestion.correctAnswerIndex;
 
             return (
               <div
@@ -820,21 +1005,21 @@ export default function QuizArena({
                 Đáp án đúng là:
               </span>
               <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-serif font-black text-lg sm:text-xl">
-                {String.fromCharCode(65 + currentLiveQuestion.correctAnswerIndex)}.{' '}
-                {currentLiveQuestion.options[currentLiveQuestion.correctAnswerIndex]}
+                {String.fromCharCode(65 + revealedQuestion.correctAnswerIndex)}.{' '}
+                {revealedQuestion.options[revealedQuestion.correctAnswerIndex]}
               </div>
             </div>
 
             <div className="space-y-2 pt-2 border-t border-[var(--border-card)]">
-              {currentLiveQuestion.scriptureRef && (
+              {revealedQuestion.scriptureRef && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-mono text-xs font-bold">
                   <VeriduScriptureIcon className="w-3.5 h-3.5" />
-                  <span>{currentLiveQuestion.scriptureRef}</span>
+                  <span>{revealedQuestion.scriptureRef}</span>
                 </span>
               )}
-              {currentLiveQuestion.explanation && (
+              {revealedQuestion.explanation && (
                 <p className="font-serif italic text-xs sm:text-sm text-[var(--text-main)] leading-relaxed pl-3 border-l-2 border-amber-500">
-                  &ldquo;{currentLiveQuestion.explanation}&rdquo;
+                  &ldquo;{revealedQuestion.explanation}&rdquo;
                 </p>
               )}
             </div>
@@ -847,7 +1032,7 @@ export default function QuizArena({
                 onClick={handleNextSoloQuestion}
                 className="px-8 py-3.5 rounded-2xl bg-amber-500 text-slate-950 font-serif font-black text-base flex items-center gap-2 hover:bg-amber-400 transition shadow-xl shadow-amber-500/30 cursor-pointer"
               >
-                <span>{currentIndex + 1 < questions.length ? 'Sang Câu Kế Tiếp' : 'Xem Kết Quả Tổng Kết'}</span>
+                <span>{currentIndex + 1 < questions.length ? 'Sang Câu Kế Tiếp (Enter)' : 'Xem Kết Quả Tổng Kết'}</span>
                 <ArrowRight className="w-5 h-5" />
               </button>
             </div>
@@ -913,57 +1098,138 @@ export default function QuizArena({
         </div>
       )}
 
-      {/* ── FINAL GAME OVER / PODIUM STAGE ── */}
+      {/* ── FINAL GAME OVER / PODIUM & SOLO REVIEW STAGE ── */}
       {gameStatus === 'ended' && (
-        <div className="glass-panel p-8 sm:p-12 rounded-3xl border-2 border-amber-500/50 shadow-2xl text-center space-y-8 animate-fadeIn">
-          <div className="w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-500 text-amber-500 flex items-center justify-center mx-auto shadow-xl">
-            <Trophy className="w-10 h-10" />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="font-serif font-black text-3xl sm:text-5xl text-[var(--text-main)]">
-              Hoàn Tất Trận Đấu!
-            </h2>
-            <p className="font-serif text-sm sm:text-base text-[var(--text-muted)] italic">
-              Chúc mừng bạn đã hoàn thành thử thách tri thức Lời Chúa.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
-            <div className="p-5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
-                Tổng Điểm
-              </span>
-              <div className="font-mono font-black text-3xl text-amber-500">{score.toLocaleString()} đ</div>
+        <div className="space-y-6 animate-fadeIn">
+          <div className="glass-panel p-8 sm:p-12 rounded-3xl border-2 border-amber-500/50 shadow-2xl text-center space-y-8">
+            <div className="w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-500 text-amber-500 flex items-center justify-center mx-auto shadow-xl">
+              <Trophy className="w-10 h-10" />
             </div>
-            <div className="p-5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
-                Tỉ Lệ Chính Xác
-              </span>
-              <div className="font-mono font-black text-3xl text-emerald-500">
-                {correctCount}/{totalQuestions} ({Math.min(100, Math.round((correctCount / Math.max(1, totalQuestions)) * 100))}%)
+
+            <div className="space-y-2">
+              <h2 className="font-serif font-black text-3xl sm:text-5xl text-[var(--text-main)]">
+                Hoàn Tất Trận Đấu!
+              </h2>
+              <p className="font-serif text-sm sm:text-base text-[var(--text-muted)] italic">
+                Chúc mừng bạn đã hoàn thành thử thách tri thức Lời Chúa.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
+              <div className="p-5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
+                  Tổng Điểm
+                </span>
+                <div className="font-mono font-black text-3xl text-amber-500">{score.toLocaleString()} đ</div>
+              </div>
+              <div className="p-5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] block">
+                  Tỉ Lệ Chính Xác
+                </span>
+                <div className="font-mono font-black text-3xl text-emerald-500">
+                  {correctCount}/{totalQuestions} ({Math.min(100, Math.round((correctCount / Math.max(1, totalQuestions)) * 100))}%)
+                </div>
               </div>
             </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              {mode === 'solo' && reviewHistory.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowReview((prev) => !prev)}
+                  className="px-6 py-3.5 rounded-2xl bg-[var(--bg-card)] border border-amber-500/40 hover:border-amber-500 text-[var(--text-main)] font-serif font-bold text-sm flex items-center gap-2 transition cursor-pointer"
+                >
+                  <BookOpen className="w-4 h-4 text-amber-500" />
+                  <span>Xem Lại Đáp Án &amp; Chú Giải ({reviewHistory.length})</span>
+                  {showReview ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+              )}
+
+              {mode === 'solo' && (
+                <button
+                  type="button"
+                  onClick={handleRestartSolo}
+                  className="px-7 py-3.5 rounded-2xl bg-indigo-600 text-white font-serif font-black text-sm flex items-center gap-2 hover:bg-indigo-500 transition shadow-xl shadow-indigo-600/20 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Luyện Tập Lượt Mới</span>
+                </button>
+              )}
+
+              <Link
+                href="/quiz"
+                className="px-8 py-3.5 rounded-2xl bg-amber-500 text-slate-950 font-serif font-black text-sm flex items-center gap-2 hover:bg-amber-400 transition shadow-xl shadow-amber-500/20"
+              >
+                <span>Về Trang Đấu Trường Quiz</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-            {mode === 'solo' && (
-              <button
-                type="button"
-                onClick={handleRestartSolo}
-                className="px-7 py-3.5 rounded-2xl bg-indigo-600 text-white font-serif font-black text-sm flex items-center gap-2 hover:bg-indigo-500 transition shadow-xl shadow-indigo-600/20 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Luyện Tập Lượt Mới</span>
-              </button>
-            )}
-            <Link
-              href="/quiz"
-              className="px-8 py-3.5 rounded-2xl bg-amber-500 text-slate-950 font-serif font-black text-sm flex items-center gap-2 hover:bg-amber-400 transition shadow-xl shadow-amber-500/20"
-            >
-              <span>Về Trang Đấu Trường Quiz</span>
-            </Link>
-          </div>
+          {/* Solo Review Summary */}
+          {mode === 'solo' && showReview && reviewHistory.length > 0 && (
+            <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-xl space-y-4">
+              <h3 className="font-serif font-black text-xl text-[var(--text-main)] flex items-center gap-2 border-b border-[var(--border-card)] pb-3">
+                <VeriduScriptureIcon className="w-5 h-5 text-amber-500" />
+                <span>Ôn Tập Chi Tiết Các Câu Vừa Làm</span>
+              </h3>
+
+              <div className="space-y-4">
+                {reviewHistory.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className={`p-4 sm:p-5 rounded-2xl border space-y-2.5 ${
+                      item.isCorrect
+                        ? 'bg-emerald-500/5 border-emerald-500/30'
+                        : 'bg-rose-500/5 border-rose-500/30'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-[11px] font-mono">
+                          <span className="font-bold text-amber-500">Câu {idx + 1}</span>
+                          <span className="text-[var(--text-muted)]">&bull; {item.category}</span>
+                          {item.scriptureRef && (
+                            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">
+                              {item.scriptureRef}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-serif font-bold text-sm sm:text-base text-[var(--text-main)]">
+                          {item.questionText}
+                        </p>
+                      </div>
+                      {item.isCorrect ? (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-1" />
+                      ) : (
+                        <XCircle className="w-5 h-5 text-rose-500 shrink-0 mt-1" />
+                      )}
+                    </div>
+
+                    <div className="text-xs space-y-1">
+                      {!item.isCorrect && (
+                        <div className="text-rose-500 font-semibold">
+                          Bạn chọn:{' '}
+                          {item.selectedOption !== null
+                            ? `${String.fromCharCode(65 + item.selectedOption)}. ${item.options[item.selectedOption]}`
+                            : 'Hết giờ (chưa trả lời)'}
+                        </div>
+                      )}
+                      <div className="text-emerald-600 dark:text-emerald-400 font-bold">
+                        Đáp án đúng: {String.fromCharCode(65 + item.correctAnswerIndex)}.{' '}
+                        {item.options[item.correctAnswerIndex]}
+                      </div>
+                    </div>
+
+                    {item.explanation && (
+                      <p className="text-xs font-serif italic text-[var(--text-muted)] pl-3 border-l-2 border-amber-500/60">
+                        {item.explanation}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
