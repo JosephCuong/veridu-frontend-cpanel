@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { BiblicalAvatarBadge } from '@/components/quiz/BiblicalAvatarBadge';
 import { supabase } from '@/lib/supabaseClient';
 import { getStoredUser, UserProfile } from '@/lib/auth';
 import AuthModal from '@/components/AuthModal';
@@ -778,9 +778,12 @@ export default function QuizArena({
                           : 'bg-[var(--bg-main)] border-[var(--border-card)] hover:border-amber-500/40 opacity-80 hover:opacity-100'
                       }`}
                     >
-                      <div className="w-16 h-16 rounded-full overflow-hidden relative border-2 border-amber-500/50 shadow-md">
-                        <Image src={av.avatarUrl} alt={av.name} fill className="object-cover" />
-                      </div>
+                      <BiblicalAvatarBadge
+                        slug={av.id}
+                        avatarUrl={av.avatarUrl}
+                        fallbackName={av.name}
+                        size="lg"
+                      />
                       <div className="space-y-0.5">
                         <span className="font-serif font-bold text-xs text-[var(--text-main)] block">
                           {av.name}
@@ -817,9 +820,13 @@ export default function QuizArena({
       {/* ── LIVE LOBBY: WAITING FOR HOST TO START ── */}
       {mode === 'live' && hasJoinedLobby && gameStatus === 'lobby' && (
         <div className="glass-panel p-8 sm:p-12 rounded-3xl border border-amber-500/30 text-center space-y-6 shadow-2xl animate-fadeIn">
-          <div className="w-20 h-20 rounded-full mx-auto overflow-hidden border-4 border-amber-500 relative shadow-xl scale-110">
-            <Image src={selectedAvatar.avatarUrl} alt={selectedAvatar.name} fill className="object-cover" />
-          </div>
+          <BiblicalAvatarBadge
+            slug={selectedAvatar.id}
+            avatarUrl={selectedAvatar.avatarUrl}
+            fallbackName={selectedAvatar.name}
+            size="xl"
+            className="mx-auto shadow-xl ring-2 ring-amber-500/40"
+          />
 
           <div className="space-y-1">
             <h3 className="font-serif font-black text-2xl sm:text-3xl text-[var(--text-main)]">
@@ -1070,15 +1077,12 @@ export default function QuizArena({
                   >
                     #{idx + 1}
                   </span>
-                  <div className="w-10 h-10 rounded-full overflow-hidden relative border border-amber-500/40">
-                    {p.avatarUrl ? (
-                      <Image src={p.avatarUrl} alt="" fill className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-amber-500/20 text-amber-500 font-bold flex items-center justify-center text-xs">
-                        {p.name.charAt(0)}
-                      </div>
-                    )}
-                  </div>
+                  <BiblicalAvatarBadge
+                    slug={p.characterSlug}
+                    avatarUrl={p.avatarUrl}
+                    fallbackName={p.name}
+                    size="sm"
+                  />
                   <span className="font-serif font-bold text-sm text-[var(--text-main)]">
                     {p.name}{' '}
                     {p.characterName && <span className="text-[11px] text-amber-500">({p.characterName})</span>}

@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { BiblicalAvatarBadge } from '@/components/quiz/BiblicalAvatarBadge';
 import { supabase } from '@/lib/supabaseClient';
 import { getStoredUser, UserProfile } from '@/lib/auth';
 import {
@@ -1386,15 +1386,13 @@ export default function GLVRoomControlPage() {
                       key={p.id}
                       className="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/60 shadow-md text-center space-y-2 group relative transition-all"
                     >
-                      <div className="w-14 h-14 rounded-full mx-auto overflow-hidden border-2 border-amber-500/40 relative shadow-sm">
-                        {p.avatarUrl ? (
-                          <Image src={p.avatarUrl} alt={p.name} fill className="object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-amber-500/20 text-amber-500 font-black text-lg flex items-center justify-center">
-                            {p.name.charAt(0)}
-                          </div>
-                        )}
-                      </div>
+                      <BiblicalAvatarBadge
+                        slug={p.characterSlug}
+                        avatarUrl={p.avatarUrl}
+                        fallbackName={p.name}
+                        size="md"
+                        className="mx-auto"
+                      />
 
                       <div className="space-y-0.5">
                         <span className="font-bold text-xs text-[var(--text-main)] block truncate">{p.name}</span>
@@ -1608,15 +1606,12 @@ export default function GLVRoomControlPage() {
                       #{idx + 1}
                     </div>
 
-                    <div className="w-12 h-12 rounded-full overflow-hidden border border-amber-500/30 relative shrink-0">
-                      {p.avatarUrl ? (
-                        <Image src={p.avatarUrl} alt={p.name} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full bg-amber-500/20 text-amber-500 font-bold flex items-center justify-center">
-                          {p.name.charAt(0)}
-                        </div>
-                      )}
-                    </div>
+                    <BiblicalAvatarBadge
+                      slug={p.characterSlug}
+                      avatarUrl={p.avatarUrl}
+                      fallbackName={p.name}
+                      size="md"
+                    />
 
                     <div>
                       <span className="font-serif font-bold text-base text-[var(--text-main)] block">{p.name}</span>
@@ -1668,15 +1663,13 @@ export default function GLVRoomControlPage() {
             <div className="grid grid-cols-3 gap-3 sm:gap-6 items-end max-w-2xl mx-auto pt-6">
               {sortedParticipants[1] ? (
                 <div className="space-y-3">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full mx-auto overflow-hidden border-2 border-slate-300 relative shadow-lg">
-                    {sortedParticipants[1].avatarUrl ? (
-                      <Image src={sortedParticipants[1].avatarUrl} alt="" fill className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-slate-200 text-slate-800 font-black flex items-center justify-center">
-                        #2
-                      </div>
-                    )}
-                  </div>
+                  <BiblicalAvatarBadge
+                    slug={sortedParticipants[1].characterSlug}
+                    avatarUrl={sortedParticipants[1].avatarUrl}
+                    fallbackName={sortedParticipants[1].name}
+                    size="lg"
+                    className="mx-auto shadow-lg ring-2 ring-slate-300/60"
+                  />
                   <div className="p-4 rounded-t-3xl bg-slate-400/20 border border-slate-400/30 h-36 flex flex-col justify-between">
                     <span className="text-xs font-bold truncate block">{sortedParticipants[1].name}</span>
                     <span className="font-mono font-black text-sm text-slate-300">
@@ -1691,15 +1684,13 @@ export default function GLVRoomControlPage() {
 
               {sortedParticipants[0] ? (
                 <div className="space-y-3">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mx-auto overflow-hidden border-4 border-amber-500 relative shadow-2xl scale-110">
-                    {sortedParticipants[0].avatarUrl ? (
-                      <Image src={sortedParticipants[0].avatarUrl} alt="" fill className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-amber-500 text-slate-950 font-black flex items-center justify-center">
-                        #1
-                      </div>
-                    )}
-                  </div>
+                  <BiblicalAvatarBadge
+                    slug={sortedParticipants[0].characterSlug}
+                    avatarUrl={sortedParticipants[0].avatarUrl}
+                    fallbackName={sortedParticipants[0].name}
+                    size="xl"
+                    className="mx-auto shadow-2xl ring-4 ring-amber-500/70"
+                  />
                   <div className="p-5 rounded-t-3xl bg-amber-500/20 border-2 border-amber-500/60 h-48 flex flex-col justify-between shadow-xl">
                     <span className="text-sm font-black truncate block text-amber-500">
                       {sortedParticipants[0].name}
@@ -1718,15 +1709,13 @@ export default function GLVRoomControlPage() {
 
               {sortedParticipants[2] ? (
                 <div className="space-y-3">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full mx-auto overflow-hidden border-2 border-amber-700 relative shadow-lg">
-                    {sortedParticipants[2].avatarUrl ? (
-                      <Image src={sortedParticipants[2].avatarUrl} alt="" fill className="object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-amber-800 text-amber-100 font-black flex items-center justify-center">
-                        #3
-                      </div>
-                    )}
-                  </div>
+                  <BiblicalAvatarBadge
+                    slug={sortedParticipants[2].characterSlug}
+                    avatarUrl={sortedParticipants[2].avatarUrl}
+                    fallbackName={sortedParticipants[2].name}
+                    size="lg"
+                    className="mx-auto shadow-lg ring-2 ring-amber-700/60"
+                  />
                   <div className="p-4 rounded-t-3xl bg-amber-700/20 border border-amber-700/30 h-32 flex flex-col justify-between">
                     <span className="text-xs font-bold truncate block">{sortedParticipants[2].name}</span>
                     <span className="font-mono font-black text-sm text-amber-400">
