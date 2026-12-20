@@ -8,10 +8,14 @@ import { supabase } from '@/lib/supabaseClient';
 import { getStoredUser, UserProfile } from '@/lib/auth';
 import {
   QuizQuestion,
+  QuizRoomMetadata,
   ParticipantState,
   LiveRoundPlayerResult,
   fetchQuizQuestions,
   createQuizRoom,
+  fetchManagedQuizRooms,
+  fetchHostQuizRoomByPin,
+  deleteQuizRoom,
   updateQuizRoom,
   isQuizManagerUser,
   shuffleArray,
@@ -45,6 +49,7 @@ import {
   QrCode,
   Volume2,
   VolumeX,
+  Trash2,
 } from 'lucide-react';
 import { VeriduCrownIcon, VeriduScriptureIcon, VeriduKeysIcon } from '@/components/icons/VeriduIcons';
 
@@ -74,6 +79,9 @@ export default function GLVRoomControlPage() {
   const [uploadError, setUploadError] = useState('');
   const [setupError, setSetupError] = useState('');
   const [creatingRoom, setCreatingRoom] = useState(false);
+  const [managedRooms, setManagedRooms] = useState<QuizRoomMetadata[]>([]);
+  const [loadingManagedRooms, setLoadingManagedRooms] = useState(false);
+  const [resumingPin, setResumingPin] = useState<string | null>(null);
 
   // Active Room State
   const [roomPin, setRoomPin] = useState('');
@@ -144,8 +152,72 @@ export default function GLVRoomControlPage() {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
+  const clearTimers = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (autoTimeoutRef.current) {
+      clearTimeout(autoTimeoutRef.current);
+      autoTimeoutRef.current = null;
+    }
+    autoRevealScheduledRef.current = false;
+  }, []);
+
+  const loadManagedRoomsList = useCallback(async () => {
+    setLoadingManagedRooms(true);
+    try {
+      const list = await fetchManagedQuizRooms();
+      setManagedRooms(list);
+    } finally {
+      setLoadingManagedRooms(false);
+    }
+  }, []);
+
+  const handleResumeRoom = useCallback(async (pinToOpen: string) => {
+    setSetupError('');
+    setResumingPin(pinToOpen);
+    try {
+      const { room, error } = await fetchHostQuizRoomByPin(pinToOpen);
+      if (!room || !room.questions || room.questions.length === 0) {
+        setSetupError(error || 'Không thể tải dữ liệu phòng thi đã tạo.');
+        return;
+      }
+      clearTimers();
+      setRoomTitle(room.title);
+      setProgressionMode(room.progressionMode);
+      setTimePerQuestion(room.timePerQuestionSeconds);
+      setMaxParticipants(room.maxParticipants);
+      setRoomPin(room.roomPin);
+      setQuestions(room.questions);
+      setParticipants(Array.isArray(room.leaderboard) ? room.leaderboard : []);
+      setConnectedPlayerCount(0);
+      setIsLocked(Boolean(room.isLocked));
+      setCurrentQIndex(0);
+      setTimeLeft(room.timePerQuestionSeconds);
+      setAnswerCounts([0, 0, 0, 0]);
+      setAnsweredPlayerIds([]);
+      roundResultsRef.current = {};
+      setQrFailed(false);
+      setRoomStatus('waiting');
+      if (room.status !== 'waiting') {
+        await updateQuizRoom(room.roomPin, { status: 'waiting', current_question_index: 0 });
+      }
+    } finally {
+      setResumingPin(null);
+    }
+  }, [clearTimers]);
+
+  const handleDeleteManagedRoom = useCallback(async (pinToDelete: string) => {
+    const ok = await deleteQuizRoom(pinToDelete);
+    if (ok) {
+      setManagedRooms((prev) => prev.filter((r) => r.roomPin !== pinToDelete));
+    }
+  }, []);
+
   useEffect(() => {
-    setUser(getStoredUser());
+    const stored = getStoredUser();
+    setUser(stored);
     setAuthChecked(true);
 
     fetch('/api/quiz-bank/list?limit=1&includeStats=1')
@@ -157,23 +229,21 @@ export default function GLVRoomControlPage() {
       })
       .catch(() => {});
 
+    if (isQuizManagerUser(stored)) {
+      loadManagedRoomsList();
+      if (typeof window !== 'undefined') {
+        const resumeParam = new URLSearchParams(window.location.search).get('resume');
+        if (resumeParam && /^\d{6}$/.test(resumeParam.trim())) {
+          handleResumeRoom(resumeParam.trim());
+        }
+      }
+    }
+
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (autoTimeoutRef.current) clearTimeout(autoTimeoutRef.current);
     };
-  }, []);
-
-  const clearTimers = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (autoTimeoutRef.current) {
-      clearTimeout(autoTimeoutRef.current);
-      autoTimeoutRef.current = null;
-    }
-    autoRevealScheduledRef.current = false;
-  };
+  }, [loadManagedRoomsList, handleResumeRoom]);
 
   // ── Setup & Creation ──
   const generateRandomPin = () => Math.floor(100000 + Math.random() * 900000).toString();
@@ -912,6 +982,87 @@ export default function GLVRoomControlPage() {
                 Chế độ chống lộ đáp án &amp; chấm điểm tập trung tại máy Quản trò, hỗ trợ máy chiếu và quét QR.
               </p>
             </div>
+
+            {/* ── Pre-created / Saved Rooms Ready to Host ── */}
+            {(loadingManagedRooms || managedRooms.length > 0) && (
+              <div className="glass-panel p-5 sm:p-6 rounded-3xl border border-emerald-500/25 bg-emerald-500/[0.03] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Radio className="w-4 h-4 text-emerald-500" />
+                    <h2 className="font-serif font-bold text-sm sm:text-base text-[var(--text-main)]">
+                      Phòng Đã Tạo Sẵn (Mở Điều Khiển Ngay)
+                    </h2>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                    {managedRooms.length} phòng gần đây
+                  </span>
+                </div>
+
+                {loadingManagedRooms ? (
+                  <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] py-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
+                    <span>Đang tải danh sách phòng đã lưu...</span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {managedRooms.slice(0, 6).map((rm) => (
+                      <div
+                        key={rm.roomPin}
+                        className="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] hover:border-amber-500/40 transition flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-mono font-black text-xs tracking-widest">
+                              PIN: {rm.roomPin}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                                rm.status === 'waiting'
+                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                                  : 'bg-slate-500/10 text-[var(--text-muted)] border-[var(--border-card)]'
+                              }`}
+                            >
+                              {rm.status === 'waiting' ? 'Sẵn sàng' : rm.status === 'ended' ? 'Đã kết thúc' : 'Đang mở'}
+                            </span>
+                          </div>
+                          <h3 className="font-serif font-bold text-sm text-[var(--text-main)] leading-snug line-clamp-2">
+                            {rm.title}
+                          </h3>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            {rm.totalQuestions} câu hỏi • {rm.timePerQuestionSeconds}s/câu •{' '}
+                            {rm.progressionMode === 'auto_timer' ? 'Tự động' : 'Quản trò bấm'}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            disabled={resumingPin !== null}
+                            onClick={() => handleResumeRoom(rm.roomPin)}
+                            className="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-serif font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                          >
+                            {resumingPin === rm.roomPin ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                            )}
+                            <span>Mở Bảng Điều Khiển</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteManagedRoom(rm.roomPin)}
+                            className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-red-500/50 text-[var(--text-muted)] hover:text-red-500 transition cursor-pointer"
+                            title="Xóa phòng thi này"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="glass-panel p-6 sm:p-10 rounded-3xl border border-amber-500/20 shadow-2xl space-y-8">
               <div className="space-y-2">

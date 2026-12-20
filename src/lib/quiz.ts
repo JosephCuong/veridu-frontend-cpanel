@@ -445,6 +445,61 @@ export async function fetchQuizRoomByPin(
   }
 }
 
+export async function fetchManagedQuizRooms(): Promise<QuizRoomMetadata[]> {
+  try {
+    const res = await fetch('/api/quiz/rooms?mine=1', {
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    const data = await res.json();
+    if (res.ok && data.success && Array.isArray(data.rooms)) {
+      return data.rooms as QuizRoomMetadata[];
+    }
+  } catch (err) {
+    console.error('Lỗi khi tải danh sách phòng đã tạo:', err);
+  }
+  return [];
+}
+
+export async function fetchHostQuizRoomByPin(
+  roomPin: string
+): Promise<{ room: QuizRoom | null; error?: string }> {
+  try {
+    const cleanPin = roomPin.replace(/\D/g, '').slice(0, 6);
+    if (cleanPin.length !== 6) {
+      return { room: null, error: 'Mã PIN phòng thi phải gồm đúng 6 chữ số.' };
+    }
+    const res = await fetch(`/api/quiz/rooms?pin=${encodeURIComponent(cleanPin)}&host=1`, {
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      return { room: null, error: data.error || 'Không thể mở lại phòng thi này.' };
+    }
+    return { room: data.room as QuizRoom };
+  } catch (err: any) {
+    console.error('Lỗi khi mở lại phòng thi:', err);
+    return { room: null, error: err?.message || 'Lỗi kết nối máy chủ.' };
+  }
+}
+
+export async function deleteQuizRoom(roomPin: string): Promise<boolean> {
+  try {
+    const cleanPin = roomPin.replace(/\D/g, '').slice(0, 6);
+    if (cleanPin.length !== 6) return false;
+    const res = await fetch(`/api/quiz/rooms?pin=${encodeURIComponent(cleanPin)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    const data = await res.json();
+    return Boolean(res.ok && data.success);
+  } catch (err) {
+    console.error('Lỗi khi xóa phòng thi:', err);
+    return false;
+  }
+}
+
 export async function updateQuizRoom(
   roomPin: string,
   updates: Partial<{
