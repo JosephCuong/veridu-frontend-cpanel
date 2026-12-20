@@ -1047,7 +1047,7 @@ export default function GLVRoomControlPage() {
                       type="file"
                       accept=".xlsx, .xls, .csv"
                       onChange={handleFileUpload}
-                      className="block w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 file:cursor-pointer cursor-pointer"
+                      className="block w-full text-xs text-[var(--text-main)] file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 file:cursor-pointer cursor-pointer"
                     />
 
                     {uploadError && (

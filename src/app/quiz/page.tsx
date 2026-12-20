@@ -185,7 +185,7 @@ export default function QuizPage() {
 
           <h1 className="font-serif font-black text-3xl sm:text-5xl lg:text-6xl text-[var(--text-main)] tracking-tight leading-tight">
             Đấu Trường{' '}
-            <span className="bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 dark:from-amber-300 dark:via-amber-400 dark:to-amber-100 bg-clip-text text-transparent">
+            <span className="text-amber-700 dark:text-amber-400">
               Tri Thức Công Giáo
             </span>
           </h1>
