@@ -34,8 +34,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  const normalizedDescription = item.description
+    ? item.description.replace(/^[-•]\s+/gm, '').replace(/\s+/g, ' ').trim()
+    : null;
   const description =
-    item.description ||
+    normalizedDescription ||
     `${item.title} (${item.composer}) – ${item.mass_part}, ${item.liturgical_season}. Nghe bản hát mẫu YouTube và tải sheet nhạc PDF tại VERIDU.`;
 
   return {

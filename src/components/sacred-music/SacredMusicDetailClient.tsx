@@ -61,6 +61,67 @@ const MASS_SEQUENCE_PARTS = [
 
 const DOWNLOAD_GATE_SECONDS = 5;
 
+type LiturgicalNoteBlock =
+  | { type: 'paragraph'; label?: string; text: string }
+  | { type: 'list'; items: Array<{ label?: string; text: string }> };
+
+function splitLeadingLabel(line: string): { label?: string; text: string } {
+  const match = line.match(/^([^:]{2,48}):\s+(.+)$/);
+  if (!match) return { text: line };
+  const candidateLabel = match[1].trim();
+  const rest = match[2].trim();
+  if (!rest || /[.,;!?]/.test(candidateLabel)) return { text: line };
+  return { label: candidateLabel, text: rest };
+}
+
+function parseLiturgicalNoteBlocks(raw: string): LiturgicalNoteBlock[] {
+  const normalized = raw.replace(/\r\n/g, '\n').trim();
+  if (!normalized) return [];
+
+  const chunks = normalized
+    .split(/\n\s*\n+/)
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+
+  const blocks: LiturgicalNoteBlock[] = [];
+
+  for (const chunk of chunks) {
+    const lines = chunk
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const isBulletBlock = lines.length > 0 && lines.every((l) => /^[-•]\s+/.test(l));
+    if (isBulletBlock) {
+      blocks.push({
+        type: 'list',
+        items: lines.map((l) => splitLeadingLabel(l.replace(/^[-•]\s+/, '').trim())),
+      });
+      continue;
+    }
+
+    // Support mixed chunks where a heading line precedes bullet items
+    const firstBulletIdx = lines.findIndex((l) => /^[-•]\s+/.test(l));
+    if (firstBulletIdx > 0) {
+      const introText = lines.slice(0, firstBulletIdx).join(' ');
+      const parsedIntro = splitLeadingLabel(introText);
+      blocks.push({ type: 'paragraph', ...parsedIntro });
+      blocks.push({
+        type: 'list',
+        items: lines
+          .slice(firstBulletIdx)
+          .map((l) => splitLeadingLabel(l.replace(/^[-•]\s+/, '').trim())),
+      });
+      continue;
+    }
+
+    const joined = lines.join(' ');
+    blocks.push({ type: 'paragraph', ...splitLeadingLabel(joined) });
+  }
+
+  return blocks;
+}
+
 export default function SacredMusicDetailClient({
   item,
   relatedPost,
@@ -719,15 +780,63 @@ export default function SacredMusicDetailClient({
 
             {/* Description / Liturgical Notes */}
             {item.description && (
-              <div className="rounded-2xl p-5 sm:p-6 bg-[var(--bg-card)] border border-[var(--border-card)] space-y-2">
-                <h2 className="font-serif text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
-                  <VeriduCrossIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  <span>Giới Thiệu &amp; Ghi Chú Phụng Vụ</span>
-                </h2>
-                <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed whitespace-pre-line">
-                  {item.description}
-                </p>
-              </div>
+              <section
+                aria-labelledby="liturgical-notes-heading"
+                className="rounded-2xl p-5 sm:p-7 bg-[var(--bg-card)] border border-[var(--border-card)] space-y-5"
+              >
+                <div className="pb-3.5 border-b border-[var(--border-card)]">
+                  <h2
+                    id="liturgical-notes-heading"
+                    className="font-serif text-lg sm:text-xl font-bold text-[var(--text-main)] flex items-center gap-2.5"
+                  >
+                    <VeriduCrossIcon className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span>Giới Thiệu &amp; Ghi Chú Phụng Vụ</span>
+                  </h2>
+                </div>
+
+                <div className="space-y-4">
+                  {parseLiturgicalNoteBlocks(item.description).map((block, idx) =>
+                    block.type === 'list' ? (
+                      <ul
+                        key={idx}
+                        className="space-y-2.5 rounded-xl p-4 sm:p-5 bg-[var(--bg-main)] border border-[var(--border-card)]"
+                      >
+                        {block.items.map((entry, itemIdx) => (
+                          <li
+                            key={itemIdx}
+                            className="flex items-start gap-3 text-[15px] sm:text-base text-[var(--text-main)] leading-[1.75]"
+                          >
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-[0.65rem] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span className="flex-1">
+                              {entry.label && (
+                                <strong className="font-semibold text-[var(--text-main)]">
+                                  {entry.label}:{' '}
+                                </strong>
+                              )}
+                              <span className="text-[var(--text-main)]/90">{entry.text}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p
+                        key={idx}
+                        className="text-[15px] sm:text-base text-[var(--text-main)] leading-[1.85]"
+                      >
+                        {block.label && (
+                          <strong className="font-serif font-bold text-amber-700 dark:text-amber-400">
+                            {block.label}:{' '}
+                          </strong>
+                        )}
+                        <span>{block.text}</span>
+                      </p>
+                    )
+                  )}
+                </div>
+              </section>
             )}
 
             {/* Lyrics Card */}

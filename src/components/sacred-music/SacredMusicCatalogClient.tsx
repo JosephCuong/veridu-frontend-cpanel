@@ -452,7 +452,11 @@ export default function SacredMusicCatalogClient({
 
                       {item.description && (
                         <p className="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
-                          {item.description}
+                          {item.description
+                            .split(/\n\s*\n/)[0]
+                            .replace(/^[-•]\s+/gm, '')
+                            .replace(/\s+/g, ' ')
+                            .trim()}
                         </p>
                       )}
                     </div>
