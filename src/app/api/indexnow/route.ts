@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabaseClient';
 import { slugify } from '@/lib/slugHelper';
+import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,11 @@ const KEY_LOCATION = `${BASE_URL}/${INDEXNOW_KEY}.txt`;
 
 export async function POST(request: Request) {
   try {
+    const auth = await verifyApiAuth(request, 'admin');
+    if (!auth.authenticated || !auth.user) {
+      return auth.response!;
+    }
+
     let targetUrls: string[] = [];
 
     // Parse body if provided
@@ -141,7 +147,7 @@ export async function POST(request: Request) {
       console.error('Bing ping error:', err);
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: 'Tín hiệu chỉ mục đã được phát đi thành công tới các công cụ tìm kiếm.',
       submittedUrlsCount: uniqueUrls.length,
@@ -160,6 +166,7 @@ export async function POST(request: Request) {
       },
       timestamp: new Date().toISOString(),
     });
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (error: any) {
     return NextResponse.json(
       {

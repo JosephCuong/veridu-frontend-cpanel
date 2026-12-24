@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, christian_name, role, specialty, bio')
+    .from('public_author_profiles')
+    .select('id, full_name, christian_name, role, specialty, bio')
     .eq('id', id)
     .maybeSingle();
 
@@ -51,10 +51,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function AuthorProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  // Fetch author profile
+  // Fetch author public profile (no PII)
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
+    .from('public_author_profiles')
+    .select('id, full_name, christian_name, avatar_url, role, diocese, parish, bio, specialty, is_verified_author, created_at')
     .eq('id', id)
     .maybeSingle();
 

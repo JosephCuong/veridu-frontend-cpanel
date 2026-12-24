@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
-import { verifyApiAuth } from '@/lib/apiAuth';
+import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
+import { getMaxDevicesLimit } from '@/lib/desktopCrypto';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,11 @@ export async function GET(request: NextRequest) {
 
     const enrichedResources = (resources || []).map((r: any) => ({
       ...r,
-      unlocked: r.access_tier === 'free' || ownedPackIds.has(r.pack_id),
+      unlocked:
+        r.access_tier === 'free' ||
+        r.access_tier === 'member' ||
+        auth.user!.isAdmin ||
+        ownedPackIds.has(r.pack_id),
     }));
 
     const enrichedEntitlements = (entitlements || []).map((e: any) => ({
@@ -60,14 +65,15 @@ export async function GET(request: NextRequest) {
       pack_title: resourceMap.get(e.pack_id)?.title || e.pack_id,
     }));
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
-      max_devices: 1,
+      max_devices: getMaxDevicesLimit(),
       devices: devices || [],
       entitlements: enrichedEntitlements,
       resources: enrichedResources,
       latest_release: latestRelease || null,
     });
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err?.message || 'Lỗi tải thông tin App VERIDU' }, { status: 500 });
   }

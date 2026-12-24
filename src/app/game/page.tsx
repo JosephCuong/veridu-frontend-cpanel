@@ -78,9 +78,9 @@ export default function GameArcadeHubPage() {
     return () => window.removeEventListener('veridu_user_updated', handleUserUpdate);
   }, []);
 
-  const loadGameProfile = async (userId: string | number) => {
+  const loadGameProfile = async (_userId: string | number) => {
     try {
-      const res = await fetch(`/api/game/profile?userId=${userId}`);
+      const res = await fetch('/api/game/profile', { credentials: 'include' });
       const data = await res.json();
       if (data.success && data.profile) {
         setProfile(data.profile);
@@ -164,12 +164,12 @@ export default function GameArcadeHubPage() {
       fetch('/api/game/progress/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
-          userId: user.id,
           gameSlug: 'store_redeem',
           addManna: -item.cost
         })
-      });
+      }).catch(() => {});
     }
   };
 

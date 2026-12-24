@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
-import { verifyApiAuth } from '@/lib/apiAuth';
+import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
 import { revalidatePostPaths } from '@/lib/revalidateHelper';
 import { sendAuthorApprovalNotice } from '@/lib/emailService';
+import { resolveApplicationRole } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
   try {
@@ -105,34 +106,45 @@ export async function POST(request: NextRequest) {
 
       // If approved, upgrade profile role & sync with user_roles table
       if (action === 'approve' && app && app.user_id) {
-        const rawRole = (app.role_applied || '').toLowerCase();
-        let roleId = 'author';
-        let roleDisplayName = 'Tác Giả / Học Giả';
+        const roleMapping = resolveApplicationRole(app.role_applied);
 
-        if (rawRole.includes('giảng') || rawRole.includes('instructor')) {
-          roleId = 'instructor';
-          roleDisplayName = 'Giảng Viên Thần Học';
-        } else if (rawRole.includes('giáo lý') || rawRole.includes('catechist')) {
-          roleId = 'catechist';
-          roleDisplayName = 'Giáo Lý Viên';
+        const { error: profErr } = await supabase
+          .from('profiles')
+          .update({
+            role: roleMapping.profileRole,
+            is_verified_author: true,
+            bio: app.bio,
+            specialty: app.specialty,
+            parish: app.parish || undefined,
+            diocese: app.diocese || undefined,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', app.user_id);
+
+        if (profErr) {
+          return NextResponse.json(
+            { error: `Không thể cập nhật vai trò hồ sơ: ${profErr.message}` },
+            { status: 500 }
+          );
         }
 
-        await supabase.from('profiles').update({
-          role: roleDisplayName,
-          is_verified_author: true,
-          bio: app.bio,
-          specialty: app.specialty,
-          parish: app.parish || undefined,
-          diocese: app.diocese || undefined
-        }).eq('id', app.user_id);
+        const { error: roleErr } = await supabase.from('user_roles').upsert(
+          {
+            user_id: app.user_id,
+            role_id: roleMapping.roleId,
+            is_primary: true,
+            granted_at: new Date().toISOString(),
+            granted_by: adminId,
+          },
+          { onConflict: 'user_id,role_id' }
+        );
 
-        await supabase.from('user_roles').upsert({
-          user_id: app.user_id,
-          role_id: roleId,
-          is_primary: true,
-          granted_at: new Date().toISOString(),
-          granted_by: adminId
-        }, { onConflict: 'user_id,role_id' });
+        if (roleErr) {
+          return NextResponse.json(
+            { error: `Không thể đồng bộ bảng phân quyền: ${roleErr.message}` },
+            { status: 500 }
+          );
+        }
       }
 
       // Gửi email chúc mừng và thông báo phê duyệt tới tác giả (non-blocking)
@@ -153,7 +165,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, message: `Thao tác ${action} thành công!` });
+    const response = NextResponse.json({ success: true, message: `Thao tác ${action} thành công!` });
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

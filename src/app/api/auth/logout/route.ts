@@ -61,6 +61,22 @@ export async function POST(request: Request) {
     maxAge: 0,
   });
 
+  response.cookies.set('veridu_role_sig', '', {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+  });
+
+  response.cookies.set('veridu_remember', '', {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+  });
+
   response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
   return response;
 }

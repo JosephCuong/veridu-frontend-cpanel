@@ -6,6 +6,7 @@ import { ScriptureScrollIcon, ChiRhoIcon } from '@/components/icons/LiturgicalIc
 import { useTranslation } from '@/context/LanguageContext';
 import { getStoredUser } from '@/lib/auth';
 import { supabase } from '@/lib/supabaseClient';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 interface ArticleLanguageBannerProps {
   articleId?: number | string;
@@ -51,6 +52,8 @@ export default function ArticleLanguageBanner({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   // Check if current user is admin/author
   useEffect(() => {
@@ -151,6 +154,10 @@ export default function ArticleLanguageBanner({
       setSubmitError('Vui lòng nhập Tiêu đề và Nội dung bản dịch.');
       return;
     }
+    if (!turnstileToken) {
+      setSubmitError('Vui lòng hoàn tất xác thực chống bot Cloudflare trước khi gửi bản dịch.');
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -159,6 +166,7 @@ export default function ArticleLanguageBanner({
       const res = await fetch('/api/translations/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           article_id: articleId,
           article_slug: articleSlug,
@@ -168,6 +176,7 @@ export default function ArticleLanguageBanner({
           title_en: userTitleEn.trim(),
           content_en: userContentEn,
           notes: userNotes.trim(),
+          turnstileToken,
         }),
       });
 
@@ -181,6 +190,8 @@ export default function ArticleLanguageBanner({
       setSubmitError(err.message || 'Lỗi khi gửi bản dịch.');
     } finally {
       setIsSubmitting(false);
+      setTurnstileReset((n) => n + 1);
+      setTurnstileToken('');
     }
   };
 
@@ -493,6 +504,12 @@ export default function ArticleLanguageBanner({
                   />
                 </div>
 
+                <TurnstileWidget
+                  action="translation_submit"
+                  onToken={setTurnstileToken}
+                  resetSignal={turnstileReset}
+                />
+
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="button"
@@ -504,7 +521,7 @@ export default function ArticleLanguageBanner({
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !turnstileToken}
                     className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/25 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Feather className="w-4 h-4" />}

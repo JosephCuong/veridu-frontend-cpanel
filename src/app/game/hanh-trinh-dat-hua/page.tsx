@@ -115,8 +115,8 @@ export default function ExodusQuestGamePage() {
         fetch('/api/game/progress/save', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({
-            userId: user.id,
             gameSlug: 'hanh-trinh-dat-hua',
             zoneId: activeStage.zone_id,
             stageId: activeStage.id,
@@ -124,7 +124,7 @@ export default function ExodusQuestGamePage() {
             addXp: activeStage.reward_xp,
             addManna: activeStage.reward_manna
           })
-        });
+        }).catch(() => {});
       }
     } else {
       playSound('fail');

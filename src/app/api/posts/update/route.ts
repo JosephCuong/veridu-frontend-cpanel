@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
-import { verifyApiAuth } from '@/lib/apiAuth';
+import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
 import {
   formatImageUrl,
   convertGoogleDriveImagesInHtml,
@@ -93,10 +93,15 @@ export async function POST(request: Request) {
       finalSlug = existingPost.slug || `bai-viet-${numericId}`;
     }
 
-    // 3. Preserve 'published' status
-    const targetStatus = (existingPost.status === 'published' || status === 'published') 
-      ? 'published' 
-      : (status || existingPost.status || 'published');
+    // 3. Enforce moderation rules: only admins and verified authors may directly publish
+    const canPublishDirectly = auth.user.isAdmin || auth.user.isAuthor;
+    const targetStatus = canPublishDirectly
+      ? (existingPost.status === 'published' || status === 'published'
+          ? 'published'
+          : (status || existingPost.status || 'draft'))
+      : (existingPost.status === 'published'
+          ? 'published'
+          : (status === 'draft' ? 'draft' : 'pending'));
 
     const postCategory = category || existingPost.category || 'Thần Học';
     const postArticleType = (article_type === 'interactive') ? 'interactive' : (existingPost.article_type || 'standard');
@@ -202,7 +207,8 @@ export async function POST(request: Request) {
       previousTitleEn: existingPost.title_en,
     });
 
-    return NextResponse.json({ success: true, post: updatedPost, slug: finalSlug });
+    const response = NextResponse.json({ success: true, post: updatedPost, slug: finalSlug });
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (err: any) {
     console.error('API /api/posts/update error:', err);
     return NextResponse.json({ error: err.message || 'Lỗi hệ thống khi cập nhật' }, { status: 500 });

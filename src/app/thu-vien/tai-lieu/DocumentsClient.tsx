@@ -91,7 +91,7 @@ export default function DocumentsClient({ initialDocs = [] }: { initialDocs?: Li
         return;
       }
 
-      const res = await fetch(`/api/library/download/${doc.slug}?userId=${currentUser.id}&userRole=${encodeURIComponent(currentUser.role || 'Học Viên')}`);
+      const res = await fetch(`/api/library/download/${doc.slug}`, { credentials: 'include' });
       const result = await res.json();
 
       if (!res.ok) throw new Error(result.error || 'Lỗi khi tải file.');
@@ -154,11 +154,11 @@ export default function DocumentsClient({ initialDocs = [] }: { initialDocs?: Li
             </div>
             <div className="px-4 py-2 rounded-2xl bg-slate-900/80 border border-[var(--border-card)] backdrop-blur-md flex items-center gap-2 text-xs font-serif text-stone-300 shadow-lg">
               <Eye className="w-4 h-4 text-emerald-400" />
-              <span><strong className="text-stone-200 font-mono">{totalViews.toLocaleString()}</strong> Lượt Xem</span>
+              <span><strong className="text-stone-200 font-mono">{totalViews.toLocaleString('vi-VN')}</strong> Lượt Xem</span>
             </div>
             <div className="px-4 py-2 rounded-2xl bg-slate-900/80 border border-[var(--border-card)] backdrop-blur-md flex items-center gap-2 text-xs font-serif text-stone-300 shadow-lg">
               <Download className="w-4 h-4 text-indigo-400" />
-              <span><strong className="text-stone-200 font-mono">{totalDownloads.toLocaleString()}</strong> Lượt Tải</span>
+              <span><strong className="text-stone-200 font-mono">{totalDownloads.toLocaleString('vi-VN')}</strong> Lượt Tải</span>
             </div>
           </div>
         </div>

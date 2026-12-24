@@ -13,12 +13,41 @@ export async function GET(req: NextRequest) {
     }
 
     const { searchParams } = new URL(req.url);
-    const courseId = Number(searchParams.get('courseId'));
-    if (!courseId) {
-      return NextResponse.json({ success: false, error: 'Thiếu courseId.' }, { status: 400 });
+    const courseIdParam = searchParams.get('courseId');
+    const supabase = getSupabaseServerClient();
+
+    if (!courseIdParam) {
+      const { data: rows, error: listErr } = await supabase
+        .from('user_course_progress')
+        .select('*, courses(id, slug, title, category, thumbnail)')
+        .eq('user_id', auth.user.id)
+        .order('last_accessed_at', { ascending: false });
+
+      if (listErr) {
+        return NextResponse.json({ success: false, error: listErr.message }, { status: 500 });
+      }
+
+      const courses = (rows || []).map((item: any) => ({
+        id: item.id,
+        courseId: item.course_id,
+        title: item.courses?.title || 'Khóa học Giáo lý',
+        slug: item.courses?.slug || 'khoa-hoc',
+        category: item.courses?.category || '',
+        thumbnail: item.courses?.thumbnail || '',
+        progress: item.progress_percent || 0,
+        completedLessons: item.completed_lessons || 0,
+        totalLessons: item.total_lessons || 10,
+      }));
+
+      const listRes = NextResponse.json({ success: true, courses });
+      return applyRefreshedAuthCookies(listRes, auth.refreshedSession);
     }
 
-    const supabase = getSupabaseServerClient();
+    const courseId = Number(courseIdParam);
+    if (!courseId) {
+      return NextResponse.json({ success: false, error: 'courseId không hợp lệ.' }, { status: 400 });
+    }
+
     const { data, error } = await supabase
       .from('user_course_progress')
       .select('*')

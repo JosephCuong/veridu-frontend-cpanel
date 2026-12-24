@@ -279,7 +279,7 @@ export default function BookFlipReader({ item, streamUrl }: BookFlipReaderProps)
 
     setIsDownloading(true);
     try {
-      const res = await fetch(`/api/library/download/${item.slug}?userId=${user.id}&userRole=${encodeURIComponent(user.role || 'Học Viên')}`);
+      const res = await fetch(`/api/library/download/${item.slug}`, { credentials: 'include' });
       const result = await res.json();
 
       if (!res.ok) throw new Error(result.error || 'Lỗi xử lý tải về.');

@@ -76,16 +76,17 @@ export function syncDailyStreak(user: UserProfile): UserProfile {
   const lastSyncedDate = localStorage.getItem(streakSyncedKey);
   if (lastSyncedDate !== today && user.id && typeof user.id === 'string' && user.id.includes('-')) {
     localStorage.setItem(streakSyncedKey, today);
-    import('./supabaseClient').then(async ({ supabase }) => {
-      try {
-        await supabase.from('profiles').update({
-          streak: currentStreak,
-          last_active_date: today,
-          updated_at: new Date().toISOString()
-        }).eq('id', user.id);
-      } catch (err) {
-        localStorage.removeItem(streakSyncedKey);
-      }
+    fetch('/api/game/progress/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        gameSlug: 'daily_streak',
+        streak: currentStreak,
+        lastActiveDate: today,
+      }),
+    }).catch(() => {
+      localStorage.removeItem(streakSyncedKey);
     });
   }
 
@@ -355,28 +356,18 @@ export function addFaithPoints(points: number, mannaOrReason?: number | string, 
   window.dispatchEvent(new CustomEvent('veridu_user_updated', { detail: updated }));
 
   if (current.id && typeof current.id === 'string' && current.id.includes('-')) {
-    import('./supabaseClient').then(async ({ supabase }) => {
-      try {
-        await supabase.from('profiles').update({
-          points: newPoints,
-          manna: newManna,
-          badges: existingBadges,
-          selected_title: updated.selected_title,
-          updated_at: new Date().toISOString()
-        }).eq('id', current.id);
-
-        await supabase.from('game_profiles').upsert({
-          user_id: current.id,
-          username: current.username || current.email,
-          display_name: current.displayName,
-          total_xp: newPoints,
-          manna: newManna,
-          badges: existingBadges,
-          current_title: updated.selected_title,
-          updated_at: new Date().toISOString()
-        });
-      } catch (err) {}
-    });
+    fetch('/api/game/progress/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        gameSlug: 'faith_points',
+        addXp: points,
+        addManna: mannaDelta,
+        newTitle: updated.selected_title,
+        newBadge,
+      }),
+    }).catch(() => {});
   }
 
   return updated;

@@ -23,6 +23,7 @@ import {
   Clock
 } from 'lucide-react';
 import { getStoredUser, UserProfile } from '@/lib/auth';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const ROLES_INFO = [
   {
@@ -67,6 +68,8 @@ export default function AuthorsLandingPage() {
   const [bio, setBio] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [sampleWorkUrl, setSampleWorkUrl] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -98,6 +101,10 @@ export default function AuthorsLandingPage() {
       setStatusMessage({ type: 'error', text: 'Vui lòng điền đầy đủ họ tên và email!' });
       return;
     }
+    if (!turnstileToken) {
+      setStatusMessage({ type: 'error', text: 'Vui lòng hoàn tất xác thực chống bot Cloudflare trước khi nộp đơn.' });
+      return;
+    }
 
     setSubmitting(true);
     setStatusMessage(null);
@@ -106,8 +113,8 @@ export default function AuthorsLandingPage() {
       const res = await fetch('/api/authors/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
-          user_id: currentUser?.id,
           full_name: fullName,
           christian_name: christianName,
           email,
@@ -117,7 +124,8 @@ export default function AuthorsLandingPage() {
           role_applied: roleApplied,
           bio,
           specialty,
-          sample_work_url: sampleWorkUrl
+          sample_work_url: sampleWorkUrl,
+          turnstileToken,
         })
       });
 
@@ -134,6 +142,8 @@ export default function AuthorsLandingPage() {
       setStatusMessage({ type: 'error', text: err.message || 'Lỗi kết nối máy chủ.' });
     } finally {
       setSubmitting(false);
+      setTurnstileReset((n) => n + 1);
+      setTurnstileToken('');
     }
   };
 
@@ -513,6 +523,12 @@ export default function AuthorsLandingPage() {
               />
             </div>
 
+            <TurnstileWidget
+              action="author_apply"
+              onToken={setTurnstileToken}
+              resetSignal={turnstileReset}
+            />
+
             <div className="pt-4 border-t border-[var(--border-card)] flex flex-col sm:flex-row items-center justify-between gap-4">
               <span className="text-[11px] font-serif text-[var(--text-muted)] italic">
                 * Thông tin của bạn được bảo mật tuyệt đối và chỉ dùng cho mục đích xác thực tác giả.
@@ -520,7 +536,7 @@ export default function AuthorsLandingPage() {
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !turnstileToken}
                 className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs flex items-center justify-center gap-2 shadow-xl shadow-amber-500/25 transition disabled:opacity-50"
               >
                 {submitting ? (

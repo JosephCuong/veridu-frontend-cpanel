@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseUrl, supabaseAnonKey } from '@/lib/supabaseClient';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { resolveUserRoleInfo, signRoleCookie } from '@/lib/roles';
 
 export const dynamic = 'force-dynamic';
 
@@ -144,22 +145,8 @@ export async function POST(request: Request) {
     }
 
     const roleIds = (rolesRows || []).map((r: any) => String(r.role_id || '').toLowerCase());
-    const dbRoleLower = String(profile?.role || '').toLowerCase();
-    const isAdmin =
-      roleIds.includes('admin') ||
-      dbRoleLower === 'admin' ||
-      dbRoleLower === 'quản trị viên' ||
-      dbRoleLower === 'super_admin';
-
-    const resolvedRole = isAdmin
-      ? 'Quản Trị Viên'
-      : dbRoleLower === 'catechist' || dbRoleLower === 'teacher' || dbRoleLower === 'giáo lý viên'
-        ? 'Giáo Lý Viên'
-        : dbRoleLower === 'instructor' || dbRoleLower === 'giảng viên'
-          ? 'Giảng Viên'
-          : dbRoleLower === 'student' || !profile?.role
-            ? 'Học Viên'
-            : profile.role;
+    const roleInfo = resolveUserRoleInfo(profile?.role, roleIds, profile?.is_verified_author);
+    const resolvedRole = roleInfo.displayRole;
     const needsOnboarding = isNewProfile || profile?.profile_completed === false;
 
     const userProfile = {
@@ -191,7 +178,29 @@ export async function POST(request: Request) {
     });
 
     const isProd = process.env.NODE_ENV === 'production';
-    const maxAge = rememberMe ? 72 * 60 * 60 : undefined;
+    const isRemember = Boolean(rememberMe);
+    const maxAge = isRemember ? 72 * 60 * 60 : undefined;
+
+    // Tamper-evident HttpOnly role cookie verified in middleware
+    const signedRoleCookie = await signRoleCookie(user.id, roleInfo.tier, maxAge || 12 * 60 * 60);
+    if (signedRoleCookie) {
+      response.cookies.set('veridu_role_sig', signedRoleCookie, {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: 'lax',
+        path: '/',
+        ...(maxAge ? { maxAge } : {}),
+      });
+    }
+
+    // Track remember-me preference so /api/me/profile & /api/auth/refresh preserve duration
+    response.cookies.set('veridu_remember', isRemember ? '1' : '', {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: isRemember ? maxAge : 0,
+    });
 
     // HttpOnly access token cookie
     response.cookies.set('veridu_auth_token', accessToken, {

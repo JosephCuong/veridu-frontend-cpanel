@@ -110,16 +110,10 @@ export default function LiturgicalHeader() {
     setUser(currentUser);
 
     if (currentUser?.id && ((typeof currentUser.id === 'string' && currentUser.id.includes('-')) || currentUser.email)) {
-      import('@/lib/supabaseClient').then(async ({ supabase }) => {
-        try {
-          let query = supabase.from('profiles').select('*');
-          if (typeof currentUser.id === 'string' && currentUser.id.includes('-')) {
-            query = query.eq('id', currentUser.id);
-          } else {
-            query = query.eq('email', currentUser.email);
-          }
-          const { data: dbProfile } = await query.maybeSingle();
-
+      fetch('/api/me/profile', { credentials: 'include' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          const dbProfile = data?.success ? data.profile : null;
           if (!cancelled && dbProfile) {
             const liveUser: UserProfile = {
               ...currentUser,
@@ -131,15 +125,16 @@ export default function LiturgicalHeader() {
               role: dbProfile.role === 'admin' ? 'Quản Trị Viên' : (dbProfile.role || currentUser.role),
               points: dbProfile.points !== undefined && dbProfile.points !== null ? dbProfile.points : currentUser.points,
               manna: dbProfile.manna !== undefined && dbProfile.manna !== null ? dbProfile.manna : currentUser.manna,
+              streak: dbProfile.streak !== undefined && dbProfile.streak !== null ? dbProfile.streak : currentUser.streak,
               avatar: dbProfile.avatar_url || currentUser.avatar,
               selected_title: dbProfile.current_title || (currentUser as any).selected_title || 'NGƯỜI TÌM HIỂU'
             };
             setUser(liveUser);
           }
-        } catch (err) {
+        })
+        .catch(err => {
           console.warn('Header live sync error:', err);
-        }
-      });
+        });
     }
 
     const handleUserUpdate = (e: any) => {
@@ -762,8 +757,10 @@ export default function LiturgicalHeader() {
                   <div className="font-serif font-bold text-xs text-stone-900 dark:text-white">
                     {user.christianName ? `${user.christianName} ` : ''}{user.displayName}
                   </div>
-                  <div className="text-[10px] text-amber-700 dark:text-amber-400 font-mono">
-                    CẤP {levelInfo.level} · {levelInfo.currentExp} Manna · 🔥 {user.streak || 1} ngày
+                  <div className="text-[10px] text-amber-700 dark:text-amber-400 font-mono flex items-center gap-1">
+                    <span>CẤP {levelInfo.level} · {levelInfo.currentExp} Manna ·</span>
+                    <Flame className="w-3 h-3 fill-amber-500 text-amber-500 inline shrink-0" />
+                    <span>{user.streak || 1} ngày</span>
                   </div>
                 </div>
               </div>

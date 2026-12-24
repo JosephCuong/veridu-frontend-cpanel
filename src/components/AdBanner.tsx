@@ -26,18 +26,22 @@ export default function AdBanner({
   hideHeader = false
 }: AdBannerProps) {
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || 'ca-pub-5209827375568934';
-  const [adLoaded, setAdLoaded] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     try {
       if (typeof window !== 'undefined' && (window as any).adsbygoogle) {
         ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
-        setAdLoaded(true);
       }
-    } catch (err) {
+    } catch {
       // Ignore adsbygoogle load error in local dev
     }
-  }, []);
+  }, [mounted]);
 
   return (
     <div className={`w-full overflow-hidden rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] p-4 shadow-md text-center transition-all ${className}`}>
@@ -52,16 +56,18 @@ export default function AdBanner({
         </div>
       )}
 
-      {/* Google AdSense ins tag */}
+      {/* Google AdSense ins tag mounted strictly on client to avoid React #418 hydration mismatches */}
       <div className="relative min-h-[90px] flex items-center justify-center">
-        <ins
-          className="adsbygoogle"
-          style={{ display: 'block', minWidth: '250px', minHeight: '90px', width: '100%' }}
-          data-ad-client={clientId}
-          data-ad-slot={slotId}
-          data-ad-format={format}
-          data-full-width-responsive={responsive ? 'true' : 'false'}
-        />
+        {mounted && (
+          <ins
+            className="adsbygoogle"
+            style={{ display: 'block', minWidth: '250px', minHeight: '90px', width: '100%' }}
+            data-ad-client={clientId}
+            data-ad-slot={slotId}
+            data-ad-format={format}
+            data-full-width-responsive={responsive ? 'true' : 'false'}
+          />
+        )}
 
         {/* Elegant Fallback Banner when AdSense is filling or in development */}
         <Link

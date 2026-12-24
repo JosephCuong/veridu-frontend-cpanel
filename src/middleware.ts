@@ -1,5 +1,73 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { verifyRoleCookie, resolveUserRoleInfo, type SignedRoleTier } from '@/lib/roles';
+
+const SUPABASE_URL_FALLBACK = 'https://cljglzhuwdniynfkzkxc.supabase.co';
+const SUPABASE_ANON_FALLBACK =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsamdsemh1d2RuaXluZmt6a3hjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU4MTUwMjMsImV4cCI6MjEwMTM5MTAyM30.vcZhNT-2NVkggDWCIlGGhqR9az30ASbAGOUly5-zAZI';
+
+async function verifyLegacyAdminRoleFromServer(
+  accessToken: string | undefined,
+  refreshToken: string | undefined
+): Promise<SignedRoleTier | null> {
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || SUPABASE_URL_FALLBACK).replace(/\/$/, '');
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || SUPABASE_ANON_FALLBACK;
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+  try {
+    let activeToken = accessToken && accessToken.split('.').length === 3 ? accessToken : '';
+    let userId = '';
+
+    if (activeToken) {
+      const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        method: 'GET',
+        headers: { apikey: anonKey, Authorization: `Bearer ${activeToken}` },
+        cache: 'no-store',
+      });
+      if (userRes.ok) {
+        const u: any = await userRes.json();
+        userId = String(u?.id || '');
+      }
+    }
+
+    if (!userId && refreshToken && refreshToken.length > 10) {
+      const refRes = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+        cache: 'no-store',
+      });
+      if (refRes.ok) {
+        const data: any = await refRes.json();
+        userId = String(data?.user?.id || '');
+        activeToken = String(data?.access_token || activeToken);
+      }
+    }
+
+    if (!userId) return null;
+
+    const dbKey = serviceKey || anonKey;
+    const dbAuth = serviceKey ? `Bearer ${serviceKey}` : `Bearer ${activeToken}`;
+    const [profRes, rolesRes] = await Promise.all([
+      fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role,is_verified_author`, {
+        headers: { apikey: dbKey, Authorization: dbAuth },
+        cache: 'no-store',
+      }),
+      fetch(`${supabaseUrl}/rest/v1/user_roles?user_id=eq.${encodeURIComponent(userId)}&select=role_id`, {
+        headers: { apikey: dbKey, Authorization: dbAuth },
+        cache: 'no-store',
+      }),
+    ]);
+
+    const profArr: any[] = profRes.ok ? await profRes.json() : [];
+    const rolesArr: any[] = rolesRes.ok ? await rolesRes.json() : [];
+    const prof = profArr?.[0];
+    const roleIds = rolesArr.map((r) => String(r?.role_id || '').toLowerCase());
+    return resolveUserRoleInfo(prof?.role, roleIds, prof?.is_verified_author).tier;
+  } catch {
+    return null;
+  }
+}
 
 // Routes requiring user authentication
 const AUTH_REQUIRED_ROUTES = [
@@ -141,7 +209,7 @@ export async function middleware(request: NextRequest) {
     request.cookies.get('veridu_auth_token')?.value ||
     request.cookies.get('veridu_token')?.value;
   const refreshCookie = request.cookies.get('veridu_refresh_token')?.value;
-  const userCookie = request.cookies.get('veridu_user')?.value;
+  const roleSigCookie = request.cookies.get('veridu_role_sig')?.value;
   const isWellFormedJwt = Boolean(tokenCookie && tokenCookie.split('.').length === 3);
   const hasValidAuthToken = Boolean(
     (tokenCookie &&
@@ -169,36 +237,33 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginRedirectUrl);
     }
 
-    // Role check from user cookie + auth token validation (API routes independently verify DB role)
-    let isAuthorized = false;
-    if (userCookie && hasValidAuthToken) {
-      try {
-        let decoded = userCookie;
-        for (let i = 0; i < 2 && decoded.includes('%'); i++) {
-          try {
-            decoded = decodeURIComponent(decoded);
-          } catch {
-            break;
-          }
-        }
-        const parsed = JSON.parse(decoded);
-        const userRole = (parsed?.role || '').toLowerCase();
-        const isAdmin = userRole.includes('quản trị') || userRole === 'admin';
-        const isInstructor = userRole.includes('giảng viên') || userRole === 'instructor' || userRole.includes('giáo lý') || userRole === 'catechist';
-
-        if (
-          cleanPath.startsWith('/admin/khoa-hoc') ||
-          cleanPath.startsWith('/khoa-hoc/studio') ||
-          cleanPath.startsWith('/admin/quiz-bank') ||
-          cleanPath.startsWith('/quiz/studio') ||
-          cleanPath.startsWith('/quiz/control')
-        ) {
-          isAuthorized = isAdmin || isInstructor;
-        } else {
-          isAuthorized = isAdmin;
-        }
-      } catch (e) {}
+    // Strict server-verified role check: prefer HMAC-signed HttpOnly veridu_role_sig cookie.
+    // Never trust mutable client-writable veridu_user cookie for admin/instructor route access.
+    let verifiedTier: SignedRoleTier | null = null;
+    if (roleSigCookie) {
+      const verified = await verifyRoleCookie(roleSigCookie);
+      if (!verified) {
+        const loginRedirectUrl = new URL('/dang-nhap', request.url);
+        loginRedirectUrl.searchParams.set('redirect', cleanPath);
+        loginRedirectUrl.searchParams.set('error', 'session_expired');
+        return NextResponse.redirect(loginRedirectUrl);
+      }
+      verifiedTier = verified.tier;
+    } else {
+      // Legacy fallback ONLY when veridu_role_sig is completely absent (session minted before deploy)
+      verifiedTier = await verifyLegacyAdminRoleFromServer(tokenCookie, refreshCookie);
     }
+
+    const isAdmin = verifiedTier === 'admin';
+    const isInstructor = verifiedTier === 'admin' || verifiedTier === 'quiz_manager';
+    const requiresInstructorOnly =
+      cleanPath.startsWith('/admin/khoa-hoc') ||
+      cleanPath.startsWith('/khoa-hoc/studio') ||
+      cleanPath.startsWith('/admin/quiz-bank') ||
+      cleanPath.startsWith('/quiz/studio') ||
+      cleanPath.startsWith('/quiz/control');
+
+    const isAuthorized = requiresInstructorOnly ? isInstructor : isAdmin;
 
     if (!isAuthorized) {
       return NextResponse.redirect(new URL('/ho-so?error=forbidden', request.url));

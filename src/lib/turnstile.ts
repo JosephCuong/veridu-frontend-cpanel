@@ -1,7 +1,12 @@
 export const TURNSTILE_SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || '0x4AAAAAAGVrOHEBp8B-RDfd';
 
-export type TurnstileAction = 'login' | 'signup' | 'forgot_password';
+export type TurnstileAction =
+  | 'login'
+  | 'signup'
+  | 'forgot_password'
+  | 'author_apply'
+  | 'translation_submit';
 
 export interface TurnstileVerifyResult {
   ok: boolean;

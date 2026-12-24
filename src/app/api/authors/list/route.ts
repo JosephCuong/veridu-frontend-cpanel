@@ -1,12 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabaseClient';
+import { NextResponse } from 'next/server';
+import { getSupabaseServerClient } from '@/lib/supabaseServer';
 
-export async function GET(request: NextRequest) {
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
   try {
+    const supabase = getSupabaseServerClient();
     const { data, error } = await supabase
-      .from('profiles')
+      .from('public_author_profiles')
       .select('id, full_name, christian_name, avatar_url, role, diocese, parish, bio, specialty, is_verified_author, created_at')
-      .or('is_verified_author.eq.true,role.in.(admin,scholar,author,catechist,"Giáo Lý Viên","Học Giả VERIDU","Quản Trị Viên")')
       .order('created_at', { ascending: true });
 
     if (error) {

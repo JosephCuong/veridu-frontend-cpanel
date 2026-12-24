@@ -1,44 +1,64 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabaseClient';
+import { getSupabaseServerClient } from '@/lib/supabaseServer';
+import { verifyApiAuth } from '@/lib/apiAuth';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 import { sendAdminNewApplicationAlert } from '@/lib/emailService';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { 
-      user_id, 
-      full_name, 
-      christian_name, 
-      email, 
-      phone, 
-      diocese, 
-      parish, 
-      role_applied, 
-      bio, 
-      specialty, 
-      sample_work_url 
-    } = body;
+    const {
+      full_name,
+      christian_name,
+      email,
+      phone,
+      diocese,
+      parish,
+      role_applied,
+      bio,
+      specialty,
+      sample_work_url,
+      turnstileToken,
+    } = body || {};
 
-    if (!full_name || !email) {
-      return NextResponse.json({ error: 'Vui lòng điền họ tên và email!' }, { status: 400 });
+    // 1. Verify Cloudflare Turnstile anti-bot protection
+    const turnstile = await verifyTurnstileToken(request, turnstileToken, 'author_apply');
+    if (!turnstile.ok) {
+      return NextResponse.json(
+        { error: turnstile.error || 'Xác thực chống bot Cloudflare không thành công.' },
+        { status: 403 }
+      );
     }
 
+    if (!full_name || !email || typeof email !== 'string' || !email.includes('@')) {
+      return NextResponse.json({ error: 'Vui lòng điền họ tên và email hợp lệ!' }, { status: 400 });
+    }
+
+    // 2. Derive user_id strictly from verified server session (never trust body.user_id)
+    const auth = await verifyApiAuth(request, 'any');
+    const verifiedUserId = auth.authenticated && auth.user ? auth.user.id : null;
+
+    const supabase = getSupabaseServerClient();
     const { data, error } = await supabase
       .from('author_applications')
-      .insert([{
-        user_id: user_id || null,
-        full_name: full_name.trim(),
-        christian_name: christian_name?.trim() || null,
-        email: email.trim().toLowerCase(),
-        phone: phone?.trim() || null,
-        diocese: diocese?.trim() || null,
-        parish: parish?.trim() || null,
-        role_applied: role_applied || 'author',
-        bio: bio?.trim() || null,
-        specialty: specialty?.trim() || null,
-        sample_work_url: sample_work_url?.trim() || null,
-        status: 'pending'
-      }])
+      .insert([
+        {
+          user_id: verifiedUserId,
+          full_name: String(full_name).trim().slice(0, 120),
+          christian_name: christian_name ? String(christian_name).trim().slice(0, 80) : null,
+          email: email.trim().toLowerCase().slice(0, 160),
+          phone: phone ? String(phone).trim().slice(0, 32) : null,
+          diocese: diocese ? String(diocese).trim().slice(0, 120) : null,
+          parish: parish ? String(parish).trim().slice(0, 120) : null,
+          role_applied: role_applied ? String(role_applied).trim().slice(0, 40) : 'author',
+          bio: bio ? String(bio).trim().slice(0, 1500) : null,
+          specialty: specialty ? String(specialty).trim().slice(0, 200) : null,
+          sample_work_url: sample_work_url ? String(sample_work_url).trim().slice(0, 500) : null,
+          status: 'pending',
+        },
+      ])
       .select()
       .single();
 
@@ -59,13 +79,13 @@ export async function POST(request: NextRequest) {
       role_applied: data?.role_applied || role_applied,
       bio: data?.bio || bio,
       specialty: data?.specialty || specialty,
-      sample_work_url: data?.sample_work_url || sample_work_url
-    }).catch(err => console.error('[API apply] Lỗi gửi email cảnh báo cho Admin:', err));
+      sample_work_url: data?.sample_work_url || sample_work_url,
+    }).catch((err) => console.error('[API apply] Lỗi gửi email cảnh báo cho Admin:', err));
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       message: 'Đơn đăng ký của bạn đã được gửi thành công! Ban Quản Trị VERIDU sẽ liên hệ sớm nhất.',
-      data 
+      data,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Lỗi máy chủ' }, { status: 500 });

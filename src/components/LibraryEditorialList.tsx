@@ -104,11 +104,11 @@ export default function LibraryEditorialList({
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <Eye className="w-3.5 h-3.5 text-amber-500" /> {item.view_count.toLocaleString()} xem
+                    <Eye className="w-3.5 h-3.5 text-amber-500" /> {item.view_count.toLocaleString('vi-VN')} xem
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <Download className="w-3.5 h-3.5 text-amber-500" /> {item.download_count.toLocaleString()} tải
+                    <Download className="w-3.5 h-3.5 text-amber-500" /> {item.download_count.toLocaleString('vi-VN')} tải
                   </span>
                 </div>
 

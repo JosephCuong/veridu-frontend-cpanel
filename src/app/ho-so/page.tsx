@@ -27,7 +27,7 @@ import {
   Settings, BookOpen, CheckCircle, Clock, Save, Phone, Image as ImageIcon,
   Heart, Calendar, Loader2, Trophy, Trash2, ArrowRight, PlayCircle, BarChart3, 
   AlertTriangle, Check, Plus, Eye, Cross, FileText, Zap, Droplets, Scroll,
-  GraduationCap, ExternalLink, ShieldCheck, PenTool, Laptop, CreditCard, KeyRound, Sparkles, X
+  GraduationCap, ExternalLink, ShieldCheck, PenTool, Laptop, CreditCard, KeyRound, X
 } from 'lucide-react';
 
 import { 
@@ -217,48 +217,25 @@ function ProfileDashboardContent() {
         setIsLoadingDb(false);
       });
 
-      // Load user authored posts from Supabase
+      // Load user authored posts & courses via HttpOnly-authenticated server API
       setIsLoadingPosts(true);
-      (async () => {
-        try {
-          let q = supabase
-            .from('posts')
-            .select('id, title, slug, category, created_at, status')
-            .order('created_at', { ascending: false });
-          
-          const rawRole = (current.role || '').toLowerCase();
-          const isAdminRole = rawRole === 'admin' || rawRole === 'quản trị viên' || rawRole.includes('admin');
-          if (!isAdminRole && current.id) {
-            q = q.eq('author_id', current.id);
-          }
-          const { data } = await q.limit(40);
-          if (data) setUserPosts(data);
-        } catch (err) {
-          console.warn('Load posts error:', err);
-        } finally {
-          setIsLoadingPosts(false);
-        }
-      })();
-
-      // Load user authored courses from Supabase
       setIsLoadingAuthoredCourses(true);
       (async () => {
         try {
-          let q = supabase
-            .from('courses')
-            .select('id, slug, title, thumbnail, category, published, level, total_duration, updated_at, created_at')
-            .order('created_at', { ascending: false });
-          
           const rawRole = (current.role || '').toLowerCase();
           const isAdminRole = rawRole === 'admin' || rawRole === 'quản trị viên' || rawRole.includes('admin');
-          if (!isAdminRole && current.id) {
-            q = q.eq('author_id', current.id);
+          const res = await fetch(isAdminRole ? '/api/authors/my-content?scope=all' : '/api/authors/my-content', {
+            credentials: 'include',
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data?.posts)) setUserPosts(data.posts);
+            if (Array.isArray(data?.courses)) setAuthoredCourses(data.courses);
           }
-          const { data: cData } = await q;
-          if (cData) setAuthoredCourses(cData);
         } catch (err) {
-          console.warn('Load authored courses error:', err);
+          console.warn('Load authored content error:', err);
         } finally {
+          setIsLoadingPosts(false);
           setIsLoadingAuthoredCourses(false);
         }
       })();
@@ -669,7 +646,7 @@ function ProfileDashboardContent() {
               <div className="p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/35 shadow-lg flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-3 max-w-xl">
                   <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                    <Sparkles className="w-5 h-5" />
+                    <Award className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
                     <h3 className="font-serif font-black text-sm text-[var(--text-main)]">

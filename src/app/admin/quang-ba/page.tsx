@@ -54,7 +54,7 @@ export default function SocialCampaignAdminPage() {
     setIsSubmittingIndex(true);
     setIndexResult(null);
     try {
-      const res = await fetch('/api/indexnow', { method: 'POST' });
+      const res = await fetch('/api/indexnow', { method: 'POST', credentials: 'include' });
       const data = await res.json();
       if (data.success) {
         setIndexResult({

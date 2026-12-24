@@ -54,32 +54,47 @@ export default async function CoursesPage({
   // Fetch all raw courses
   const allCourses = await fetchCourses();
 
-  // Category counts calculation
-  const getCategoryCount = (term: string) => {
-    if (!term || term === 'all') return allCourses.length;
-    return allCourses.filter(c => c.category?.toLowerCase().includes(term.toLowerCase())).length;
+  // Canonical category matcher & display label mapping (handles both DB slugs and Vietnamese names)
+  const CATEGORY_DEFS = [
+    { id: 'all', name: 'Tất Cả Khóa Học', aliases: [] as string[] },
+    { id: 'cuu-uoc', name: 'Kinh Thánh Cựu Ước', aliases: ['cuu-uoc', 'cựu ước', 'cuu uoc'] },
+    { id: 'tan-uoc', name: 'Kinh Thánh Tân Ước', aliases: ['tan-uoc', 'tân ước', 'tan uoc'] },
+    { id: 'phung-vu', name: 'Thần Học Phụng Vụ', aliases: ['phung-vu', 'phụng vụ', 'phung vu'] },
+    { id: 'than-hoc', name: 'Thần Học Tín Lý', aliases: ['than-hoc', 'thần học', 'than hoc'] },
+    { id: 'giao-ly', name: 'Giáo Lý Dự Tòng & Hôn Nhân', aliases: ['giao-ly', 'giáo lý', 'giao ly'] },
+    { id: 'triet-hoc', name: 'Triết Học Kitô Giáo', aliases: ['triet-hoc', 'triết học', 'triet hoc'] },
+  ];
+
+  const matchCategory = (courseCategory: string | undefined, catId: string) => {
+    if (!catId || catId === 'all') return true;
+    const def = CATEGORY_DEFS.find(c => c.id === catId);
+    if (!def) return false;
+    const raw = (courseCategory || '').trim().toLowerCase();
+    return def.aliases.some(alias => raw === alias || raw.includes(alias));
   };
 
-  const categories = [
-    { id: 'all', name: 'Tất Cả Khóa Học', count: getCategoryCount('all'), term: '' },
-    { id: 'cuu-uoc', name: 'Kinh Thánh Cựu Ước', count: getCategoryCount('cựu ước'), term: 'cựu ước' },
-    { id: 'tan-uoc', name: 'Kinh Thánh Tân Ước', count: getCategoryCount('tân ước'), term: 'tân ước' },
-    { id: 'phung-vu', name: 'Thần Học Phụng Vụ', count: getCategoryCount('phụng vụ'), term: 'phụng vụ' },
-    { id: 'than-hoc', name: 'Thần Học Tín Lý', count: getCategoryCount('thần học'), term: 'thần học' },
-    { id: 'giao-ly', name: 'Giáo Lý Dự Tòng & Hôn Nhân', count: getCategoryCount('giáo lý'), term: 'giáo lý' },
-    { id: 'triet-hoc', name: 'Triết Học Kitô Giáo', count: getCategoryCount('triết học'), term: 'triết học' },
-  ];
+  const getCategoryDisplayLabel = (courseCategory: string | undefined) => {
+    if (!courseCategory) return '';
+    const raw = courseCategory.trim().toLowerCase();
+    const matched = CATEGORY_DEFS.find(
+      c => c.id !== 'all' && c.aliases.some(alias => raw === alias || raw.includes(alias))
+    );
+    return matched ? matched.name : courseCategory;
+  };
+
+  const categories = CATEGORY_DEFS.map(def => ({
+    id: def.id,
+    name: def.name,
+    count: def.id === 'all'
+      ? allCourses.length
+      : allCourses.filter(c => matchCategory(c.category, def.id)).length,
+  }));
 
   // Filtering
   let filteredCourses = [...allCourses];
 
   if (activeCategory !== 'all') {
-    const selectedCat = categories.find(c => c.id === activeCategory);
-    if (selectedCat && selectedCat.term) {
-      filteredCourses = filteredCourses.filter(c => 
-        c.category?.toLowerCase().includes(selectedCat.term)
-      );
-    }
+    filteredCourses = filteredCourses.filter(c => matchCategory(c.category, activeCategory));
   }
 
   if (searchQuery) {
@@ -255,7 +270,7 @@ export default async function CoursesPage({
                         {/* Category Badge */}
                         {course.category && (
                           <span className="absolute top-3 left-3 text-[10px] font-serif font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-white/90 dark:bg-slate-950/85 px-3 py-1 rounded-full border border-amber-500/30 backdrop-blur-md shadow-sm">
-                            {course.category}
+                            {getCategoryDisplayLabel(course.category)}
                           </span>
                         )}
 

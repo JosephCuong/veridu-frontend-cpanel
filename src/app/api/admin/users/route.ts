@@ -1,16 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
-import { verifyApiAuth } from '@/lib/apiAuth';
+import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
+import { CANONICAL_ROLE_MAP, type CanonicalRoleKey } from '@/lib/roles';
 
 export const dynamic = 'force-dynamic';
-
-const ALLOWED_ROLE_MAP: Record<string, { profileRole: string; roleId: string; isVerifiedAuthor: boolean }> = {
-  student: { profileRole: 'Học Viên', roleId: 'student', isVerifiedAuthor: false },
-  catechist: { profileRole: 'Giáo Lý Viên', roleId: 'catechist', isVerifiedAuthor: true },
-  author: { profileRole: 'Tác Giả / Học Giả', roleId: 'author', isVerifiedAuthor: true },
-  instructor: { profileRole: 'Giảng Viên Thần Học', roleId: 'instructor', isVerifiedAuthor: true },
-  admin: { profileRole: 'admin', roleId: 'admin', isVerifiedAuthor: true },
-};
 
 export async function GET(request: NextRequest) {
   try {
@@ -96,7 +89,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       users: enriched,
       summary: {
@@ -106,6 +99,7 @@ export async function GET(request: NextRequest) {
         total_active_devices: (devices || []).filter((d: any) => !d.revoked).length,
       },
     });
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err?.message || 'Lỗi tải danh sách người dùng' }, { status: 500 });
   }
@@ -137,32 +131,22 @@ export async function PATCH(request: NextRequest) {
       updated_at: new Date().toISOString(),
     };
 
-    if (role_key && ALLOWED_ROLE_MAP[role_key]) {
-      const mapping = ALLOWED_ROLE_MAP[role_key];
-      updatePayload.role = mapping.profileRole;
-      updatePayload.is_verified_author =
-        typeof is_verified_author === 'boolean' ? is_verified_author : mapping.isVerifiedAuthor;
+    const roleMapping =
+      role_key && Object.prototype.hasOwnProperty.call(CANONICAL_ROLE_MAP, role_key)
+        ? CANONICAL_ROLE_MAP[role_key as CanonicalRoleKey]
+        : null;
 
-      // Sync user_roles table cleanly
-      await supabase.from('user_roles').delete().eq('user_id', user_id);
-      if (mapping.roleId !== 'student') {
-        await supabase.from('user_roles').upsert(
-          {
-            user_id,
-            role_id: mapping.roleId,
-            is_primary: true,
-            granted_at: new Date().toISOString(),
-            granted_by: auth.user.id,
-          },
-          { onConflict: 'user_id,role_id' }
-        );
-      }
+    if (roleMapping) {
+      updatePayload.role = roleMapping.profileRole;
+      updatePayload.is_verified_author =
+        typeof is_verified_author === 'boolean' ? is_verified_author : roleMapping.isVerifiedAuthor;
     } else if (typeof is_verified_author === 'boolean') {
       updatePayload.is_verified_author = is_verified_author;
     } else {
       return NextResponse.json({ success: false, error: 'Tham số cập nhật vai trò không hợp lệ' }, { status: 400 });
     }
 
+    // Update profiles FIRST so a constraint violation never leaves user_roles out of sync
     const { data: updated, error } = await supabase
       .from('profiles')
       .update(updatePayload)
@@ -174,11 +158,34 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({
+    if (roleMapping) {
+      const { error: delErr } = await supabase.from('user_roles').delete().eq('user_id', user_id);
+      if (delErr) {
+        return NextResponse.json({ success: false, error: delErr.message }, { status: 500 });
+      }
+      if (roleMapping.roleId !== 'student') {
+        const { error: upErr } = await supabase.from('user_roles').upsert(
+          {
+            user_id,
+            role_id: roleMapping.roleId,
+            is_primary: true,
+            granted_at: new Date().toISOString(),
+            granted_by: auth.user.id,
+          },
+          { onConflict: 'user_id,role_id' }
+        );
+        if (upErr) {
+          return NextResponse.json({ success: false, error: upErr.message }, { status: 500 });
+        }
+      }
+    }
+
+    const response = NextResponse.json({
       success: true,
       user: updated,
       message: 'Đã cập nhật phân quyền người dùng thành công!',
     });
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err?.message || 'Lỗi cập nhật người dùng' }, { status: 500 });
   }

@@ -57,7 +57,7 @@ export default function AuthorDashboardPage() {
     }
 
     // Fetch author's own content
-    fetch(`/api/authors/my-content?userId=${current.id}`)
+    fetch('/api/authors/my-content', { credentials: 'include' })
       .then(res => res.json())
       .then(data => {
         if (data.posts) setPosts(data.posts);
@@ -69,7 +69,7 @@ export default function AuthorDashboardPage() {
 
     // If admin, fetch moderation queue
     if (current.role === 'admin' || current.role === 'Quản Trị Viên') {
-      fetch('/api/admin/moderation')
+      fetch('/api/admin/moderation', { credentials: 'include' })
         .then(res => res.json())
         .then(data => {
           if (data.posts) setPendingPosts(data.posts);
@@ -86,11 +86,11 @@ export default function AuthorDashboardPage() {
       const res = await fetch('/api/admin/moderation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           target_type: targetType,
           target_id: targetId,
           action,
-          admin_id: user?.id
         })
       });
       const data = await res.json();

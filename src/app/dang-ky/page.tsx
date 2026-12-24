@@ -357,6 +357,18 @@ export default function RegisterPage() {
               resetSignal={turnstileReset}
             />
 
+            <p className="text-[11px] font-serif text-[var(--text-muted)] text-center leading-relaxed">
+              Khi hoàn tất đăng ký, bạn đồng ý với{' '}
+              <Link href="/dieu-khoan-su-dung" className="text-amber-600 dark:text-amber-400 font-semibold hover:underline">
+                Điều Khoản Sử Dụng
+              </Link>{' '}
+              và{' '}
+              <Link href="/chinh-sach-bao-mat" className="text-amber-600 dark:text-amber-400 font-semibold hover:underline">
+                Chính Sách Bảo Mật
+              </Link>{' '}
+              của VERIDU.
+            </p>
+
             <button
               type="submit"
               disabled={isLoading || !turnstileToken}

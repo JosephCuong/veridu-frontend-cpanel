@@ -1,41 +1,62 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabaseClient';
+import { getSupabaseServerClient } from '@/lib/supabaseServer';
+import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
-
-    if (!userId) {
-      return NextResponse.json({ error: 'Missing userId parameter' }, { status: 400 });
+    const auth = await verifyApiAuth(request, 'any');
+    if (!auth.authenticated || !auth.user) {
+      return auth.response!;
     }
 
-    // Fetch posts by this author
-    const { data: posts } = await supabase
+    const { searchParams } = new URL(request.url);
+    const requestedUserId = searchParams.get('userId');
+    const scope = searchParams.get('scope');
+    const fetchAllAsAdmin = auth.user.isAdmin && scope === 'all';
+    const targetUserId =
+      auth.user.isAdmin && requestedUserId ? requestedUserId : auth.user.id;
+
+    const supabase = getSupabaseServerClient();
+
+    let postsQuery = supabase
       .from('posts')
       .select('id, slug, title, category, status, views, created_at, article_type')
-      .eq('author_id', userId)
       .order('created_at', { ascending: false });
+    if (!fetchAllAsAdmin) {
+      postsQuery = postsQuery.eq('author_id', targetUserId);
+    }
 
-    // Fetch library items by this author
-    const { data: resources } = await supabase
+    let resourcesQuery = supabase
       .from('library_items')
       .select('id, slug, title, category, item_type, format, status, view_count, download_count, created_at')
-      .eq('author_id', userId)
       .order('created_at', { ascending: false });
+    if (!fetchAllAsAdmin) {
+      resourcesQuery = resourcesQuery.eq('author_id', targetUserId);
+    }
 
-    // Fetch courses by this author
-    const { data: courses } = await supabase
+    let coursesQuery = supabase
       .from('courses')
-      .select('id, slug, title, category, level, thumbnail, status, created_at, lessons(count)')
-      .eq('author_id', userId)
+      .select('id, slug, title, thumbnail, category, published, level, total_duration, status, updated_at, created_at, lessons(count)')
       .order('created_at', { ascending: false });
+    if (!fetchAllAsAdmin) {
+      coursesQuery = coursesQuery.eq('author_id', targetUserId);
+    }
 
-    return NextResponse.json({
+    const [{ data: posts }, { data: resources }, { data: courses }] = await Promise.all([
+      postsQuery.limit(fetchAllAsAdmin ? 40 : 100),
+      resourcesQuery.limit(fetchAllAsAdmin ? 40 : 100),
+      coursesQuery.limit(fetchAllAsAdmin ? 40 : 100),
+    ]);
+
+    const response = NextResponse.json({
       posts: posts || [],
       resources: resources || [],
-      courses: courses || []
+      courses: courses || [],
     });
+    response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    return applyRefreshedAuthCookies(response, auth.refreshedSession);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

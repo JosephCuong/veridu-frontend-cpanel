@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { verifyApiAuth, applyRefreshedAuthCookies } from '@/lib/apiAuth';
+import { verifyApiAuth, applyRefreshedAuthCookies, extractCookieValue } from '@/lib/apiAuth';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
+import { resolveUserRoleInfo, signRoleCookie } from '@/lib/roles';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,7 +59,21 @@ export async function GET(request: Request) {
     });
 
     response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-    return applyRefreshedAuthCookies(response, auth.refreshedSession);
+    const cookieHeader = request.headers.get('cookie') || '';
+    const isRemember = extractCookieValue(cookieHeader, 'veridu_remember') === '1';
+    const roleTier = auth.user.isAdmin
+      ? 'admin'
+      : auth.user.isQuizManager
+        ? 'quiz_manager'
+        : auth.user.isAuthor
+          ? 'author'
+          : 'member';
+    const signedRoleCookie = await signRoleCookie(
+      auth.user.id,
+      roleTier,
+      isRemember ? 72 * 60 * 60 : 12 * 60 * 60
+    );
+    return applyRefreshedAuthCookies(response, auth.refreshedSession, isRemember, signedRoleCookie);
   } catch {
     return NextResponse.json({ success: false, error: 'Lỗi máy chủ khi tải hồ sơ.' }, { status: 500 });
   }
@@ -169,14 +184,30 @@ export async function PATCH(request: Request) {
     });
 
     const isProd = process.env.NODE_ENV === 'production';
+    const cookieHeader = request.headers.get('cookie') || '';
+    const isRemember = extractCookieValue(cookieHeader, 'veridu_remember') === '1';
+    const maxAge = isRemember ? 72 * 60 * 60 : undefined;
     response.cookies.set('veridu_user', encodeURIComponent(JSON.stringify(userCookiePayload)), {
       secure: isProd,
       sameSite: 'lax',
       path: '/',
+      ...(maxAge ? { maxAge } : {}),
     });
     response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
 
-    return applyRefreshedAuthCookies(response, auth.refreshedSession);
+    const roleTier = auth.user.isAdmin
+      ? 'admin'
+      : auth.user.isQuizManager
+        ? 'quiz_manager'
+        : auth.user.isAuthor
+          ? 'author'
+          : 'member';
+    const signedRoleCookie = await signRoleCookie(
+      auth.user.id,
+      roleTier,
+      maxAge || 12 * 60 * 60
+    );
+    return applyRefreshedAuthCookies(response, auth.refreshedSession, isRemember, signedRoleCookie);
   } catch {
     return NextResponse.json({ success: false, error: 'Lỗi máy chủ khi lưu hồ sơ.' }, { status: 500 });
   }

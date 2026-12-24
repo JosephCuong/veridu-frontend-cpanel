@@ -566,7 +566,7 @@ export async function fetchArticleAuthorProfile(authorId?: string, authorName?: 
     const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (authorId && UUID_REGEX.test(authorId)) {
       const { data, error } = await supabase
-        .from('profiles')
+        .from('public_author_profiles')
         .select('id, full_name, christian_name, avatar_url, role, diocese, parish, bio, specialty, is_verified_author')
         .eq('id', authorId)
         .maybeSingle();
@@ -590,7 +590,7 @@ export async function fetchArticleAuthorProfile(authorId?: string, authorName?: 
     // Try finding by author name if specified
     if (authorName && authorName !== 'VERIDU Team' && authorName !== 'Ban Biên Tập VERIDU') {
       const { data: nameMatches } = await supabase
-        .from('profiles')
+        .from('public_author_profiles')
         .select('id, full_name, christian_name, avatar_url, role, diocese, parish, bio, specialty, is_verified_author')
         .ilike('full_name', `%${authorName.trim()}%`)
         .limit(1);
@@ -1667,12 +1667,35 @@ export async function clearUserQuizAttemptsFromSupabase(userId?: string) {
   }
 }
 
-// 🎓 Real Supabase LMS User Course Progress API
+// 🎓 Real Supabase LMS User Course Progress API (via server HttpOnly cookie endpoint)
 export async function fetchUserCourseProgressFromSupabase(userId?: string) {
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch('/api/lms/progress', { credentials: 'include' });
+      if (!res.ok) return [];
+      const payload = await res.json();
+      if (payload?.success && Array.isArray(payload.courses)) {
+        return payload.courses.map((item: any) => ({
+          id: item.id,
+          title: item.title || 'Khóa học Giáo lý',
+          slug: item.slug || 'khoa-hoc',
+          progress: item.progress || 0,
+          completedLessons: item.completedLessons || 0,
+          totalLessons: item.totalLessons || 10,
+          category: item.category || '',
+        }));
+      }
+    } catch (err) {
+      console.warn('fetchUserCourseProgressFromSupabase warning:', err);
+    }
+    return [];
+  }
+  if (!userId) return [];
   try {
     const { data, error } = await supabase
       .from('user_course_progress')
       .select('*, courses(*)')
+      .eq('user_id', userId)
       .order('last_accessed_at', { ascending: false });
 
     if (error) throw error;
@@ -1684,7 +1707,7 @@ export async function fetchUserCourseProgressFromSupabase(userId?: string) {
         progress: item.progress_percent || 0,
         completedLessons: item.completed_lessons || 0,
         totalLessons: item.total_lessons || 10,
-        icon: item.courses?.category === 'cuu-uoc' ? '📜' : item.courses?.category === 'tan-uoc' ? '✝️' : '🕯️'
+        category: item.courses?.category || '',
       }));
     }
   } catch (err) {

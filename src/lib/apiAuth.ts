@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseUrl, supabaseAnonKey } from '@/lib/supabaseClient';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
+import { resolveUserRoleInfo } from '@/lib/roles';
 
 export interface RefreshedSessionTokens {
   access_token: string;
@@ -66,27 +67,41 @@ function isUsableToken(value: string | null | undefined): value is string {
  */
 export function applyRefreshedAuthCookies(
   response: NextResponse,
-  refreshed?: RefreshedSessionTokens
+  refreshed?: RefreshedSessionTokens,
+  rememberMe?: boolean,
+  signedRoleCookie?: string | null
 ): NextResponse {
-  if (!refreshed?.access_token) return response;
+  if (!refreshed?.access_token && !signedRoleCookie) return response;
   const isProd = process.env.NODE_ENV === 'production';
-  const maxAge = 72 * 60 * 60;
+  const maxAge = rememberMe === false ? undefined : 72 * 60 * 60;
 
-  response.cookies.set('veridu_auth_token', refreshed.access_token, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'lax',
-    path: '/',
-    maxAge,
-  });
-
-  if (refreshed.refresh_token) {
-    response.cookies.set('veridu_refresh_token', refreshed.refresh_token, {
+  if (refreshed?.access_token) {
+    response.cookies.set('veridu_auth_token', refreshed.access_token, {
       httpOnly: true,
       secure: isProd,
       sameSite: 'lax',
       path: '/',
-      maxAge,
+      ...(maxAge ? { maxAge } : {}),
+    });
+
+    if (refreshed.refresh_token) {
+      response.cookies.set('veridu_refresh_token', refreshed.refresh_token, {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: 'lax',
+        path: '/',
+        ...(maxAge ? { maxAge } : {}),
+      });
+    }
+  }
+
+  if (signedRoleCookie) {
+    response.cookies.set('veridu_role_sig', signedRoleCookie, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+      ...(maxAge ? { maxAge } : {}),
     });
   }
 
@@ -226,38 +241,9 @@ export async function verifyApiAuth(
         .eq('user_id', userId),
     ]);
 
-    const dbRole = (profile?.role || 'Học Viên').trim();
-    const dbRoleLower = dbRole.toLowerCase();
     const roleIds = (rolesRows || []).map((r: any) => String(r.role_id || '').toLowerCase());
-
-    const isAdmin =
-      roleIds.includes('admin') ||
-      dbRoleLower === 'admin' ||
-      dbRoleLower === 'quản trị viên' ||
-      dbRoleLower === 'super_admin';
-
-    const isQuizManager =
-      isAdmin ||
-      roleIds.some((r) => ['catechist', 'instructor'].includes(r)) ||
-      [
-        'giáo lý viên',
-        'catechist',
-        'giảng viên thần học',
-        'instructor',
-      ].includes(dbRoleLower);
-
-    const isAuthor =
-      isQuizManager ||
-      Boolean(profile?.is_verified_author) ||
-      roleIds.some((r) => ['author', 'scholar', 'editor'].includes(r)) ||
-      [
-        'tác giả / học giả',
-        'học giả veridu',
-        'người đóng góp',
-        'author',
-        'scholar',
-        'teacher',
-      ].includes(dbRoleLower);
+    const roleInfo = resolveUserRoleInfo(profile?.role, roleIds, profile?.is_verified_author);
+    const { isAdmin, isQuizManager, isAuthor } = roleInfo;
 
     // 5. Enforce requiredRole checks
     if (requiredRole === 'admin' && !isAdmin) {
@@ -300,7 +286,7 @@ export async function verifyApiAuth(
       user: {
         id: userId,
         email: userEmail,
-        role: isAdmin ? 'Quản Trị Viên' : dbRole,
+        role: roleInfo.displayRole,
         displayName: profile?.full_name || authUser.user_metadata?.full_name || userEmail,
         isAdmin,
         isAuthor,
