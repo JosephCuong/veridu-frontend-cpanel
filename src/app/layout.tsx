@@ -83,6 +83,9 @@ export const metadata: Metadata = {
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   } : undefined,
+  other: {
+    'google-adsense-account': 'ca-pub-5209827375568934',
+  },
   openGraph: {
     title: "VERIDU — Nền Tảng Học Tập, Giáo Lý & Kinh Thánh Công Giáo",
     description: "Hệ sinh thái học tập và nghiên cứu Công giáo, Kinh Thánh, Đấu trường Quiz Giáo Lý, Webgame Chinh Phục Chân Lý, Bản đồ 3D Thánh Kinh và Thư viện Bài Viết.",

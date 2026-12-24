@@ -15,8 +15,33 @@ interface AdBannerProps {
   hideHeader?: boolean;
 }
 
+const NUMERIC_SLOT_RE = /^\d{8,15}$/;
+
+function resolveRealAdSlotId(rawSlotId?: string): string | null {
+  if (!rawSlotId) return null;
+  const trimmed = rawSlotId.trim();
+  if (trimmed === '1234567890') return null;
+  if (NUMERIC_SLOT_RE.test(trimmed)) return trimmed;
+
+  const lower = trimmed.toLowerCase();
+  let mapped: string | undefined;
+  if (lower.includes('infeed')) {
+    mapped = process.env.NEXT_PUBLIC_ADSENSE_SLOT_INFEED;
+  } else if (lower.includes('sidebar')) {
+    mapped = process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR;
+  } else if (lower.includes('download')) {
+    mapped = process.env.NEXT_PUBLIC_ADSENSE_SLOT_DOWNLOAD;
+  }
+
+  const candidate = mapped?.trim() || '';
+  if (candidate && candidate !== '1234567890' && NUMERIC_SLOT_RE.test(candidate)) {
+    return candidate;
+  }
+  return null;
+}
+
 export default function AdBanner({
-  slotId = '1234567890',
+  slotId = '',
   format = 'auto',
   responsive = true,
   className = '',
@@ -26,6 +51,7 @@ export default function AdBanner({
   hideHeader = false
 }: AdBannerProps) {
   const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || 'ca-pub-5209827375568934';
+  const resolvedSlotId = resolveRealAdSlotId(slotId);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -33,15 +59,15 @@ export default function AdBanner({
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !resolvedSlotId) return;
     try {
       if (typeof window !== 'undefined' && (window as any).adsbygoogle) {
         ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({});
       }
     } catch {
-      // Ignore adsbygoogle load error in local dev
+      // Ignore adsbygoogle load error in local dev or ad-blocked browsers
     }
-  }, [mounted]);
+  }, [mounted, resolvedSlotId]);
 
   return (
     <div className={`w-full overflow-hidden rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] p-4 shadow-md text-center transition-all ${className}`}>
@@ -56,20 +82,21 @@ export default function AdBanner({
         </div>
       )}
 
-      {/* Google AdSense ins tag mounted strictly on client to avoid React #418 hydration mismatches */}
-      <div className="relative min-h-[90px] flex items-center justify-center">
-        {mounted && (
+      {/* Only mount manual AdSense unit when a real numeric slot ID is configured (avoids HTTP 400).
+          Google AdSense Auto Ads still operate globally via the <head> script & meta tag. */}
+      <div className="relative min-h-[90px] flex flex-col items-center justify-center gap-3">
+        {mounted && resolvedSlotId && (
           <ins
             className="adsbygoogle"
             style={{ display: 'block', minWidth: '250px', minHeight: '90px', width: '100%' }}
             data-ad-client={clientId}
-            data-ad-slot={slotId}
+            data-ad-slot={resolvedSlotId}
             data-ad-format={format}
             data-full-width-responsive={responsive ? 'true' : 'false'}
           />
         )}
 
-        {/* Elegant Fallback Banner when AdSense is filling or in development */}
+        {/* Elegant Pastoral VERIDU Banner */}
         <Link
           href={customLink}
           className="group block w-full py-4 px-3 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/20 hover:border-amber-500/50 transition-all text-left"
