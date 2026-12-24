@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import QuoteCardModal from '@/components/QuoteCardModal';
+import ChristmasCampaignPanel from '@/components/admin/ChristmasCampaignPanel';
 
 interface PostItem {
   id: string | number;
@@ -241,6 +242,9 @@ export default function SocialCampaignAdminPage() {
             </button>
           </div>
         </div>
+
+        {/* ── CHRISTMAS 2026 FACEBOOK GIVEAWAY TOOLKIT ── */}
+        <ChristmasCampaignPanel />
 
         {/* ── SEO & INDEXING COMMAND CENTER ── */}
         <div className="rounded-3xl bg-[var(--bg-card)] border border-amber-500/30 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl relative overflow-hidden space-y-6">

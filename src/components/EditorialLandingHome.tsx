@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
-  ArrowRight, Play, CheckCircle2
+  ArrowRight, Play, CheckCircle2, Clock, Gift
 } from 'lucide-react';
 import {
   VeriduChaliceIcon,
@@ -14,14 +14,17 @@ import {
   VeriduKeysIcon,
   VeriduScriptureIcon,
   VeriduScrollIcon,
+  VeriduStarIcon,
 } from '@/components/icons/VeriduIcons';
 import { useTranslation } from '@/context/LanguageContext';
 import { LANDING_MEDIA_CONFIG, PillarCardConfig, TrainingTrackConfig } from '@/config/landingMediaConfig';
 import { getGoogleDriveImageUrl } from '@/lib/driveHelper';
 import ArticleCarousel from '@/components/ArticleCarousel';
 import AdventSeasonSection from '@/components/AdventSeasonSection';
+import ChristmasSeasonSection from '@/components/ChristmasSeasonSection';
 import {
   ACTIVE_LITURGICAL_SEASON,
+  CHRISTMAS_HERO_CONFIG,
   AdventShowcaseItem,
 } from '@/config/liturgicalSeasonConfig';
 
@@ -31,6 +34,7 @@ interface EditorialLandingHomeProps {
   embedUrl: string | null;
   adventItems?: AdventShowcaseItem[];
   currentAdventWeekIndex?: number;
+  currentChristmasFeastIndex?: number;
 }
 
 export default function EditorialLandingHome({
@@ -38,9 +42,36 @@ export default function EditorialLandingHome({
   homepageData,
   adventItems = [],
   currentAdventWeekIndex,
+  currentChristmasFeastIndex,
 }: EditorialLandingHomeProps) {
   const { t, locale, isEn } = useTranslation();
   const [config, setConfig] = useState(LANDING_MEDIA_CONFIG);
+  const isChristmas = ACTIVE_LITURGICAL_SEASON === 'christmas';
+  const [heroCountdown, setHeroCountdown] = useState<{
+    ready: boolean;
+    isArrived: boolean;
+    text: string;
+  }>({ ready: false, isArrived: false, text: '--:--:--' });
+
+  useEffect(() => {
+    if (!isChristmas) return;
+    const targetMs = new Date(CHRISTMAS_HERO_CONFIG.targetIsoUtc).getTime();
+    const update = () => {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        setHeroCountdown({ ready: true, isArrived: true, text: '' });
+        return;
+      }
+      const total = Math.floor(diff / 1000);
+      const h = String(Math.floor(total / 3600)).padStart(2, '0');
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const s = String(total % 60).padStart(2, '0');
+      setHeroCountdown({ ready: true, isArrived: false, text: `${h}:${m}:${s}` });
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [isChristmas]);
 
   const renderPillarIcon = (name: string, className: string) => {
     switch (name) {
@@ -75,7 +106,7 @@ export default function EditorialLandingHome({
         <div 
           className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-20 z-0 bg-cover bg-center transition-opacity"
           style={{
-            backgroundImage: `url("${getGoogleDriveImageUrl(config.hero.backgroundAtmosphereUrl, 2400)}")`,
+            backgroundImage: `url("${getGoogleDriveImageUrl(isChristmas ? CHRISTMAS_HERO_CONFIG.backgroundAtmosphereUrl : config.hero.backgroundAtmosphereUrl, 2400)}")`,
             filter: 'blur(30px) saturate(0.6)'
           }}
         />
@@ -104,9 +135,42 @@ export default function EditorialLandingHome({
 
           <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-[11px] font-playfair font-bold uppercase tracking-widest backdrop-blur-md">
             <span className="text-amber-600 dark:text-amber-400">✝</span>
-            <span>VERITAS VOS LIBERABIT</span>
+            <span>{isChristmas ? CHRISTMAS_HERO_CONFIG.cardBadge : 'VERITAS VOS LIBERABIT'}</span>
           </div>
         </div>
+
+        {/* ── CHRISTMAS SEASON LIVE COUNTDOWN RIBBON ── */}
+        {isChristmas && (
+          <div className="relative z-10 max-w-3xl mx-auto w-full mt-4 sm:mt-2 mb-1">
+            <div className="rounded-2xl border border-[#D8A74E]/45 bg-[#0E1528]/95 dark:bg-[#111933]/90 text-[#FAF0D7] px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 text-center sm:text-left">
+                <VeriduStarIcon className="w-5 h-5 text-[#E6BE6C] shrink-0" />
+                {heroCountdown.ready && heroCountdown.isArrived ? (
+                  <span className="text-xs sm:text-sm font-serif font-bold text-[#FAF0D7]">
+                    Chúc Mừng Đại Lễ Chúa Giáng Sinh — Bình an dưới thế cho loài người Chúa thương
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#E6BE6C]">
+                      <Clock className="w-3.5 h-3.5" />
+                      Đêm Giáng Sinh 25/12:
+                    </span>
+                    <span className="font-mono font-black text-sm sm:text-base tracking-widest text-white bg-white/10 px-2.5 py-0.5 rounded-lg tabular-nums">
+                      {heroCountdown.text}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <Link
+                href="/giang-sinh"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-serif font-bold text-[11px] uppercase tracking-wider transition hover:scale-105"
+              >
+                <Gift className="w-3.5 h-3.5" />
+                <span>Đố Vui Nhận Quà</span>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* ── FOREGROUND MAJESTIC SACRED CUTOUT FIGURE (CENTER) ── */}
         <div className="relative z-10 flex-1 flex items-center justify-center py-4 my-auto">
@@ -116,8 +180,8 @@ export default function EditorialLandingHome({
           {/* Majestic Arch Frame Cutout */}
           <div className="relative w-60 sm:w-72 md:w-80 lg:w-[360px] h-[320px] sm:h-[370px] md:h-[410px] rounded-t-[170px] sm:rounded-t-[190px] rounded-b-2xl overflow-hidden shadow-2xl border-2 border-[#C5A059] dark:border-amber-400/50 group transition-transform duration-500 hover:scale-[1.02]">
             <Image
-              src={getGoogleDriveImageUrl(config.hero.foregroundCutoutUrl, 1600)}
-              alt="Đức Kitô — Ánh Sáng Thế Gian"
+              src={getGoogleDriveImageUrl(isChristmas ? CHRISTMAS_HERO_CONFIG.foregroundCutoutUrl : config.hero.foregroundCutoutUrl, 1600)}
+              alt={isChristmas ? 'Chúa Kitô Giáng Sinh — Ánh Sáng Muôn Dân' : 'Đức Kitô — Ánh Sáng Thế Gian'}
               fill
               priority
               unoptimized={true}
@@ -129,7 +193,7 @@ export default function EditorialLandingHome({
 
             <div className="absolute bottom-4 left-4 right-4 text-center">
               <span className="inline-block px-3 py-1 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 font-playfair text-xs tracking-widest uppercase backdrop-blur-md shadow-lg">
-                ✝ LUX CHRISTI ✝
+                ✝ {isChristmas ? 'GLORIA IN EXCELSIS' : 'LUX CHRISTI'} ✝
               </span>
             </div>
           </div>
@@ -141,19 +205,19 @@ export default function EditorialLandingHome({
           {/* Primary & Secondary Action CTAs */}
           <div className="flex flex-wrap items-center gap-4">
             <Link
-              href={config.hero.primaryCta.href}
+              href={isChristmas ? '/kinh-thanh/lu-ca/2' : config.hero.primaryCta.href}
               className="px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl bg-stone-900 dark:bg-amber-500 hover:bg-black dark:hover:bg-amber-400 text-white dark:text-slate-950 font-playfair font-black text-xs sm:text-sm tracking-widest uppercase transition-all shadow-xl hover:shadow-2xl hover:scale-105 flex items-center gap-2.5"
             >
-              <span>{config.hero.primaryCta.text}</span>
+              <span>{isChristmas ? 'Tin Mừng Giáng Sinh' : config.hero.primaryCta.text}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
             <Link
-              href={config.hero.secondaryCta.href}
+              href={isChristmas ? '/giang-sinh' : config.hero.secondaryCta.href}
               className="px-6 py-3.5 rounded-xl border border-stone-400 dark:border-white/20 text-stone-800 dark:text-white hover:bg-stone-200/50 dark:hover:bg-white/10 font-playfair font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 backdrop-blur-md"
             >
-              <span>{config.hero.secondaryCta.text}</span>
-              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>{isChristmas ? 'Đố Vui Nhận Quà' : config.hero.secondaryCta.text}</span>
+              {isChristmas ? <Gift className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             </Link>
           </div>
 
@@ -170,8 +234,16 @@ export default function EditorialLandingHome({
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          1.5. SECTION MÙA VỌNG (MINIMALIST ADVENT JOURNEY & CURATED SLIDER)
+          1.5. SECTION MÙA PHỤNG VỤ (GIÁNG SINH HOẶC MÙA VỌNG)
          ══════════════════════════════════════════════════════════════════════════ */}
+      {ACTIVE_LITURGICAL_SEASON === 'christmas' && (
+        <div className="-mt-16 sm:-mt-20 lg:-mt-24">
+          <ChristmasSeasonSection
+            items={adventItems}
+            initialFeastIndex={currentChristmasFeastIndex}
+          />
+        </div>
+      )}
       {ACTIVE_LITURGICAL_SEASON === 'advent' && (
         <div className="-mt-16 sm:-mt-20 lg:-mt-24">
           <AdventSeasonSection
