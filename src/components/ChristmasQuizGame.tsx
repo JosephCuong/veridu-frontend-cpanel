@@ -435,6 +435,21 @@ export default function ChristmasQuizGame() {
           </span>
         </div>
 
+        {/* Notice pointing to active Jan 1, 2027 Marian Giveaway */}
+        <div className="rounded-2xl border border-blue-400/45 bg-blue-950/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs font-serif text-blue-100 leading-relaxed">
+            <strong className="text-[#E6BE6C]">Chương trình đang mở thưởng:</strong>{' '}
+            Đố Vui <strong>Lễ Đức Maria, Mẹ Thiên Chúa (01/01/2027)</strong> — 06 quà lưu niệm Công giáo, hạn chót 23:59 ngày 01/01/2027!
+          </div>
+          <Link
+            href="/me-thien-chua"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-playfair font-bold text-xs uppercase tracking-wider whitespace-nowrap"
+          >
+            <span>Tham Gia 01/01</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
         {/* ── HERO BANNER ── */}
         <header className="rounded-3xl border border-[#D8A74E]/40 bg-gradient-to-b from-[#172242]/95 via-[#111933]/95 to-[#0D1326]/95 p-7 sm:p-10 text-center shadow-2xl space-y-5 relative overflow-hidden">
           <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#D8A74E]/15" />

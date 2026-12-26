@@ -25,6 +25,21 @@ export const CHRISTMAS_HERO_CONFIG = {
   facebookPostUrl: 'https://www.facebook.com',
 };
 
+/**
+ * Upcoming Feast of Mary, Mother of God & New Year 2027 Giveaway Config.
+ * Live countdown automatically rolls from Christmas Eve (25/12) -> Jan 1, 2027!
+ */
+export const MARIAN_NEW_YEAR_CONFIG = {
+  campaignSlug: 'me-thien-chua-2027',
+  title: 'Lễ Đức Maria, Mẹ Thiên Chúa (01/01/2027)',
+  shortLabel: 'Lễ Mẹ Thiên Chúa 01/01',
+  /** 2027-01-01 00:00:00 UTC+7 (Vietnam Midnight) */
+  targetIsoUtc: '2026-12-31T17:00:00.000Z',
+  /** 2027-01-01 23:59:59 UTC+7 (Giveaway Deadline) */
+  deadlineIsoUtc: '2027-01-01T16:59:59.000Z',
+  giveawayHref: '/me-thien-chua',
+};
+
 export interface ChristmasFeastConfig {
   id: string;
   dateLabel: string;

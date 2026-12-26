@@ -25,6 +25,7 @@ import ChristmasSeasonSection from '@/components/ChristmasSeasonSection';
 import {
   ACTIVE_LITURGICAL_SEASON,
   CHRISTMAS_HERO_CONFIG,
+  MARIAN_NEW_YEAR_CONFIG,
   AdventShowcaseItem,
 } from '@/config/liturgicalSeasonConfig';
 
@@ -55,18 +56,23 @@ export default function EditorialLandingHome({
 
   useEffect(() => {
     if (!isChristmas) return;
-    const targetMs = new Date(CHRISTMAS_HERO_CONFIG.targetIsoUtc).getTime();
+    const xmasMs = new Date(CHRISTMAS_HERO_CONFIG.targetIsoUtc).getTime();
+    const marianMs = new Date(MARIAN_NEW_YEAR_CONFIG.targetIsoUtc).getTime();
     const update = () => {
-      const diff = targetMs - Date.now();
+      const now = Date.now();
+      const activeTarget = now < xmasMs ? xmasMs : marianMs;
+      const diff = activeTarget - now;
       if (diff <= 0) {
         setHeroCountdown({ ready: true, isArrived: true, text: '' });
         return;
       }
       const total = Math.floor(diff / 1000);
-      const h = String(Math.floor(total / 3600)).padStart(2, '0');
+      const d = Math.floor(total / 86400);
+      const h = String(Math.floor((total % 86400) / 3600)).padStart(2, '0');
       const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
       const s = String(total % 60).padStart(2, '0');
-      setHeroCountdown({ ready: true, isArrived: false, text: `${h}:${m}:${s}` });
+      const text = d > 0 ? `${d} ngày ${h}:${m}:${s}` : `${h}:${m}:${s}`;
+      setHeroCountdown({ ready: true, isArrived: false, text });
     };
     update();
     const interval = setInterval(update, 1000);
@@ -147,13 +153,13 @@ export default function EditorialLandingHome({
                 <VeriduStarIcon className="w-5 h-5 text-[#E6BE6C] shrink-0" />
                 {heroCountdown.ready && heroCountdown.isArrived ? (
                   <span className="text-xs sm:text-sm font-serif font-bold text-[#FAF0D7]">
-                    Chúc Mừng Đại Lễ Chúa Giáng Sinh — Bình an dưới thế cho loài người Chúa thương
+                    Chúc Mừng Đại Lễ Đức Maria, Mẹ Thiên Chúa &amp; Năm Mới 2027!
                   </span>
                 ) : (
                   <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
                     <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#E6BE6C]">
                       <Clock className="w-3.5 h-3.5" />
-                      Đêm Giáng Sinh 25/12:
+                      {MARIAN_NEW_YEAR_CONFIG.shortLabel}:
                     </span>
                     <span className="font-mono font-black text-sm sm:text-base tracking-widest text-white bg-white/10 px-2.5 py-0.5 rounded-lg tabular-nums">
                       {heroCountdown.text}
@@ -162,11 +168,11 @@ export default function EditorialLandingHome({
                 )}
               </div>
               <Link
-                href="/giang-sinh"
+                href={MARIAN_NEW_YEAR_CONFIG.giveawayHref}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-serif font-bold text-[11px] uppercase tracking-wider transition hover:scale-105"
               >
                 <Gift className="w-3.5 h-3.5" />
-                <span>Đố Vui Nhận Quà</span>
+                <span>Đố Vui Nhận Quà 01/01</span>
               </Link>
             </div>
           </div>
@@ -213,10 +219,10 @@ export default function EditorialLandingHome({
             </Link>
 
             <Link
-              href={isChristmas ? '/giang-sinh' : config.hero.secondaryCta.href}
+              href={isChristmas ? MARIAN_NEW_YEAR_CONFIG.giveawayHref : config.hero.secondaryCta.href}
               className="px-6 py-3.5 rounded-xl border border-stone-400 dark:border-white/20 text-stone-800 dark:text-white hover:bg-stone-200/50 dark:hover:bg-white/10 font-playfair font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 backdrop-blur-md"
             >
-              <span>{isChristmas ? 'Đố Vui Nhận Quà' : config.hero.secondaryCta.text}</span>
+              <span>{isChristmas ? 'Đố Vui 01/01 Nhận Quà' : config.hero.secondaryCta.text}</span>
               {isChristmas ? <Gift className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             </Link>
           </div>

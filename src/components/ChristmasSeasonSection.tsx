@@ -6,6 +6,7 @@ import { ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, Gift } from 'lu
 import {
   CHRISTMAS_FEASTS,
   CHRISTMAS_HERO_CONFIG,
+  MARIAN_NEW_YEAR_CONFIG,
   AdventShowcaseItem,
   getCurrentChristmasFeastIndex,
 } from '@/config/liturgicalSeasonConfig';
@@ -38,13 +39,14 @@ function computeChristmasCountdown(targetIso: string): CountdownState {
     return { ready: true, isArrived: true, hours: '00', minutes: '00', seconds: '00' };
   }
   const totalSec = Math.floor(diff / 1000);
-  const h = Math.floor(totalSec / 3600);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
   return {
     ready: true,
     isArrived: false,
-    hours: String(h).padStart(2, '0'),
+    hours: d > 0 ? `${d}N ${String(h).padStart(2, '0')}` : String(h).padStart(2, '0'),
     minutes: String(m).padStart(2, '0'),
     seconds: String(s).padStart(2, '0'),
   };
@@ -75,7 +77,14 @@ export default function ChristmasSeasonSection({
     setCurrentFeastIdx(getCurrentChristmasFeastIndex());
     setSelectedFeastIdx(getCurrentChristmasFeastIndex());
 
-    const tick = () => setCountdown(computeChristmasCountdown(CHRISTMAS_HERO_CONFIG.targetIsoUtc));
+    const tick = () => {
+      const now = Date.now();
+      const target =
+        now < new Date(CHRISTMAS_HERO_CONFIG.targetIsoUtc).getTime()
+          ? CHRISTMAS_HERO_CONFIG.targetIsoUtc
+          : MARIAN_NEW_YEAR_CONFIG.targetIsoUtc;
+      setCountdown(computeChristmasCountdown(target));
+    };
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
@@ -163,7 +172,7 @@ export default function ChristmasSeasonSection({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-[#E6BE6C]">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>Đếm Ngược Đêm Cực Thánh 25/12</span>
+                      <span>Đếm Ngược Lễ Mẹ Thiên Chúa 01/01</span>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       {[
@@ -306,19 +315,19 @@ export default function ChristmasSeasonSection({
                 </div>
                 <div className="space-y-1">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#E6BE6C]">
-                    MINIGAME GIÁNG SINH 2026 · HẠN CHÓT 27/12
+                    MINIGAME ĐẦU NĂM MỚI 2027 · HẠN CHÓT 01/01
                   </span>
                   <h3 className="font-playfair font-bold text-lg sm:text-xl text-[#FAF0D7]">
-                    Hành Trình Sao Bê-lem — Đố Vui Nhận Quà Lưu Niệm Công Giáo
+                    Đố Vui Lễ Đức Maria, Mẹ Thiên Chúa — Nhận Quà Lưu Niệm
                   </h3>
                   <p className="text-xs font-serif text-stone-300 leading-relaxed">
-                    Trả lời 5 câu đố Kinh Thánh &amp; Giáo Lý để tải <strong className="text-[#FAF0D7]">Thiệp Giáng Sinh in Tên Thánh riêng</strong> và nhận <strong className="text-[#E6BE6C]">Mã Dự Thưởng</strong> (1 Nhất · 1 Nhì · 1 Ba · 3 Khuyến Khích).
+                    Trả lời 5 câu đố về đặc ân, tín điều &amp; Kinh Thánh để tải <strong className="text-[#FAF0D7]">Thiệp Năm Mới 2027 in Tên Thánh riêng</strong> và nhận <strong className="text-[#E6BE6C]">Mã Dự Thưởng MARIA-XXXX</strong> (1 Nhất · 1 Nhì · 1 Ba · 3 Khuyến Khích).
                   </p>
                 </div>
               </div>
 
               <Link
-                href="/giang-sinh"
+                href={MARIAN_NEW_YEAR_CONFIG.giveawayHref}
                 className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-playfair font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition hover:scale-[1.03]"
               >
                 <span>Tham Gia Ngay</span>

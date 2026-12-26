@@ -26,7 +26,9 @@ import {
   ChevronRight,
   Laptop,
   UserCog,
-  Music
+  Music,
+  Trophy,
+  Megaphone
 } from 'lucide-react';
 import { getStoredUser, UserProfile } from '@/lib/auth';
 import AdminUsersTab from '@/components/admin/AdminUsersTab';
@@ -240,7 +242,7 @@ export default function AdminHubPage() {
             <span className="text-[11px] font-serif text-[var(--text-muted)]">Truy cập trực tiếp</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
             {/* Sách Tranh Studio */}
             <Link
               href="/admin/sach-tranh"
@@ -342,6 +344,48 @@ export default function AdminHubPage() {
                 </div>
                 <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
                   Thống kê bài viết, lượt tải &amp; tài nguyên
+                </p>
+              </div>
+            </Link>
+
+            {/* Quay Số Trúng Thưởng */}
+            <Link
+              href="/admin/quay-so"
+              className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 shadow-md hover:shadow-xl transition-all group flex flex-col justify-between space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Trophy className="w-4 h-4" />
+                </div>
+                <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-amber-500 transition" />
+              </div>
+              <div>
+                <div className="font-serif font-bold text-xs sm:text-sm text-[var(--text-main)] group-hover:text-amber-500 transition">
+                  Quay Số Trúng Thưởng
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
+                  Quay số ngẫu nhiên công khai &amp; bảng vàng
+                </p>
+              </div>
+            </Link>
+
+            {/* Quảng Bá & Facebook */}
+            <Link
+              href="/admin/quang-ba"
+              className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-sky-500/50 shadow-md hover:shadow-xl transition-all group flex flex-col justify-between space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Megaphone className="w-4 h-4" />
+                </div>
+                <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-sky-500 transition" />
+              </div>
+              <div>
+                <div className="font-serif font-bold text-xs sm:text-sm text-[var(--text-main)] group-hover:text-sky-500 transition">
+                  Quảng Bá &amp; Facebook
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
+                  Chiến dịch đố vui, mẫu bài đăng &amp; CSV
                 </p>
               </div>
             </Link>

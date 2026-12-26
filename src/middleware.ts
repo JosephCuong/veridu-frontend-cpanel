@@ -85,6 +85,7 @@ const ADMIN_REQUIRED_ROUTES = [
   '/admin/khoa-hoc',
   '/admin/thanh-nhac',
   '/admin/quang-ba',
+  '/admin/quay-so',
   '/admin/soan-bai',
   '/quiz/control',
   '/quiz/studio',
