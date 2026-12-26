@@ -278,9 +278,9 @@ export default function MarianQuizGame() {
     ctx.fillStyle = '#FAF0D7';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 58px Georgia, serif';
+    ctx.font = 'bold 58px "Times New Roman", "Noto Serif", serif';
     ctx.fillText('M', 0, -4);
-    ctx.font = 'bold 26px Georgia, serif';
+    ctx.font = 'bold 26px "Times New Roman", serif';
     ctx.fillStyle = '#E6BE6C';
     ctx.fillText('✝', 0, 32);
     ctx.restore();
@@ -288,15 +288,15 @@ export default function MarianQuizGame() {
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#E6BE6C';
-    ctx.font = 'bold 22px monospace';
+    ctx.font = 'bold 22px "Segoe UI", Arial, sans-serif';
     ctx.fillText('LỄ ĐỨC MARIA, MẸ THIÊN CHÚA · 01/01/2027', W / 2, 392);
 
     ctx.fillStyle = '#FAF0D7';
-    ctx.font = 'italic bold 58px Georgia, serif';
+    ctx.font = 'italic bold 60px "Times New Roman", "Noto Serif", serif';
     ctx.fillText('Sancta Maria, Mater Dei', W / 2, 468);
 
-    ctx.fillStyle = 'rgba(230, 190, 108, 0.9)';
-    ctx.font = '24px Georgia, serif';
+    ctx.fillStyle = 'rgba(230, 190, 108, 0.92)';
+    ctx.font = '27px "Times New Roman", "Noto Serif", serif';
     ctx.fillText('Chúc Mừng Năm Mới 2027 — Tràn Đầy Bình An', W / 2, 518);
 
     // Divider
@@ -310,13 +310,13 @@ export default function MarianQuizGame() {
     // Recipient name
     const displayFull =
       [christianName.trim(), fullName.trim()].filter(Boolean).join(' ') || 'Bạn Hữu VERIDU';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
-    ctx.font = '21px monospace';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.font = '20px "Segoe UI", Arial, sans-serif';
     ctx.fillText('KÍNH CHÚC BÌNH AN & PHƯỚC LÀNH NĂM MỚI ĐẾN', W / 2, 622);
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 48px Georgia, serif';
-    wrapCanvasText(ctx, displayFull, W / 2, 690, W - 200, 60);
+    ctx.font = 'bold 52px "Times New Roman", "Noto Serif", serif';
+    wrapCanvasText(ctx, displayFull, W / 2, 692, W - 200, 62);
 
     // Scripture Blessing Box
     const boxX = 110;
@@ -330,37 +330,37 @@ export default function MarianQuizGame() {
     ctx.strokeRect(boxX, boxY, boxW, boxH);
 
     ctx.fillStyle = '#F5E6C8';
-    ctx.font = 'italic 30px Georgia, serif';
+    ctx.font = 'italic 32px "Times New Roman", "Noto Serif", serif';
     const nextY = wrapCanvasText(
       ctx,
       `“${submitResult.blessingVerse.text}”`,
       W / 2,
-      860,
-      boxW - 90,
-      46
+      852,
+      boxW - 96,
+      44
     );
     ctx.fillStyle = '#E6BE6C';
-    ctx.font = 'bold 24px monospace';
-    ctx.fillText(`— ${submitResult.blessingVerse.ref}`, W / 2, Math.min(nextY + 18, boxY + boxH - 34));
+    ctx.font = 'bold 23px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(`— ${submitResult.blessingVerse.ref}`, W / 2, Math.min(nextY + 22, boxY + boxH - 32));
 
     // Entry Code Badge
     if (submitResult.entryCode) {
       ctx.fillStyle = 'rgba(230, 190, 108, 0.18)';
-      ctx.fillRect(W / 2 - 230, 1086, 460, 68);
+      ctx.fillRect(W / 2 - 235, 1086, 470, 68);
       ctx.strokeStyle = '#E6BE6C';
       ctx.lineWidth = 2;
-      ctx.strokeRect(W / 2 - 230, 1086, 460, 68);
+      ctx.strokeRect(W / 2 - 235, 1086, 470, 68);
       ctx.fillStyle = '#FAF0D7';
-      ctx.font = 'bold 28px monospace';
+      ctx.font = 'bold 28px "Consolas", "Courier New", monospace';
       ctx.fillText(`MÃ DỰ THƯỞNG: ${submitResult.entryCode}`, W / 2, 1130);
     }
 
     // Footer
     ctx.fillStyle = 'rgba(230, 190, 108, 0.92)';
-    ctx.font = 'bold 24px Georgia, serif';
+    ctx.font = 'bold 27px "Times New Roman", "Noto Serif", serif';
     ctx.fillText('VERIDU · Năm Mới Trong Tình Yêu Mẹ Maria', W / 2, 1226);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
-    ctx.font = '20px monospace';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.font = '19px "Segoe UI", Arial, sans-serif';
     ctx.fillText('www.cruxveritatis.org/me-thien-chua', W / 2, 1262);
 
     try {
@@ -645,6 +645,18 @@ export default function MarianQuizGame() {
                 bạn trước <strong className="text-[#FAF0D7]">{MARIAN_DEADLINE_TEXT}</strong>. Quay
                 số công khai và công bố vào{' '}
                 <strong className="text-[#FAF0D7]">{MARIAN_ANNOUNCE_TEXT}</strong>.
+              </p>
+
+              <p className="text-xs font-serif text-amber-200/90 leading-relaxed bg-[#071022]/60 border border-[#E6BE6C]/25 rounded-xl px-4 py-2.5">
+                <strong>Quy định chống trùng mã:</strong> Mỗi mã{' '}
+                <strong className="font-mono text-[#E6BE6C]">MARIA-XXXX</strong> do hệ thống VERIDU
+                cấp là duy nhất và gắn liền với tên tài khoản Facebook đã ghi danh. Nếu dưới bài
+                viết Facebook xuất hiện nhiều bình luận trùng mã số, Ban Tổ Chức sẽ đối chiếu dữ
+                liệu hệ thống và{' '}
+                <strong>
+                  ưu tiên tính cho người bình luận hợp lệ sớm nhất (không chỉnh sửa bình luận)
+                </strong>
+                .
               </p>
             </section>
 

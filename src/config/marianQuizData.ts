@@ -273,6 +273,7 @@ Tự động tạo & tải về Thiệp Chúc Mừng Lễ Mẹ Thiên Chúa & N�
 • Bước 1: LIKE bài viết này và SHARE về trang cá nhân ở chế độ Công khai.
 • Bước 2: Bấm vào link ở phần BÌNH LUẬN ĐẦU TIÊN (đã ghim) để trả lời đúng từ 4/5 câu và nhận MÃ DỰ THƯỞNG (dạng MARIA-XXXX).
 • Bước 3: Quay lại bài viết này, bình luận Mã Dự Thưởng của bạn + tag 2 người bạn cùng cầu chúc năm mới bình an!
+• Lưu ý chống trùng mã: Mỗi mã MARIA-XXXX là duy nhất do hệ thống website cấp theo tên Facebook ghi danh; nếu có nhiều bình luận trùng mã số, BTC đối chiếu dữ liệu hệ thống và ưu tiên tính cho người bình luận hợp lệ sớm nhất (không chỉnh sửa).
 
 ⏰ Hạn chót tham gia: 23:59 ngày 01/01/2027 (Lễ Đức Maria, Mẹ Thiên Chúa).
 📣 Quay số trực tiếp online & công bố công khai trên Fanpage và Website VERIDU vào ngày 02/01/2027!
