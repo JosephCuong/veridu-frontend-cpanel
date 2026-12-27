@@ -147,7 +147,9 @@ export default function MarianQuizGame() {
   const [copiedComment, setCopiedComment] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [cardDataUrl, setCardDataUrl] = useState('');
-  const [facebookPostUrl, setFacebookPostUrl] = useState('https://www.facebook.com');
+  const [facebookPostUrl, setFacebookPostUrl] = useState(
+    'https://www.facebook.com/veridu.net/posts/pfbid0pY94mdcuYg3gNmSmnRzSt6CK4VttKhTTQHSuBpVLnfPxPpYp6wiX5UiQLyPsJyc9l'
+  );
   const [liveStats, setLiveStats] = useState({ totalEntries: 0, eligibleEntries: 0 });
   const [winners, setWinners] = useState<PublicWinnerRow[]>([]);
   const [countdown, setCountdown] = useState<{
@@ -690,6 +692,17 @@ export default function MarianQuizGame() {
                     {s.title}
                   </h3>
                   <p className="text-xs font-serif text-stone-400 leading-relaxed">{s.desc}</p>
+                  {s.num === '01' && (
+                    <a
+                      href={facebookPostUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-serif font-bold transition shadow-sm"
+                    >
+                      <span>Mở bài viết Facebook</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
                 </div>
               ))}
             </div>
