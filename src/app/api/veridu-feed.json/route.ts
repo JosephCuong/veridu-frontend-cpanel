@@ -12,6 +12,12 @@ function toAbsoluteUrl(raw: string | null | undefined, siteUrl: string): string 
   if (!raw) return '';
   const resolved = resolveMediaUrl(raw, 'image');
   if (!resolved) return '';
+  if (resolved.startsWith('https://lh3.googleusercontent.com/d/')) {
+    if (/=w\d+$/.test(resolved)) {
+      return resolved.replace(/=w\d+$/, '=w800');
+    }
+    return resolved.includes('=') ? resolved : `${resolved}=w800`;
+  }
   if (resolved.startsWith('https://') || resolved.startsWith('http://')) {
     return resolved;
   }
@@ -47,7 +53,11 @@ async function fetchYoutubeChannelVideos(limit = 15): Promise<FeedVideoItem[]> {
   try {
     const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
     const resp = await fetch(rssUrl, {
-      headers: { 'User-Agent': 'VERIDU-Feed/2.3' },
+      headers: {
+        'User-Agent': 'VERIDU-Feed/2.3',
+        'Accept': 'application/atom+xml,application/xml;q=0.9,*/*;q=0.8',
+      },
+      signal: AbortSignal.timeout(3500),
       next: { revalidate: 900 },
     });
     if (!resp.ok) return [];
@@ -163,7 +173,7 @@ export async function GET() {
       : null;
 
     const payload = {
-      version: '2.3.1',
+      version: '2.3.2',
       generated_at: new Date().toISOString(),
       ecosystem: {
         website_url: `${siteUrl}/`,
@@ -197,7 +207,7 @@ export async function GET() {
   } catch (err: any) {
     return NextResponse.json(
       {
-        version: '2.3.1',
+        version: '2.3.2',
         generated_at: new Date().toISOString(),
         ecosystem: {
           website_url: `${siteUrl}/`,
