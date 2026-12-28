@@ -64,7 +64,7 @@ export async function GET(request: Request) {
       'Content-Type': 'text/html; charset=utf-8',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Content-Security-Policy':
-        "default-src 'self' 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors http://127.0.0.1:* http://localhost:* https://www.cruxveritatis.org https://thapgia.com;",
+        "default-src 'self' 'unsafe-inline'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors http://127.0.0.1:* http://localhost:* https://www.cruxveritatis.org;",
       'Cache-Control': 'public, max-age=300',
     },
   });

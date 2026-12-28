@@ -98,7 +98,7 @@ async function fetchYoutubeChannelVideos(limit = 15): Promise<FeedVideoItem[]> {
 
 export async function GET() {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org').replace(/\/$/, '');
-  const cdnBase = (process.env.NEXT_PUBLIC_CDN_BASE_URL || 'https://cdn.thapgia.com/veridu-cdn').replace(/\/$/, '');
+  const cdnBase = (process.env.NEXT_PUBLIC_CDN_BASE_URL || 'https://cdn.cruxveritatis.org/veridu-cdn').replace(/\/$/, '');
 
   try {
     const [postsRes, booksRes, ytVideos] = await Promise.all([

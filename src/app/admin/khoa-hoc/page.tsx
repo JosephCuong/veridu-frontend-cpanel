@@ -1124,7 +1124,7 @@ function VisualCourseStudioContent() {
                       />
                     </div>
                     <div className="sm:col-span-3 space-y-1">
-                      <label className="text-[11px] text-stone-400 font-medium">Link Sổ Tay Học Viên PDF (cdn.thapgia.com)</label>
+                      <label className="text-[11px] text-stone-400 font-medium">Link Sổ Tay Học Viên PDF (cdn.cruxveritatis.org)</label>
                       <input
                         type="text"
                         value={currentCourse.workbook_pdf_url || ''}
@@ -1132,7 +1132,7 @@ function VisualCourseStudioContent() {
                           setCurrentCourse(prev => ({ ...prev, workbook_pdf_url: e.target.value }));
                           setHasUnsavedChanges(true);
                         }}
-                        placeholder="https://cdn.thapgia.com/lms/..."
+                        placeholder="https://cdn.cruxveritatis.org/lms/..."
                         className="w-full px-3 py-1.5 rounded-lg bg-stone-950 border border-stone-700 text-xs font-mono text-stone-200"
                       />
                     </div>

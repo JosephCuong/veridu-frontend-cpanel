@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
 
     let upstreamRes: Response;
     if (rawPdfUrl && !rawPdfUrl.includes('drive.google.com') && !rawPdfUrl.includes('docs.google.com')) {
-      // Direct CDN / cdn.thapgia.com / HTTPS PDF file
+      // Direct CDN / cdn.cruxveritatis.org / HTTPS PDF file
       upstreamRes = await fetch(rawPdfUrl, { headers: FETCH_HEADERS, redirect: 'follow' });
     } else if (driveId) {
       upstreamRes = await fetchPdfFromDrive(driveId);

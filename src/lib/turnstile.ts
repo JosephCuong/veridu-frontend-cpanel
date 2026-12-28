@@ -18,8 +18,8 @@ function getExpectedHostnames(): Set<string> {
   const raw =
     process.env.TURNSTILE_HOSTNAMES ||
     (process.env.NODE_ENV === 'production'
-      ? 'www.cruxveritatis.org,cruxveritatis.org,thapgia.com,www.thapgia.com'
-      : 'localhost,127.0.0.1,www.cruxveritatis.org,cruxveritatis.org,thapgia.com,www.thapgia.com');
+      ? 'www.cruxveritatis.org,cruxveritatis.org'
+      : 'localhost,127.0.0.1,www.cruxveritatis.org,cruxveritatis.org');
 
   return new Set(
     raw

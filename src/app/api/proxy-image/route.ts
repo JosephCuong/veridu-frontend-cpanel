@@ -12,7 +12,6 @@ const ALLOWED_HOST_SUFFIXES = [
   'drive.google.com',
   'unsplash.com',
   'wikimedia.org',
-  'thapgia.com',
   'cruxveritatis.org',
   'supabase.co',
 ];

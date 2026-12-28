@@ -9,32 +9,17 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'media.thapgia.com',
+        hostname: 'cdn.cruxveritatis.org',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'cdn.thapgia.com',
+        hostname: 'cruxveritatis.org',
         pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'data.thapgia.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'http',
-        hostname: 'media.thapgia.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'thapgia.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'www.thapgia.com',
+        hostname: 'www.cruxveritatis.org',
         pathname: '/**',
       },
       {
