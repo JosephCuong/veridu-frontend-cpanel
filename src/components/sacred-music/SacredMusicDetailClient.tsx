@@ -989,7 +989,7 @@ export default function SacredMusicDetailClient({
                   <MonitorDown className="w-3.5 h-3.5" />
                   <span>Hệ Sinh Thái VERIDU</span>
                 </span>
-                <span className="font-mono text-[10px] opacity-75">v1.1.0 Win64</span>
+                <span className="font-mono text-[10px] opacity-75">v1.2.0 Win64</span>
               </div>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 Đọc trọn bộ <strong className="text-[var(--text-main)]">73 sách Kinh Thánh</strong> song song 2 bản dịch &amp; <strong className="text-[var(--text-main)]">Lịch Phụng Vụ Offline</strong> trên máy tính Windows.

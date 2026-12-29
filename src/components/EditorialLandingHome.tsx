@@ -548,7 +548,7 @@ export default function EditorialLandingHome({
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          5.5. SECTION: VERIDU DESKTOP STUDIO FOR WINDOWS v1.1.0
+          5.5. SECTION: VERIDU DESKTOP STUDIO FOR WINDOWS v1.2.0
          ══════════════════════════════════════════════════════════════════════════ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 w-full">
         <div className="rounded-3xl overflow-hidden border border-amber-500/30 bg-gradient-to-br from-[#0F121A] via-[#151924] to-[#0B0D12] text-white shadow-2xl grid grid-cols-1 lg:grid-cols-12 items-center">
@@ -560,14 +560,14 @@ export default function EditorialLandingHome({
               Phần Mềm Nghiên Cứu Kinh Thánh Đa Khung Ngoại Tuyến
             </h2>
             <p className="text-xs sm:text-sm font-serif text-stone-300 leading-relaxed">
-              Trọn bộ 73 sách Kinh Thánh 2 bản dịch (CGKPV &amp; Lm. Nguyễn Thế Thuấn), Lịch Phụng Vụ trọn văn Offline, 3 chế độ nền Sáng / Giấy Ngà / Tối và Kho Giáo Lý Hội Thánh Công Giáo đồng bộ cùng tài khoản VERIDU.
+              Trọn bộ 73 sách Kinh Thánh 2 bản dịch (CGKPV &amp; Lm. Nguyễn Thế Thuấn), Lịch Phụng Vụ Việt Nam 2027 (HĐGMVN) trọn văn Offline, 3 chế độ nền Sáng / Giấy Ngà / Tối và Kho Giáo Lý Hội Thánh Công Giáo đồng bộ cùng tài khoản VERIDU.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/ung-dung"
                 className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-playfair font-black text-xs tracking-wider uppercase flex items-center gap-2 shadow-lg transition hover:scale-[1.02]"
               >
-                <span>Khám Phá &amp; Tải v1.1.0</span>
+                <span>Khám Phá &amp; Tải v1.2.0</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
@@ -583,7 +583,7 @@ export default function EditorialLandingHome({
             <Link href="/ung-dung" className="block rounded-2xl overflow-hidden border border-white/15 shadow-2xl group">
               <img
                 src="/images/app-v1/banner.webp"
-                alt="VERIDU v1.1.0 — Phần mềm nghiên cứu Kinh Thánh Công Giáo trên Windows"
+                alt="VERIDU v1.2.0 — Phần mềm nghiên cứu Kinh Thánh Công Giáo trên Windows"
                 className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-500"
                 loading="lazy"
               />

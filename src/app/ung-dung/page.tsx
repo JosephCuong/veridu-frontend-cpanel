@@ -27,7 +27,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.
 export const metadata: Metadata = {
   title: 'Tải Ứng Dụng VERIDU cho Windows — Nghiên Cứu Kinh Thánh Đa Khung',
   description:
-    'Tải miễn phí phần mềm VERIDU v1.1.0 cho Windows 64-bit: trọn bộ 73 sách Kinh Thánh 2 bản dịch CGKPV & Lm. Nguyễn Thế Thuấn, đọc đa khung song song, Lịch Phụng Vụ Offline, Passage Guide và Sách Giáo Lý Hội Thánh Công Giáo.',
+    'Tải miễn phí phần mềm VERIDU v1.2.0 cho Windows 64-bit: trọn bộ 73 sách Kinh Thánh 2 bản dịch CGKPV & Lm. Nguyễn Thế Thuấn, đọc đa khung song song, Lịch Phụng Vụ Việt Nam 2027 Offline, Passage Guide và Sách Giáo Lý Hội Thánh Công Giáo.',
   alternates: {
     canonical: `${SITE_URL}/ung-dung`,
   },
@@ -90,14 +90,14 @@ export default async function DesktopAppDownloadPage() {
     console.warn('Could not fetch desktop_releases:', e);
   }
 
-  const version = latestRelease?.version || '1.1.0';
+  const version = latestRelease?.version || '1.2.0';
   const setupUrl = latestRelease?.setup_url || '';
   const portableUrl = latestRelease?.portable_url || '';
   const sha256 =
-    latestRelease?.sha256 || '58b27a7d1a97ef70523c3a94c373c4240a12612f99a726f764f3d951cdc67016';
+    latestRelease?.sha256 || '3e5a65ac15559b5dd95d65392a440912a1ba0da3c4a046511978bd6199bf2bf9';
   const releaseNotes =
     latestRelease?.release_notes ||
-    'Phiên bản phát hành đầu tiên VERIDU v1.1.0 (Windows 64-bit): trọn bộ 73 sách Kinh Thánh 2 bản dịch CGKPV & Lm. Nguyễn Thế Thuấn, không gian đọc đa khung (1/2/3 khung + Link Sets A/B/C), 3 nền Sáng / Giấy Ngà / Tối, Lịch Phụng Vụ trọn văn Bài Đọc Offline, Passage Guide, Sổ Tay sao lưu/xuất file và Thư Viện Giáo Lý.';
+    'VERIDU v1.2.0 (Windows 64-bit) — Lịch Phụng Vụ Việt Nam 2027 (HĐGMVN): cập nhật trọn bộ 365 ngày Lịch Phụng Vụ 2027 ngoại tuyến, điều chỉnh Lễ Chúa Lên Trời sang Chủ Nhật 09/05/2027, hiển thị liền mạch các bài đọc dài xuyên chương và tối ưu độ ổn định trên Windows 10/11 64-bit.';
 
   const hasLiveSetup = isLiveDownloadUrl(setupUrl);
   const hasLivePortable = isLiveDownloadUrl(portableUrl);
@@ -116,7 +116,7 @@ export default async function DesktopAppDownloadPage() {
     {
       icon: Calendar,
       title: 'Lịch Phụng Vụ Đọc Trọn Văn Offline',
-      desc: 'Hiển thị Bài Đọc I, Đáp Ca, Bài Đọc II, Tin Mừng và Lễ Trong/Lễ Kính hằng ngày hoàn toàn không cần kết nối mạng.',
+      desc: 'Tích hợp trọn bộ 365 ngày Lịch Phụng Vụ Việt Nam 2027 (HĐGMVN): hiển thị màu áo lễ, bậc lễ, Bài Đọc I, Đáp Ca, Bài Đọc II và Tin Mừng hoàn toàn không cần mạng.',
     },
     {
       icon: VeriduStarIcon,
@@ -361,7 +361,7 @@ export default async function DesktopAppDownloadPage() {
             <div className="font-mono text-[11px] sm:text-xs break-all p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] text-amber-700 dark:text-amber-300 select-all">
               {sha256}
             </div>
-            <p className="text-xs font-serif text-[var(--text-muted)] pt-1 leading-relaxed">
+            <p className="text-xs font-serif text-[var(--text-muted)] pt-1 leading-relaxed whitespace-pre-line">
               <strong className="text-[var(--text-main)]">Ghi chú phát hành v{version}:</strong> {releaseNotes}
             </p>
             <div className="pt-2">

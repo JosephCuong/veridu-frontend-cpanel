@@ -37,7 +37,7 @@ export default function AdminDesktopTab() {
   const [users, setUsers] = useState<any[]>([]);
 
   // Release form state (defaults to latest release)
-  const [relVersion, setRelVersion] = useState('1.1.0');
+  const [relVersion, setRelVersion] = useState('1.2.0');
   const [relSetupUrl, setRelSetupUrl] = useState('');
   const [relPortableUrl, setRelPortableUrl] = useState('');
   const [relSha256, setRelSha256] = useState('');
@@ -68,7 +68,7 @@ export default function AdminDesktopTab() {
 
         const latest = (data.releases || []).find((r: any) => r.is_latest) || (data.releases || [])[0];
         if (latest) {
-          setRelVersion(latest.version || '1.1.0');
+          setRelVersion(latest.version || '1.2.0');
           setRelSetupUrl(latest.setup_url || '');
           setRelPortableUrl(latest.portable_url || '');
           setRelSha256(latest.sha256 || '');
@@ -280,7 +280,7 @@ export default function AdminDesktopTab() {
               required
               value={relVersion}
               onChange={(e) => setRelVersion(e.target.value)}
-              placeholder="1.1.0"
+              placeholder="1.2.0"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-card)] focus:outline-none focus:border-amber-500 font-mono"
             />
           </div>

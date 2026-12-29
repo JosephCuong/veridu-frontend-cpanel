@@ -106,7 +106,7 @@ export default function ProfileDesktopTab() {
             className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs flex items-center gap-1.5 shadow-md transition"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Tải VERIDU {data?.latest_release?.version ? `v${data.latest_release.version}` : 'v1.1.0'}</span>
+            <span>Tải VERIDU {data?.latest_release?.version ? `v${data.latest_release.version}` : 'v1.2.0'}</span>
           </Link>
         </div>
       </div>

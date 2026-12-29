@@ -73,10 +73,10 @@ export default async function DesktopAppGuidePage() {
     console.warn('Could not fetch latest desktop_releases for guide page:', e);
   }
 
-  const version = latestRelease?.version || '1.1.0';
+  const version = latestRelease?.version || '1.2.0';
   const sha256 =
     latestRelease?.sha256 ||
-    '373cc679768716ad85ec0cb8a1654128e3749b32bbc13207bf977f21f48d66e4';
+    '3e5a65ac15559b5dd95d65392a440912a1ba0da3c4a046511978bd6199bf2bf9';
 
   const quickNav = [
     { href: '#cai-dat', label: '1. Hệ Thống & Cài Đặt' },

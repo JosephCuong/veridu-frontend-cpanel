@@ -21,11 +21,11 @@ export const BUILTIN_SPONSOR_LINKS: Record<string, SponsorLinkItem> = {
   },
   'app-veridu-win64': {
     slug: 'app-veridu-win64',
-    title: 'Tải Ứng Dụng VERIDU v1.1.0 Cho Windows 64-bit',
+    title: 'Tải Ứng Dụng VERIDU v1.2.0 Cho Windows 64-bit',
     description:
       'Đọc 73 sách Kinh Thánh song song, trọn văn Bài Đọc Phụng Vụ Offline và đồng bộ Giáo Lý ngay trên máy tính.',
     target_url:
-      'https://drive.google.com/file/d/14hTf9Eaza4gdih51Ezkn42_PIWIccqIN/view?usp=drive_link',
+      'https://drive.google.com/file/d/1gjVSNqbFoUPORsXhCjODw543KXAq7LuB/view?usp=drive_link',
     placement: 'sacred_music',
     badge_label: 'Phần Mềm Miễn Phí',
     is_active: true,
