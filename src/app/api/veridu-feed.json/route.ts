@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabaseClient';
 import { resolveMediaUrl } from '@/lib/driveHelper';
+import { fetchLiturgicalDay } from '@/lib/liturgical';
 
 export const revalidate = 600;
 
@@ -101,7 +102,7 @@ export async function GET() {
   const cdnBase = (process.env.NEXT_PUBLIC_CDN_BASE_URL || 'https://cdn.cruxveritatis.org/veridu-cdn').replace(/\/$/, '');
 
   try {
-    const [postsRes, booksRes, ytVideos] = await Promise.all([
+    const [postsRes, booksRes, ytVideos, liturgyToday] = await Promise.all([
       supabase
         .from('posts')
         .select('id, title, slug, excerpt, category, featured_image, created_at')
@@ -114,6 +115,7 @@ export async function GET() {
         .order('created_at', { ascending: false })
         .limit(4),
       fetchYoutubeChannelVideos(15),
+      fetchLiturgicalDay(),
     ]);
 
     const posts = Array.isArray(postsRes.data) ? postsRes.data : [];
@@ -173,7 +175,7 @@ export async function GET() {
       : null;
 
     const payload = {
-      version: '2.3.2',
+      version: '2.4.0',
       generated_at: new Date().toISOString(),
       ecosystem: {
         website_url: `${siteUrl}/`,
@@ -182,6 +184,10 @@ export async function GET() {
         youtube_channel_url: YOUTUBE_CHANNEL_URL,
         youtube_channel_id: YOUTUBE_CHANNEL_ID,
       },
+      endpoints: {
+        liturgical_calendar: `${siteUrl}/api/liturgical-calendar`,
+      },
+      liturgy_today: liturgyToday,
       sponsor_banner: sponsorBanner,
       articles,
       featured_media: featuredMedia,
@@ -207,7 +213,7 @@ export async function GET() {
   } catch (err: any) {
     return NextResponse.json(
       {
-        version: '2.3.2',
+        version: '2.4.0',
         generated_at: new Date().toISOString(),
         ecosystem: {
           website_url: `${siteUrl}/`,
@@ -215,6 +221,10 @@ export async function GET() {
           facebook_url: FACEBOOK_PAGE_URL,
           youtube_channel_url: YOUTUBE_CHANNEL_URL,
         },
+        endpoints: {
+          liturgical_calendar: `${siteUrl}/api/liturgical-calendar`,
+        },
+        liturgy_today: null,
         articles: [],
         featured_media: [],
         social_posts: [],

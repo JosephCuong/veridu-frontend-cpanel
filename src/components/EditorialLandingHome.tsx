@@ -24,6 +24,7 @@ import AdventSeasonSection from '@/components/AdventSeasonSection';
 import ChristmasSeasonSection from '@/components/ChristmasSeasonSection';
 import {
   ACTIVE_LITURGICAL_SEASON,
+  ActiveLiturgicalSeason,
   CHRISTMAS_HERO_CONFIG,
   MARIAN_NEW_YEAR_CONFIG,
   AdventShowcaseItem,
@@ -34,6 +35,7 @@ interface EditorialLandingHomeProps {
   homepageData: any;
   embedUrl: string | null;
   adventItems?: AdventShowcaseItem[];
+  activeSeason?: ActiveLiturgicalSeason;
   currentAdventWeekIndex?: number;
   currentChristmasFeastIndex?: number;
 }
@@ -42,12 +44,13 @@ export default function EditorialLandingHome({
   courses,
   homepageData,
   adventItems = [],
+  activeSeason = ACTIVE_LITURGICAL_SEASON,
   currentAdventWeekIndex,
   currentChristmasFeastIndex,
 }: EditorialLandingHomeProps) {
   const { t, locale, isEn } = useTranslation();
   const [config, setConfig] = useState(LANDING_MEDIA_CONFIG);
-  const isChristmas = ACTIVE_LITURGICAL_SEASON === 'christmas';
+  const isChristmas = activeSeason === 'christmas';
   const [heroCountdown, setHeroCountdown] = useState<{
     ready: boolean;
     isArrived: boolean;
@@ -242,7 +245,7 @@ export default function EditorialLandingHome({
       {/* ══════════════════════════════════════════════════════════════════════════
           1.5. SECTION MÙA PHỤNG VỤ (GIÁNG SINH HOẶC MÙA VỌNG)
          ══════════════════════════════════════════════════════════════════════════ */}
-      {ACTIVE_LITURGICAL_SEASON === 'christmas' && (
+      {activeSeason === 'christmas' && (
         <div className="-mt-16 sm:-mt-20 lg:-mt-24">
           <ChristmasSeasonSection
             items={adventItems}
@@ -250,7 +253,7 @@ export default function EditorialLandingHome({
           />
         </div>
       )}
-      {ACTIVE_LITURGICAL_SEASON === 'advent' && (
+      {activeSeason === 'advent' && (
         <div className="-mt-16 sm:-mt-20 lg:-mt-24">
           <AdventSeasonSection
             items={adventItems}

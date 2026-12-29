@@ -6,7 +6,12 @@ import { supabase } from '@/lib/supabaseClient';
 import { getGoogleDriveImageUrl } from '@/lib/driveHelper';
 import { sanitizePublicSacredMusic } from '@/lib/sacredMusic';
 import {
+  fetchLiturgicalDay,
+  mapCalendarSeasonToHomepageSeason,
+} from '@/lib/liturgical';
+import {
   ACTIVE_LITURGICAL_SEASON,
+  ActiveLiturgicalSeason,
   ADVENT_CURATED_POST_SLUGS,
   CHRISTMAS_CURATED_POST_SLUGS,
   AdventShowcaseItem,
@@ -28,9 +33,11 @@ export const metadata: Metadata = {
 
 export const revalidate = 300; // ISR 5m cache so seasonal articles & hymns surface promptly
 
-async function fetchSeasonalShowcaseItems(): Promise<AdventShowcaseItem[]> {
-  const isChristmas = ACTIVE_LITURGICAL_SEASON === 'christmas';
-  const isAdvent = ACTIVE_LITURGICAL_SEASON === 'advent';
+async function fetchSeasonalShowcaseItems(
+  activeSeason: ActiveLiturgicalSeason
+): Promise<AdventShowcaseItem[]> {
+  const isChristmas = activeSeason === 'christmas';
+  const isAdvent = activeSeason === 'advent';
   if (!isChristmas && !isAdvent) return [];
 
   const items: AdventShowcaseItem[] = [];
@@ -132,11 +139,15 @@ async function fetchSeasonalShowcaseItems(): Promise<AdventShowcaseItem[]> {
 }
 
 export default async function Home() {
-  const [courses, homepageData, seasonalItems] = await Promise.all([
+  const [courses, homepageData, liturgyToday] = await Promise.all([
     fetchCourses(),
     fetchHomepageData(),
-    fetchSeasonalShowcaseItems(),
+    fetchLiturgicalDay(),
   ]);
+
+  const activeSeason: ActiveLiturgicalSeason =
+    mapCalendarSeasonToHomepageSeason(liturgyToday) ?? ACTIVE_LITURGICAL_SEASON;
+  const seasonalItems = await fetchSeasonalShowcaseItems(activeSeason);
 
   const currentAdventWeekIndex = getCurrentAdventWeekIndex();
   const currentChristmasFeastIndex = getCurrentChristmasFeastIndex();
@@ -159,6 +170,7 @@ export default async function Home() {
         homepageData={homepageData}
         embedUrl={embedUrl}
         adventItems={seasonalItems}
+        activeSeason={activeSeason}
         currentAdventWeekIndex={currentAdventWeekIndex}
         currentChristmasFeastIndex={currentChristmasFeastIndex}
       />
