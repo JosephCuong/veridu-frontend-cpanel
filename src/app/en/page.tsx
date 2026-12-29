@@ -4,14 +4,19 @@ import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabaseClient';
 import { slugify } from '@/lib/slugHelper';
 import { getGoogleDriveImageUrl } from '@/lib/driveHelper';
+import EditorialPageHero from '@/components/editorial/EditorialPageHero';
+import EditorialSectionHeader from '@/components/editorial/EditorialSectionHeader';
+import { VeriduArchMedallion } from '@/components/icons/VeriduArchOrnaments';
 import {
-  VeriduCrossIcon,
   VeriduScriptureIcon,
+  VeriduKeysIcon,
   VeriduScrollIcon,
+  VeriduCrossIcon,
 } from '@/components/icons/VeriduIcons';
+import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
 import { ArrowRight, BookOpen, Calendar, ChevronRight, Globe } from 'lucide-react';
 
-export const revalidate = 3600; // ISR 1h cache + on-demand revalidatePath on publish/edit
+export const revalidate = 3600;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
 
@@ -70,7 +75,9 @@ async function fetchEnglishTreatises(): Promise<EnglishTreatise[]> {
   try {
     const { data, error } = await supabase
       .from('posts')
-      .select('id, slug, title_en, excerpt_en, content_en, category, author_name, featured_image, published_at, created_at')
+      .select(
+        'id, slug, title_en, excerpt_en, content_en, category, author_name, featured_image, published_at, created_at'
+      )
       .eq('status', 'published')
       .not('title_en', 'is', null)
       .not('content_en', 'is', null)
@@ -89,9 +96,9 @@ async function fetchEnglishTreatises(): Promise<EnglishTreatise[]> {
       .map((p: any) => {
         const cleanTitle = p.title_en.replace(/<[^>]+>/g, '').trim();
         const enSlug = slugify(cleanTitle) || p.slug;
-        const cleanExcerpt = (p.excerpt_en || '')
-          .replace(/<[^>]+>/g, '')
-          .trim() || 'In-depth Catholic theological and exegetical study published on CRUX VERITATIS.';
+        const cleanExcerpt =
+          (p.excerpt_en || '').replace(/<[^>]+>/g, '').trim() ||
+          'In-depth Catholic theological and exegetical study published on CRUX VERITATIS.';
         const rawThumb = p.featured_image || null;
         const featuredImage = rawThumb
           ? rawThumb.includes('drive.google.com')
@@ -117,6 +124,33 @@ async function fetchEnglishTreatises(): Promise<EnglishTreatise[]> {
   }
 }
 
+const RESEARCH_PILLARS = [
+  {
+    title: '73-Book Catholic Bible',
+    desc: 'Complete Old & New Testament canon with parallel study and chapter cross-references.',
+    href: '/kinh-thanh',
+    icon: VeriduScriptureIcon,
+  },
+  {
+    title: 'Catechism (CCC 1–2865)',
+    desc: 'Four Pillars of Catholic Doctrine structured for theological reference and study.',
+    href: '/giao-ly',
+    icon: VeriduKeysIcon,
+  },
+  {
+    title: 'Biblical Geography Map',
+    desc: 'Interactive archaeological atlas of Holy Land sites from Sinai to Jerusalem and Rome.',
+    href: '/ban-do',
+    icon: VeriduCrossIcon,
+  },
+  {
+    title: 'Biblical Figures Wiki',
+    desc: 'Biographical and typological profiles of patriarchs, prophets, apostles, and saints.',
+    href: '/nhan-vat',
+    icon: VeriduScrollIcon,
+  },
+];
+
 export default async function EnglishLandingPage() {
   const treatises = await fetchEnglishTreatises();
 
@@ -127,7 +161,12 @@ export default async function EnglishLandingPage() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'VERIDU', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'CRUX VERITATIS (English)', item: `${SITE_URL}/en` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'CRUX VERITATIS (English)',
+            item: `${SITE_URL}/en`,
+          },
         ],
       },
       {
@@ -154,98 +193,92 @@ export default async function EnglishLandingPage() {
   return (
     <main
       lang="en"
-      className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-amber-500 selection:text-slate-950 flex flex-col font-sans transition-colors duration-300 pt-24 sm:pt-28 md:pt-32 pb-20"
+      className="flex min-h-screen flex-col bg-[var(--bg-main)] pb-24 font-sans text-[var(--text-main)] transition-colors duration-300"
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero Header */}
-      <section className="relative overflow-hidden py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-card)]/60 bg-gradient-to-b from-amber-500/8 via-transparent to-transparent">
-        <div className="max-w-5xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-serif font-bold uppercase tracking-widest">
-            <VeriduCrossIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>CRUX VERITATIS · INTERNATIONAL SCHOLARLY EDITION</span>
-          </div>
-
-          <h1 className="font-serif font-black text-3xl sm:text-5xl lg:text-6xl text-[var(--text-main)] tracking-tight leading-tight">
-            Catholic Biblical Studies &amp; Sacred Theology
-          </h1>
-
-          <p className="font-serif italic text-base sm:text-lg text-[var(--text-muted)] max-w-3xl mx-auto leading-relaxed">
-            &ldquo;Ignorance of Scripture is ignorance of Christ.&rdquo; — St. Jerome. Explore multi-layered exegetical monographs grounded in the Magisterium, the Catechism of the Catholic Church, Patristic tradition, and Ancient Near Eastern archaeology.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {/* ── BRAND 2.0 SANCTUARY HERO ── */}
+      <EditorialPageHero
+        variant="sanctuary"
+        artworkUrl={ARCHIVE_HERO_BANNERS.english}
+        artworkAlt="Sunlit Catholic monastic abbey library and illuminated theological manuscripts"
+        align="left"
+        showWave
+        breadcrumb={[
+          { label: 'VERIDU', href: '/' },
+          { label: 'CRUX VERITATIS (English)' },
+        ]}
+        eyebrow="CRUX VERITATIS · INTERNATIONAL SCHOLARLY EDITION"
+        title="Catholic Biblical Studies"
+        accentWord="& Sacred Theology"
+        subtitle="“Ignorance of Scripture is ignorance of Christ.” — St. Jerome. Explore multi-layered exegetical monographs grounded in the Magisterium, the Catechism of the Catholic Church, Patristic tradition, and Ancient Near Eastern archaeology."
+        actions={
+          <>
             <a
               href="#treatises"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-sm shadow-md transition-all"
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-6 py-3 font-sans text-xs font-medium tracking-wide text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)] sm:text-sm"
             >
-              <BookOpen className="w-4 h-4" />
+              <BookOpen className="h-4 w-4" />
               <span>Browse {treatises.length} English Treatises</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="h-4 w-4" />
             </a>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)] hover:border-amber-500/60 border border-[var(--border-card)] text-[var(--text-main)] font-serif font-bold text-sm shadow-sm transition-all"
+              prefetch={false}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/90 px-6 py-3 font-sans text-xs font-medium text-[var(--text-main)] backdrop-blur-sm transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)] sm:text-sm"
             >
-              <Globe className="w-4 h-4 text-amber-500" />
+              <Globe className="h-4 w-4 text-[var(--accent-gold)]" />
               <span>Vietnamese Edition (VERIDU)</span>
             </Link>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
-      {/* Main Treatises Catalog */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16 w-full flex-1">
-        <section id="treatises" aria-labelledby="english-treatises-heading" className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-card)] pb-4">
-            <div className="space-y-1">
-              <h2
-                id="english-treatises-heading"
-                className="font-serif font-black text-2xl sm:text-3xl text-[var(--text-main)] flex items-center gap-2.5"
-              >
-                <VeriduScriptureIcon className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-                <span>Published Theological &amp; Exegetical Treatises</span>
-              </h2>
-              <p className="text-sm text-[var(--text-muted)] font-serif">
-                Full-length English editions with historical-critical apparatus, typological Christology, and Magisterial references.
-              </p>
-            </div>
-            <span className="text-xs font-serif font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              {treatises.length} Monographs Available
-            </span>
-          </div>
+      {/* ── MAIN TREATISES CATALOG ── */}
+      <div className="mx-auto w-full max-w-7xl flex-1 space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+        <section id="treatises" aria-labelledby="english-treatises-heading" className="space-y-8">
+          <EditorialSectionHeader
+            align="split"
+            eyebrow={`${treatises.length} MONOGRAPHS AVAILABLE`}
+            title="Published Theological Treatises"
+            subtitle="Full-length English editions with historical-critical apparatus, typological Christology, and Magisterial references."
+          />
 
           {treatises.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {treatises.map((item) => (
                 <article
                   key={item.id}
-                  className="group rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col"
+                  className="group flex flex-col overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-[0_8px_28px_-14px_rgba(44,42,38,0.12)] transition-all duration-300 hover:border-[var(--accent-gold)]/55 hover:shadow-[0_18px_38px_-16px_rgba(44,42,38,0.18)]"
                 >
                   {item.featuredImage && (
-                    <Link href={`/en/${item.enSlug}`} prefetch={false} className="block relative h-48 overflow-hidden bg-stone-900">
+                    <Link
+                      href={`/en/${item.enSlug}`}
+                      prefetch={false}
+                      className="relative block h-48 overflow-hidden bg-[var(--bg-surface)]"
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={item.featuredImage}
                         alt={item.titleEn}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                       />
                     </Link>
                   )}
 
-                  <div className="p-6 flex flex-col flex-1 justify-between space-y-4">
+                  <div className="flex flex-1 flex-col justify-between space-y-4 p-6">
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 font-serif font-bold">
+                        <span className="rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] px-2.5 py-0.5 font-sans text-[10px] font-semibold text-[var(--accent-gold-text)]">
                           {item.category}
                         </span>
                         {item.publishedAt && (
-                          <span className="inline-flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1 font-serif text-[11px]">
+                            <Calendar className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                             {new Date(item.publishedAt).toLocaleDateString('en-US', {
                               year: 'numeric',
                               month: 'short',
@@ -255,26 +288,28 @@ export default async function EnglishLandingPage() {
                         )}
                       </div>
 
-                      <h3 className="font-serif font-bold text-lg text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors leading-snug">
+                      <h3 className="font-display text-xl font-medium leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
                         <Link href={`/en/${item.enSlug}`} prefetch={false}>
                           {item.titleEn}
                         </Link>
                       </h3>
 
-                      <p className="text-sm text-[var(--text-muted)] leading-relaxed line-clamp-3">
+                      <p className="font-serif text-xs leading-relaxed text-[var(--text-muted)] line-clamp-3 sm:text-sm">
                         {item.excerptEn}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[var(--border-card)] flex items-center justify-between text-xs">
-                      <span className="font-serif text-[var(--text-muted)] truncate">{item.authorName}</span>
+                    <div className="flex items-center justify-between border-t border-[var(--border-card)] pt-3 text-xs">
+                      <span className="truncate font-serif text-[var(--text-muted)]">
+                        {item.authorName}
+                      </span>
                       <Link
                         href={`/en/${item.enSlug}`}
                         prefetch={false}
-                        className="inline-flex items-center gap-1 font-serif font-bold text-amber-600 dark:text-amber-400 hover:underline shrink-0"
+                        className="inline-flex shrink-0 items-center gap-1 font-sans text-xs font-medium text-[var(--accent-gold-text)] hover:underline"
                       >
                         <span>Read Treatise</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
                   </div>
@@ -282,62 +317,42 @@ export default async function EnglishLandingPage() {
               ))}
             </div>
           ) : (
-            <div className="p-10 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] text-center text-[var(--text-muted)]">
+            <div className="rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-10 text-center font-serif text-[var(--text-muted)]">
               English scholarly editions are currently being prepared.
             </div>
           )}
         </section>
 
-        {/* Core Study Pillars */}
-        <section aria-labelledby="research-pillars-heading" className="space-y-5">
-          <h2
-            id="research-pillars-heading"
-            className="font-serif font-black text-xl sm:text-2xl text-[var(--text-main)] flex items-center gap-2.5"
-          >
-            <VeriduScrollIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-            <span>Explore the CRUX VERITATIS Research Ecosystem</span>
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/kinh-thanh"
-              prefetch={false}
-              className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 transition-all space-y-2"
-            >
-              <h3 className="font-serif font-bold text-base text-[var(--text-main)]">73-Book Catholic Bible</h3>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Complete Old &amp; New Testament canon with parallel study and chapter cross-references.
-              </p>
-            </Link>
-            <Link
-              href="/giao-ly"
-              prefetch={false}
-              className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 transition-all space-y-2"
-            >
-              <h3 className="font-serif font-bold text-base text-[var(--text-main)]">Catechism (CCC 1–2865)</h3>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Four Pillars of Catholic Doctrine structured for theological reference and study.
-              </p>
-            </Link>
-            <Link
-              href="/ban-do"
-              prefetch={false}
-              className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 transition-all space-y-2"
-            >
-              <h3 className="font-serif font-bold text-base text-[var(--text-main)]">Biblical Geography Map</h3>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Interactive archaeological atlas of Holy Land sites from Sinai to Jerusalem and Rome.
-              </p>
-            </Link>
-            <Link
-              href="/nhan-vat"
-              prefetch={false}
-              className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 transition-all space-y-2"
-            >
-              <h3 className="font-serif font-bold text-base text-[var(--text-main)]">Biblical Figures Wiki</h3>
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Biographical and typological profiles of patriarchs, prophets, apostles, and saints.
-              </p>
-            </Link>
+        {/* ── CORE STUDY PILLARS (ARCH-FRAMED) ── */}
+        <section aria-labelledby="research-pillars-heading" className="space-y-8">
+          <EditorialSectionHeader
+            align="center"
+            crestVariant="cross"
+            eyebrow="RESEARCH ECOSYSTEM"
+            title="Explore Crux Veritatis"
+          />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {RESEARCH_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <Link
+                  key={pillar.href}
+                  href={pillar.href}
+                  prefetch={false}
+                  className="group space-y-3 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 text-center shadow-[0_6px_22px_-14px_rgba(44,42,38,0.12)] transition-all hover:border-[var(--accent-gold)]/55"
+                >
+                  <VeriduArchMedallion>
+                    <Icon className="h-7 w-7" />
+                  </VeriduArchMedallion>
+                  <h3 className="font-display text-lg font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
+                    {pillar.title}
+                  </h3>
+                  <p className="font-serif text-xs leading-relaxed text-[var(--text-muted)]">
+                    {pillar.desc}
+                  </p>
+                </Link>
+              );
+            })}
           </div>
         </section>
       </div>

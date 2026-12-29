@@ -231,7 +231,7 @@ export const LANDING_MEDIA_CONFIG = {
       description: 'Các bài khảo cứu Thần học, văn kiện Huấn Quyền và tủ sách kinh điển Công giáo.',
       href: '/thu-vien',
       ctaText: 'VÀO THƯ VIỆN',
-      imageUrl: `${BRAND_CDN_BASE}/sanctuary-sacred-music.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/track-theology.webp`,
       iconName: 'library',
     },
   ] as PillarCardConfig[],
@@ -327,8 +327,20 @@ export const LANDING_MEDIA_CONFIG = {
       ],
       href: '/khoa-hoc?category=triet-hoc',
       ctaText: 'Nghiên Cứu',
-      // TODO: swap to `${BRAND_CDN_BASE}/track-theology.webp` once image quota resets
-      imageUrl: `${BRAND_CDN_BASE}/sanctuary-sacred-music.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/track-theology.webp`,
     },
   ] as TrainingTrackConfig[],
 };
+
+// ── 8. BANNER HERO CHO CÁC TRANG ARCHIVE (GIAI ĐOẠN 2) ──────────────────────
+export const ARCHIVE_HERO_BANNERS = {
+  courses: `${BRAND_CDN_BASE}/banner-khoa-hoc.webp`,
+  library: `${BRAND_CDN_BASE}/banner-thu-vien.webp`,
+  storybooks: `${BRAND_CDN_BASE}/banner-sach-tranh.webp`,
+  scripture: `${BRAND_CDN_BASE}/track-scripture.webp`,
+  catechism: `${BRAND_CDN_BASE}/track-catechism.webp`,
+  sacredMusic: `${BRAND_CDN_BASE}/sanctuary-sacred-music.webp`,
+  english: `${BRAND_CDN_BASE}/track-theology.webp`,
+  holyLand: `${BRAND_CDN_BASE}/sanctuary-holy-land.webp`,
+  salvationHistory: `${BRAND_CDN_BASE}/sanctuary-salvation.webp`,
+} as const;

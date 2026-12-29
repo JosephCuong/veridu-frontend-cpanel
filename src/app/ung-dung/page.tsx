@@ -12,13 +12,14 @@ import {
   Calendar,
   FileText,
   CheckCircle,
-  Monitor,
   HelpCircle,
   Lock,
 } from 'lucide-react';
 import { VeriduStarIcon } from '@/components/icons/VeriduIcons';
 import { supabaseUrl, supabaseAnonKey } from '@/lib/supabaseClient';
 import AppShowcaseGallery from '@/components/AppShowcaseGallery';
+import EditorialPageHero from '@/components/editorial/EditorialPageHero';
+import EditorialSectionHeader from '@/components/editorial/EditorialSectionHeader';
 
 export const revalidate = 60;
 
@@ -136,118 +137,107 @@ export default async function DesktopAppDownloadPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] pt-24 md:pt-28 pb-24">
-      {/* ── HERO SECTION ── */}
-      <section className="relative border-b border-[var(--border-card)] bg-gradient-to-b from-amber-500/[0.08] via-amber-500/[0.02] to-transparent">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-10">
-          <div className="text-center max-w-3xl mx-auto space-y-5">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-serif font-bold tracking-wide">
-              <Monitor className="w-3.5 h-3.5" />
-              <span>VERIDU cho Windows 10 / 11 (64-bit) · Phiên bản v{version}</span>
-            </div>
-
-            <h1 className="font-serif font-black text-3xl sm:text-5xl text-[var(--text-main)] leading-tight">
-              Không Gian Nghiên Cứu Kinh Thánh Công Giáo Trên Máy Tính
-            </h1>
-
-            <p className="text-sm sm:text-base text-[var(--text-muted)] font-serif leading-relaxed">
-              Thiết kế tinh gọn, đọc Kinh Thánh đa khung 2 bản dịch, tra cứu Lịch Phụng Vụ trọn văn hoàn toàn <strong>Ngoại Tuyến (Offline)</strong> và đồng bộ Thư Viện Giáo Lý khi kết nối tài khoản VERIDU.
-            </p>
-
-            {/* Download CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              {hasLiveSetup ? (
-                <a
-                  href={setupUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-serif font-bold text-sm shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 transition hover:-translate-y-0.5"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Tải Bộ Cài Đặt Windows (.exe · 44 MB)</span>
-                </a>
-              ) : (
-                <div className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 font-serif font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
-                  <Download className="w-4 h-4" />
-                  <span>Bộ cài v{version} (.exe) đang hoàn tất liên kết tải</span>
-                </div>
-              )}
-
-              {hasLivePortable && (
-                <a
-                  href={portableUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[var(--bg-card)] hover:border-amber-500 border border-[var(--border-card)] text-[var(--text-main)] font-serif font-bold text-sm shadow-md flex items-center justify-center gap-2 transition"
-                >
-                  <FileArchive className="w-4 h-4 text-amber-500" />
-                  <span>Bản Portable Không Cần Cài (.zip · 47 MB)</span>
-                </a>
-              )}
-
-              <Link
-                href="/ung-dung/huong-dan"
-                className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[var(--bg-card)] hover:border-amber-500 border border-[var(--border-card)] text-[var(--text-muted)] hover:text-amber-600 dark:hover:text-amber-400 font-serif font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition"
+    <div className="min-h-screen bg-[var(--bg-main)] pb-24 text-[var(--text-main)]">
+      {/* ── BRAND 2.0 EDITORIAL HERO ── */}
+      <EditorialPageHero
+        variant="editorial"
+        align="center"
+        showWave
+        breadcrumb={[
+          { label: 'Trang Chủ', href: '/' },
+          { label: 'Ứng Dụng Windows' },
+        ]}
+        eyebrow={`VERIDU CHO WINDOWS 10 / 11 (64-BIT) · v${version}`}
+        title="Không Gian Kinh Thánh"
+        accentWord="Trên Máy Tính"
+        subtitle="Thiết kế tinh gọn, đọc Kinh Thánh đa khung 2 bản dịch, tra cứu Lịch Phụng Vụ trọn văn hoàn toàn Ngoại Tuyến (Offline) và đồng bộ Thư Viện Giáo Lý khi kết nối tài khoản VERIDU."
+        actions={
+          <>
+            {hasLiveSetup ? (
+              <a
+                href={setupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-7 py-3.5 font-sans text-xs font-medium tracking-wide text-[var(--cta-primary-fg)] shadow-md transition-all hover:-translate-y-0.5 hover:bg-[var(--cta-primary-hover)] sm:w-auto sm:text-sm"
               >
-                <FileText className="w-4 h-4" />
-                <span>Hướng Dẫn Cài Đặt &amp; Sử Dụng</span>
-              </Link>
-            </div>
-
-            {(!hasLiveSetup || !hasLivePortable) && (
-              <p className="text-xs font-serif text-[var(--text-muted)]">
-                Quản trị viên có thể gắn trực tiếp link Google Drive cho bộ cài trong mục{' '}
-                <Link href="/admin" className="text-amber-600 dark:text-amber-400 underline font-bold">
-                  Bảng Quản Trị → App VERIDU
-                </Link>
-                .
-              </p>
+                <Download className="h-4 w-4" />
+                <span>Tải Bộ Cài Đặt Windows (.exe · 44 MB)</span>
+              </a>
+            ) : (
+              <div className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--nav-pill-active)] px-6 py-3.5 font-sans text-xs font-medium text-[var(--text-main)] sm:w-auto sm:text-sm">
+                <Download className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>Bộ cài v{version} (.exe) đang hoàn tất liên kết tải</span>
+              </div>
             )}
 
-            {/* Release Specs Pill Row */}
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-2 text-[11px] font-serif text-[var(--text-muted)]">
-              <span className="flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-500" /> Miễn phí 100%
-              </span>
-              <span className="flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-500" /> Đã ký số Authenticode
-              </span>
-              <span className="flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-500" /> Không quảng cáo · Chạy Offline
-              </span>
-            </div>
-          </div>
+            {hasLivePortable && (
+              <a
+                href={portableUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-6 py-3.5 font-sans text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--accent-gold)]/60 sm:w-auto sm:text-sm"
+              >
+                <FileArchive className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>Bản Portable (.zip · 47 MB)</span>
+              </a>
+            )}
 
-          {/* Interactive Screenshot Gallery */}
+            <Link
+              href="/ung-dung/huong-dan"
+              prefetch={false}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-5 py-3.5 font-sans text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)] sm:w-auto sm:text-sm"
+            >
+              <FileText className="h-4 w-4" />
+              <span>Hướng Dẫn Cài Đặt</span>
+            </Link>
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 font-sans text-[11px] text-[var(--text-muted)]">
+          <span className="inline-flex items-center gap-1.5">
+            <CheckCircle className="h-3.5 w-3.5 text-[var(--accent-gold)]" /> Miễn phí 100%
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <CheckCircle className="h-3.5 w-3.5 text-[var(--accent-gold)]" /> Đã ký số Authenticode
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <CheckCircle className="h-3.5 w-3.5 text-[var(--accent-gold)]" /> Không quảng cáo · Chạy Offline
+          </span>
+        </div>
+
+        <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-2 shadow-[0_18px_48px_-20px_rgba(44,42,38,0.2)] sm:p-3">
           <AppShowcaseGallery />
         </div>
-      </section>
+      </EditorialPageHero>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 space-y-16">
+      <div className="mx-auto max-w-6xl space-y-16 px-4 pt-14 sm:px-6 lg:px-8">
         {/* ── KEY FEATURES GRID ── */}
-        <section className="space-y-6">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="font-serif font-black text-2xl sm:text-3xl text-[var(--text-main)]">
-              Tính Năng Nổi Bật Trên VERIDU v{version}
-            </h2>
-            <p className="text-xs sm:text-sm font-serif text-[var(--text-muted)]">
-              Được tinh chỉnh dành riêng cho việc đọc, suy niệm, soạn bài chia sẻ và nghiên cứu Thánh Kinh hằng ngày.
-            </p>
-          </div>
+        <section className="space-y-8">
+          <EditorialSectionHeader
+            align="center"
+            crestVariant="cross"
+            eyebrow="TRẢI NGHIỆM NGHIÊN CỨU CHUYÊN SÂU"
+            title={`Tính Năng Nổi Bật v${version}`}
+            subtitle="Được tinh chỉnh dành riêng cho việc đọc, suy niệm, soạn bài chia sẻ và nghiên cứu Thánh Kinh hằng ngày."
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => {
               const Icon = f.icon;
               return (
                 <div
                   key={f.title}
-                  className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/40 shadow-md transition space-y-3"
+                  className="space-y-3 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)] transition-all hover:border-[var(--accent-gold)]/55"
                 >
-                  <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                    <Icon className="w-5 h-5" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="font-serif font-bold text-base text-[var(--text-main)]">{f.title}</h3>
-                  <p className="text-xs sm:text-sm font-serif text-[var(--text-muted)] leading-relaxed">{f.desc}</p>
+                  <h3 className="font-display text-lg font-medium text-[var(--text-main)]">
+                    {f.title}
+                  </h3>
+                  <p className="font-serif text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
+                    {f.desc}
+                  </p>
                 </div>
               );
             })}
@@ -255,119 +245,166 @@ export default async function DesktopAppDownloadPage() {
         </section>
 
         {/* ── OFFLINE VS ONLINE COMPARISON ── */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 sm:p-7 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-lg space-y-4">
+        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="space-y-4 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)] sm:p-7">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                <WifiOff className="w-5 h-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+                <WifiOff className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-serif font-black text-lg text-[var(--text-main)]">Dùng Hoàn Toàn Ngoại Tuyến (Offline)</h3>
-                <p className="text-xs font-serif text-[var(--text-muted)]">Không cần Internet · Không bắt buộc đăng nhập</p>
+                <h3 className="font-display text-xl font-medium text-[var(--text-main)]">
+                  Dùng Hoàn Toàn Ngoại Tuyến (Offline)
+                </h3>
+                <p className="font-serif text-xs italic text-[var(--text-muted)]">
+                  Không cần Internet · Không bắt buộc đăng nhập
+                </p>
               </div>
             </div>
-            <ul className="space-y-2 text-xs sm:text-sm font-serif text-[var(--text-muted)]">
+            <ul className="space-y-2.5 font-serif text-xs text-[var(--text-muted)] sm:text-sm">
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Đọc trọn bộ 73 sách Kinh Thánh 2 bản dịch (CGKPV &amp; Lm. Nguyễn Thế Thuấn) đa khung song song.</span>
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+                <span>
+                  Đọc trọn bộ 73 sách Kinh Thánh 2 bản dịch (CGKPV &amp; Lm. Nguyễn Thế Thuấn) đa
+                  khung song song.
+                </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
                 <span>Xem Lịch Phụng Vụ &amp; đọc trọn văn các Bài Đọc hằng ngày mọi lúc mọi nơi.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Tìm kiếm toàn văn, tô sáng, viết Sổ Tay, sao lưu/khôi phục dữ liệu cục bộ và tạo Thiệp Lời Chúa.</span>
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+                <span>
+                  Tìm kiếm toàn văn, tô sáng, viết Sổ Tay, sao lưu/khôi phục dữ liệu cục bộ và tạo
+                  Thiệp Lời Chúa.
+                </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>Các gói Giáo Lý đã tải về máy tiếp tục đọc ngoại tuyến bình thường sau khi ngắt mạng.</span>
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+                <span>
+                  Các gói Giáo Lý đã tải về máy tiếp tục đọc ngoại tuyến bình thường sau khi ngắt
+                  mạng.
+                </span>
               </li>
             </ul>
           </div>
 
-          <div className="p-6 sm:p-7 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-lg space-y-4">
+          <div className="space-y-4 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)] sm:p-7">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                <Cloud className="w-5 h-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+                <Cloud className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-serif font-black text-lg text-[var(--text-main)]">Khi Kết Nối Tài Khoản VERIDU (Online)</h3>
-                <p className="text-xs font-serif text-[var(--text-muted)]">Dùng chung tài khoản với website cruxveritatis.org</p>
+                <h3 className="font-display text-xl font-medium text-[var(--text-main)]">
+                  Khi Kết Nối Tài Khoản VERIDU (Online)
+                </h3>
+                <p className="font-serif text-xs italic text-[var(--text-muted)]">
+                  Dùng chung tài khoản với website cruxveritatis.org
+                </p>
               </div>
             </div>
-            <ul className="space-y-2 text-xs sm:text-sm font-serif text-[var(--text-muted)]">
+            <ul className="space-y-2.5 font-serif text-xs text-[var(--text-muted)] sm:text-sm">
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
-                <span>Tải và mở khóa Sách Giáo Lý Hội Thánh Công Giáo (2.865 số) cùng các gói tài liệu mở rộng.</span>
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+                <span>
+                  Tải và mở khóa Sách Giáo Lý Hội Thánh Công Giáo (2.865 số) cùng các gói tài liệu
+                  mở rộng.
+                </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
                 <span>Xem trực tiếp bài giảng &amp; video từ kênh YouTube VERIDU ngay trong ứng dụng.</span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
-                <span>Tự động nhận thông báo khi có phiên bản VERIDU mới và quản lý máy tính gắn kết tại trang <Link href="/ho-so?tab=desktop" rel="nofollow" prefetch={false} className="text-amber-600 dark:text-amber-400 underline font-bold">Hồ Sơ</Link>.</span>
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+                <span>
+                  Tự động nhận thông báo khi có phiên bản VERIDU mới và quản lý máy tính gắn kết
+                  tại trang{' '}
+                  <Link
+                    href="/ho-so?tab=desktop"
+                    rel="nofollow"
+                    prefetch={false}
+                    className="font-semibold text-[var(--accent-gold-text)] underline"
+                  >
+                    Hồ Sơ
+                  </Link>
+                  .
+                </span>
               </li>
             </ul>
           </div>
         </section>
 
         {/* ── SMARTSCREEN & SHA-256 TRUST SECTION ── */}
-        <section className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-lg space-y-5">
+        <section className="space-y-5 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)] sm:p-8">
           <div className="flex items-center gap-3 border-b border-[var(--border-card)] pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <HelpCircle className="w-5 h-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+              <HelpCircle className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-serif font-black text-xl text-[var(--text-main)]">
+              <h2 className="font-display text-2xl font-medium text-[var(--text-main)]">
                 Hướng Dẫn Cài Đặt An Toàn &amp; Kiểm Tra Toàn Vẹn Tệp
               </h2>
-              <p className="text-xs font-serif text-[var(--text-muted)]">
+              <p className="font-serif text-xs italic text-[var(--text-muted)]">
                 Xử lý thông báo Windows SmartScreen cho ứng dụng mới phát hành
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm font-serif">
-            <div className="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1.5">
-              <div className="font-bold text-amber-600 dark:text-amber-400">Bước 1 · Tải &amp; Mở Bộ Cài</div>
-              <p className="text-[var(--text-muted)] leading-relaxed">
-                Chạy tệp <code>VERIDU_v{version}_Setup_Win64.exe</code> (cài đặt đầy đủ có biểu tượng Desktop &amp; Start Menu) hoặc giải nén bản <code>Portable.zip</code> để chạy ngay không cần quyền quản trị.
+          <div className="grid grid-cols-1 gap-4 font-serif text-xs md:grid-cols-3 sm:text-sm">
+            <div className="space-y-1.5 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-4">
+              <div className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold-text)]">
+                Bước 1 · Tải &amp; Mở Bộ Cài
+              </div>
+              <p className="leading-relaxed text-[var(--text-muted)]">
+                Chạy tệp <code>VERIDU_v{version}_Setup_Win64.exe</code> (cài đặt đầy đủ có biểu
+                tượng Desktop &amp; Start Menu) hoặc giải nén bản <code>Portable.zip</code> để chạy
+                ngay không cần quyền quản trị.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1.5">
-              <div className="font-bold text-amber-600 dark:text-amber-400">Bước 2 · Nếu Hiện Màn Hình Xanh Windows</div>
-              <p className="text-[var(--text-muted)] leading-relaxed">
-                Vì ứng dụng mới phát hành rộng rãi nên Windows Defender SmartScreen có thể hiển thị cảnh báo <em>&ldquo;Windows protected your PC&rdquo;</em>. Hãy nhấn <strong>More info</strong> (Thông tin thêm) → chọn <strong>Run anyway</strong> (Vẫn chạy).
+            <div className="space-y-1.5 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-4">
+              <div className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold-text)]">
+                Bước 2 · Nếu Hiện Màn Hình Xanh Windows
+              </div>
+              <p className="leading-relaxed text-[var(--text-muted)]">
+                Vì ứng dụng mới phát hành rộng rãi nên Windows Defender SmartScreen có thể hiển thị
+                cảnh báo <em>&ldquo;Windows protected your PC&rdquo;</em>. Hãy nhấn{' '}
+                <strong>More info</strong> → chọn <strong>Run anyway</strong>.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-1.5">
-              <div className="font-bold text-amber-600 dark:text-amber-400">Bước 3 · Bảo Mật &amp; Toàn Vẹn SHA-256</div>
-              <p className="text-[var(--text-muted)] leading-relaxed">
-                Bạn có thể đối chiếu mã băm SHA-256 chính thức của bộ cài bên dưới bằng lệnh <code>certutil -hashfile</code> trên Windows để đảm bảo tệp không bị chỉnh sửa.
+            <div className="space-y-1.5 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-4">
+              <div className="font-sans text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold-text)]">
+                Bước 3 · Bảo Mật &amp; Toàn Vẹn SHA-256
+              </div>
+              <p className="leading-relaxed text-[var(--text-muted)]">
+                Bạn có thể đối chiếu mã băm SHA-256 chính thức của bộ cài bên dưới bằng lệnh{' '}
+                <code>certutil -hashfile</code> trên Windows để đảm bảo tệp không bị chỉnh sửa.
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-serif">
-              <span className="font-bold text-[var(--text-main)] flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-emerald-500" />
+          <div className="space-y-2 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-sans text-xs">
+              <span className="flex items-center gap-1.5 font-semibold text-[var(--text-main)]">
+                <Lock className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                 Mã SHA-256 chính thức (VERIDU_v{version}_Setup_Win64.exe):
               </span>
-              <span className="text-[11px] text-[var(--text-muted)]">Windows 10 / 11 (x64) · WebView2 tích hợp sẵn</span>
+              <span className="text-[11px] text-[var(--text-muted)]">
+                Windows 10 / 11 (x64) · WebView2 tích hợp sẵn
+              </span>
             </div>
-            <div className="font-mono text-[11px] sm:text-xs break-all p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] text-amber-700 dark:text-amber-300 select-all">
+            <div className="select-all break-all rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5 font-mono text-[11px] text-[var(--accent-gold-text)] sm:text-xs">
               {sha256}
             </div>
-            <p className="text-xs font-serif text-[var(--text-muted)] pt-1 leading-relaxed whitespace-pre-line">
-              <strong className="text-[var(--text-main)]">Ghi chú phát hành v{version}:</strong> {releaseNotes}
+            <p className="whitespace-pre-line pt-1 font-serif text-xs leading-relaxed text-[var(--text-muted)]">
+              <strong className="text-[var(--text-main)]">Ghi chú phát hành v{version}:</strong>{' '}
+              {releaseNotes}
             </p>
             <div className="pt-2">
               <Link
                 href="/ung-dung/huong-dan"
-                className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[var(--accent-gold-text)] hover:underline"
               >
                 <span>Xem cẩm nang hướng dẫn cài đặt, sử dụng &amp; phím tắt chi tiết →</span>
               </Link>
@@ -377,40 +414,36 @@ export default async function DesktopAppDownloadPage() {
 
         {/* ── AVAILABLE DESKTOP RESOURCE PACKS ── */}
         {publishedResources.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif font-black text-xl text-[var(--text-main)]">
-                Kho Tài Nguyên Tích Hợp Trong Ứng Dụng
-              </h2>
-              <Link
-                href="/ho-so?tab=desktop"
-                rel="nofollow"
-                prefetch={false}
-                className="text-xs font-serif font-bold text-amber-600 dark:text-amber-400 hover:underline"
-              >
-                Quản lý thiết bị &amp; gói của tôi →
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <section className="space-y-6">
+            <EditorialSectionHeader
+              align="split"
+              eyebrow="TÀI NGUYÊN MỞ RỘNG"
+              title="Kho Tài Nguyên Tích Hợp"
+              actionLabel="Quản lý thiết bị & gói"
+              actionHref="/ho-so?tab=desktop"
+            />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {publishedResources.map((pack) => (
                 <div
                   key={pack.pack_id}
-                  className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] flex flex-col justify-between space-y-2"
+                  className="flex flex-col justify-between space-y-2 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-serif font-bold text-sm sm:text-base text-[var(--text-main)]">
+                    <h3 className="font-display text-lg font-medium text-[var(--text-main)]">
                       {pack.title}
                     </h3>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-serif font-bold shrink-0">
+                    <span className="shrink-0 rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] px-2.5 py-0.5 font-sans text-[10px] font-semibold text-[var(--accent-gold-text)]">
                       {pack.access_tier === 'free' ? 'Miễn Phí' : 'Thành Viên'}
                     </span>
                   </div>
                   {pack.subtitle && (
-                    <p className="text-xs font-serif text-[var(--text-muted)]">{pack.subtitle}</p>
+                    <p className="font-serif text-xs text-[var(--text-muted)]">{pack.subtitle}</p>
                   )}
-                  <div className="text-[11px] font-mono text-[var(--text-muted)] pt-1">
+                  <div className="pt-1 font-mono text-[11px] text-[var(--text-muted)]">
                     Phiên bản {pack.version} · {pack.item_count?.toLocaleString('vi-VN')} đề mục ·{' '}
-                    {pack.file_size_bytes ? `${(pack.file_size_bytes / (1024 * 1024)).toFixed(1)} MB` : ''}
+                    {pack.file_size_bytes
+                      ? `${(pack.file_size_bytes / (1024 * 1024)).toFixed(1)} MB`
+                      : ''}
                   </div>
                 </div>
               ))}

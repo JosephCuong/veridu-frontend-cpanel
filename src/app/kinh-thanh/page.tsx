@@ -3,11 +3,9 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { fetchBibleMetadata } from '@/lib/api';
 import { CANONICAL_BIBLE_BOOKS, getCanonicalBookSlug } from '@/lib/bibleData';
-import {
-  VeriduCrossIcon,
-  VeriduScriptureIcon,
-  VeriduScrollIcon,
-} from '@/components/icons/VeriduIcons';
+import EditorialPageHero from '@/components/editorial/EditorialPageHero';
+import EditorialSectionHeader from '@/components/editorial/EditorialSectionHeader';
+import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
 import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
 
 export const revalidate = 3600;
@@ -86,7 +84,12 @@ export default async function KinhThanhIndexPage() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Trang Chủ', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Kinh Thánh 73 Sách', item: `${SITE_URL}/kinh-thanh` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Kinh Thánh 73 Sách',
+            item: `${SITE_URL}/kinh-thanh`,
+          },
         ],
       },
       {
@@ -101,103 +104,100 @@ export default async function KinhThanhIndexPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-amber-500 selection:text-slate-950 flex flex-col font-sans transition-colors duration-300 pt-24 sm:pt-28 md:pt-32 pb-20">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-main)] pb-24 font-sans text-[var(--text-main)] transition-colors duration-300">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Sacred Hero Header */}
-      <section className="relative overflow-hidden py-10 sm:py-14 px-4 sm:px-6 lg:px-8 border-b border-[var(--border-card)]/60 bg-gradient-to-b from-amber-500/8 via-transparent to-transparent">
-        <div className="max-w-5xl mx-auto text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-serif font-bold uppercase tracking-widest">
-            <VeriduScriptureIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Quy Điển Thánh Kinh Công Giáo · 73 Sách</span>
-          </div>
-
-          <h1 className="font-serif font-black text-3xl sm:text-5xl text-[var(--text-main)] tracking-tight leading-tight">
-            Kinh Thánh Cựu Ước &amp; Tân Ước
-          </h1>
-
-          <p className="font-serif italic text-sm sm:text-base text-[var(--text-muted)] max-w-2xl mx-auto leading-relaxed">
-            &ldquo;Lời Chúa là ngọn đèn soi cho con bước, là ánh sáng chỉ đường con đi.&rdquo; (Tv 119,105) — Chọn một sách bên dưới để mở trình đọc đa bản dịch, chú giải phụng vụ và đối chiếu địa lý Thánh Địa.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {/* ── BRAND 2.0 SANCTUARY HERO ── */}
+      <EditorialPageHero
+        variant="sanctuary"
+        artworkUrl={ARCHIVE_HERO_BANNERS.scripture}
+        artworkAlt="Sách Kinh Thánh cổ mở dưới ánh sáng ban mai"
+        align="left"
+        showWave
+        breadcrumb={[
+          { label: 'Trang Chủ', href: '/' },
+          { label: 'Kinh Thánh' },
+        ]}
+        eyebrow="QUY ĐIỂN THÁNH KINH CÔNG GIÁO · 73 SÁCH"
+        title="Kinh Thánh"
+        accentWord="Cựu & Tân Ước"
+        subtitle="“Lời Chúa là ngọn đèn soi cho con bước, là ánh sáng chỉ đường con đi.” (Tv 119,105) — Chọn một sách bên dưới để mở trình đọc đa bản dịch, chú giải phụng vụ và đối chiếu địa lý Thánh Địa."
+        actions={
+          <>
             <Link
               href="/kinh-thanh/sang-the/1"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-sm shadow-md transition-all"
+              prefetch={false}
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-6 py-3 font-sans text-xs font-medium tracking-wide text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)] sm:text-sm"
             >
-              <BookOpen className="w-4 h-4" />
-              <span>Bắt Đầu Đọc: Sáng Thế 1</span>
-              <ArrowRight className="w-4 h-4" />
+              <BookOpen className="h-4 w-4" />
+              <span>Bắt Đầu: Sáng Thế 1</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/kinh-thanh/mat-theu/1"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--bg-card)] hover:border-amber-500/60 border border-[var(--border-card)] text-[var(--text-main)] font-serif font-bold text-sm shadow-sm transition-all"
+              prefetch={false}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/90 px-6 py-3 font-sans text-xs font-medium text-[var(--text-main)] backdrop-blur-sm transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)] sm:text-sm"
             >
-              <span>Đọc Tân Ước: Mát-thêu 1</span>
-              <ChevronRight className="w-4 h-4 text-amber-500" />
+              <span>Tân Ước: Mát-thêu 1</span>
+              <ChevronRight className="h-4 w-4 text-[var(--accent-gold)]" />
             </Link>
-          </div>
-        </div>
-      </section>
+          </>
+        }
+      />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12 w-full flex-1">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         {/* Featured Scripture Passages */}
-        <section aria-labelledby="featured-passages-heading" className="space-y-4">
-          <h2
-            id="featured-passages-heading"
-            className="font-serif font-bold text-lg sm:text-xl text-[var(--text-main)] flex items-center gap-2"
-          >
-            <VeriduCrossIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-            <span>Các Chương Kinh Thánh Nền Tảng</span>
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <section aria-labelledby="featured-passages-heading" className="space-y-6">
+          <EditorialSectionHeader
+            align="split"
+            eyebrow="KHỞI ĐẦU ĐỌC LỜI CHÚA"
+            title="Các Chương Kinh Thánh Nền Tảng"
+          />
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
             {FEATURED_PASSAGES.map((p) => (
               <Link
                 key={p.href}
                 href={p.href}
                 prefetch={false}
-                className="group p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 transition-all shadow-sm"
+                className="group rounded-[20px] border border-[var(--border-card)] bg-[var(--bg-card)] p-4 shadow-[0_6px_22px_-14px_rgba(44,42,38,0.12)] transition-all duration-300 hover:border-[var(--accent-gold)]/60 hover:bg-[var(--nav-pill-active)]/40"
               >
-                <div className="font-serif font-bold text-sm text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                <div className="font-display text-base font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)] sm:text-lg">
                   {p.label}
                 </div>
-                <div className="text-xs text-[var(--text-muted)] mt-1">{p.sub}</div>
+                <div className="mt-1 font-serif text-xs italic text-[var(--text-muted)]">
+                  {p.sub}
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
         {/* Old Testament (46 Books) */}
-        <section aria-labelledby="old-testament-heading" className="space-y-5">
-          <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-3">
-            <h2
-              id="old-testament-heading"
-              className="font-serif font-black text-xl sm:text-2xl text-[var(--text-main)] flex items-center gap-2.5"
-            >
-              <VeriduScrollIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              <span>Cựu Ước ({otBooks.length} Sách)</span>
-            </h2>
-            <span className="text-xs font-serif text-[var(--text-muted)] uppercase tracking-wider">
-              Vetus Testamentum
-            </span>
+        <section aria-labelledby="old-testament-heading" className="space-y-6">
+          <div className="space-y-1">
+            <EditorialSectionHeader
+              align="split"
+              eyebrow="VETUS TESTAMENTUM"
+              title={`Cựu Ước (${otBooks.length} Sách)`}
+            />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {otBooks.map((book) => (
               <Link
                 key={book.slug}
                 href={`/kinh-thanh/${book.slug}/1`}
                 prefetch={false}
-                className="group flex flex-col justify-between p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 hover:bg-amber-500/5 transition-all shadow-xs"
+                className="group flex flex-col justify-between rounded-[20px] border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-all duration-200 hover:border-[var(--accent-gold)]/60 hover:bg-[var(--nav-pill-active)]/45"
               >
-                <span className="font-serif font-bold text-sm text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                <span className="font-display text-base font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
                   {book.nameVi}
                 </span>
                 {book.totalChapters > 0 && (
-                  <span className="text-[11px] text-[var(--text-muted)] mt-1.5">
+                  <span className="mt-1.5 font-sans text-[11px] text-[var(--text-muted)]">
                     {book.totalChapters} chương
                   </span>
                 )}
@@ -207,33 +207,28 @@ export default async function KinhThanhIndexPage() {
         </section>
 
         {/* New Testament (27 Books) */}
-        <section aria-labelledby="new-testament-heading" className="space-y-5">
-          <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-3">
-            <h2
-              id="new-testament-heading"
-              className="font-serif font-black text-xl sm:text-2xl text-[var(--text-main)] flex items-center gap-2.5"
-            >
-              <VeriduCrossIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              <span>Tân Ước ({ntBooks.length} Sách)</span>
-            </h2>
-            <span className="text-xs font-serif text-[var(--text-muted)] uppercase tracking-wider">
-              Novum Testamentum
-            </span>
+        <section aria-labelledby="new-testament-heading" className="space-y-6">
+          <div className="space-y-1">
+            <EditorialSectionHeader
+              align="split"
+              eyebrow="NOVUM TESTAMENTUM"
+              title={`Tân Ước (${ntBooks.length} Sách)`}
+            />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {ntBooks.map((book) => (
               <Link
                 key={book.slug}
                 href={`/kinh-thanh/${book.slug}/1`}
                 prefetch={false}
-                className="group flex flex-col justify-between p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/50 hover:bg-amber-500/5 transition-all shadow-xs"
+                className="group flex flex-col justify-between rounded-[20px] border border-[var(--border-card)] bg-[var(--bg-card)] p-4 transition-all duration-200 hover:border-[var(--accent-gold)]/60 hover:bg-[var(--nav-pill-active)]/45"
               >
-                <span className="font-serif font-bold text-sm text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                <span className="font-display text-base font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
                   {book.nameVi}
                 </span>
                 {book.totalChapters > 0 && (
-                  <span className="text-[11px] text-[var(--text-muted)] mt-1.5">
+                  <span className="mt-1.5 font-sans text-[11px] text-[var(--text-muted)]">
                     {book.totalChapters} chương
                   </span>
                 )}

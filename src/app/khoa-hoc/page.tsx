@@ -4,21 +4,26 @@ import Image from 'next/image';
 import { fetchCourses } from '@/lib/api';
 import AdBanner from '@/components/AdBanner';
 import VeriduPlaceholder from '@/components/VeriduPlaceholder';
-import { 
-  BookOpen, 
-  Search, 
-  ChevronRight, 
-  Scroll, 
-  Award, 
-  GraduationCap, 
-  Clock, 
-  Layers, 
-  CheckCircle2, 
+import EditorialPageHero from '@/components/editorial/EditorialPageHero';
+import EditorialArchiveToolbar from '@/components/editorial/EditorialArchiveToolbar';
+import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
+import {
+  VeriduCrossIcon,
+  VeriduScriptureIcon,
+  VeriduScrollIcon,
+  VeriduKeysIcon,
+  VeriduStarIcon,
+} from '@/components/icons/VeriduIcons';
+import {
+  BookOpen,
+  Search,
+  ChevronRight,
+  Clock,
+  Layers,
   SlidersHorizontal,
   X,
-  BookMarked,
-  Gamepad2,
-  Library
+  ArrowRight,
+  Award,
 } from 'lucide-react';
 
 export const revalidate = 3600; // ISR 1h cache + on-demand revalidatePath on course save
@@ -27,13 +32,15 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.
 
 export const metadata = {
   title: 'Khóa Học Giáo Lý & Kinh Thánh Trực Tuyến',
-  description: 'Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.',
+  description:
+    'Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.',
   alternates: {
     canonical: `${SITE_URL}/khoa-hoc`,
   },
   openGraph: {
     title: 'Khóa Học Giáo Lý & Kinh Thánh Trực Tuyến | VERIDU',
-    description: 'Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.',
+    description:
+      'Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.',
     url: `${SITE_URL}/khoa-hoc`,
     siteName: 'VERIDU',
     locale: 'vi_VN',
@@ -51,60 +58,62 @@ export default async function CoursesPage({
   const searchQuery = sp.s?.toLowerCase() || '';
   const sortOrder = sp.sort || 'newest';
 
-  // Fetch all raw courses
   const allCourses = await fetchCourses();
 
-  // Canonical category matcher & display label mapping (handles both DB slugs and Vietnamese names)
   const CATEGORY_DEFS = [
     { id: 'all', name: 'Tất Cả Khóa Học', aliases: [] as string[] },
     { id: 'cuu-uoc', name: 'Kinh Thánh Cựu Ước', aliases: ['cuu-uoc', 'cựu ước', 'cuu uoc'] },
     { id: 'tan-uoc', name: 'Kinh Thánh Tân Ước', aliases: ['tan-uoc', 'tân ước', 'tan uoc'] },
     { id: 'phung-vu', name: 'Thần Học Phụng Vụ', aliases: ['phung-vu', 'phụng vụ', 'phung vu'] },
     { id: 'than-hoc', name: 'Thần Học Tín Lý', aliases: ['than-hoc', 'thần học', 'than hoc'] },
-    { id: 'giao-ly', name: 'Giáo Lý Dự Tòng & Hôn Nhân', aliases: ['giao-ly', 'giáo lý', 'giao ly'] },
+    {
+      id: 'giao-ly',
+      name: 'Giáo Lý Dự Tòng & Hôn Nhân',
+      aliases: ['giao-ly', 'giáo lý', 'giao ly'],
+    },
     { id: 'triet-hoc', name: 'Triết Học Kitô Giáo', aliases: ['triet-hoc', 'triết học', 'triet hoc'] },
   ];
 
   const matchCategory = (courseCategory: string | undefined, catId: string) => {
     if (!catId || catId === 'all') return true;
-    const def = CATEGORY_DEFS.find(c => c.id === catId);
+    const def = CATEGORY_DEFS.find((c) => c.id === catId);
     if (!def) return false;
     const raw = (courseCategory || '').trim().toLowerCase();
-    return def.aliases.some(alias => raw === alias || raw.includes(alias));
+    return def.aliases.some((alias) => raw === alias || raw.includes(alias));
   };
 
   const getCategoryDisplayLabel = (courseCategory: string | undefined) => {
     if (!courseCategory) return '';
     const raw = courseCategory.trim().toLowerCase();
     const matched = CATEGORY_DEFS.find(
-      c => c.id !== 'all' && c.aliases.some(alias => raw === alias || raw.includes(alias))
+      (c) => c.id !== 'all' && c.aliases.some((alias) => raw === alias || raw.includes(alias))
     );
     return matched ? matched.name : courseCategory;
   };
 
-  const categories = CATEGORY_DEFS.map(def => ({
+  const categories = CATEGORY_DEFS.map((def) => ({
     id: def.id,
     name: def.name,
-    count: def.id === 'all'
-      ? allCourses.length
-      : allCourses.filter(c => matchCategory(c.category, def.id)).length,
+    count:
+      def.id === 'all'
+        ? allCourses.length
+        : allCourses.filter((c) => matchCategory(c.category, def.id)).length,
   }));
 
-  // Filtering
   let filteredCourses = [...allCourses];
 
   if (activeCategory !== 'all') {
-    filteredCourses = filteredCourses.filter(c => matchCategory(c.category, activeCategory));
+    filteredCourses = filteredCourses.filter((c) => matchCategory(c.category, activeCategory));
   }
 
   if (searchQuery) {
-    filteredCourses = filteredCourses.filter(c => 
-      c.title.toLowerCase().includes(searchQuery) || 
-      c.description.toLowerCase().includes(searchQuery)
+    filteredCourses = filteredCourses.filter(
+      (c) =>
+        c.title.toLowerCase().includes(searchQuery) ||
+        c.description.toLowerCase().includes(searchQuery)
     );
   }
 
-  // Sorting
   if (sortOrder === 'oldest') {
     filteredCourses.reverse();
   }
@@ -118,236 +127,205 @@ export default async function CoursesPage({
         '@type': 'ListItem',
         position: 1,
         name: 'Trang Chủ',
-        item: siteUrl
+        item: siteUrl,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Khóa Học Giáo Lý & Kinh Thánh',
-        item: `${siteUrl}/khoa-hoc`
-      }
-    ]
+        item: `${siteUrl}/khoa-hoc`,
+      },
+    ],
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] w-full font-sans transition-colors duration-300 pb-24">
-      {/* Schema.org BreadcrumbList */}
+    <div className="min-h-screen w-full bg-[var(--bg-main)] pb-24 font-sans text-[var(--text-main)] transition-colors duration-300">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      
-      {/* ── 1. SACRED HERO SECTION (CLEAN PARCHMENT / LIGHT & DARK COMPLIANT) ── */}
-      <section className="relative w-full pt-28 sm:pt-36 pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[var(--border-card)] bg-gradient-to-b from-amber-500/[0.04] via-transparent to-[var(--bg-main)]">
-        <div className="absolute inset-0 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:24px_24px] opacity-10 dark:opacity-15 pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-amber-500/5 dark:bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
 
-        <div className="relative max-w-4xl mx-auto text-center space-y-4">
-          <h1 className="font-serif font-black text-3xl sm:text-5xl lg:text-6xl text-[var(--text-main)] tracking-tight leading-tight">
-            Khóa Học Giáo Lý{' '}
-            <span className="bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 dark:from-amber-300 dark:via-amber-400 dark:to-amber-100 bg-clip-text text-transparent">
-              &amp; Kinh Thánh Trực Tuyến
-            </span>
-          </h1>
+      {/* ── 1. BRAND 2.0 SANCTUARY HERO ── */}
+      <EditorialPageHero
+        variant="sanctuary"
+        artworkUrl={ARCHIVE_HERO_BANNERS.courses}
+        artworkAlt="Hành lang tu viện Romanesque và cây ô-liu dưới ánh nắng ban mai"
+        align="left"
+        showWave
+        breadcrumb={[
+          { label: 'Trang Chủ', href: '/' },
+          { label: 'Khóa Học' },
+        ]}
+        eyebrow="VIA · VERITAS · VITA"
+        title="Học Viện"
+        accentWord="Đức Tin"
+        subtitle="Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo."
+        stats={[
+          {
+            icon: <VeriduScriptureIcon className="h-3.5 w-3.5" />,
+            value: allCourses.length,
+            label: 'Khóa học chuẩn mực',
+          },
+          {
+            icon: <VeriduScrollIcon className="h-3.5 w-3.5" />,
+            label: 'Tự học linh hoạt',
+          },
+          {
+            icon: <Award className="h-3.5 w-3.5" />,
+            label: 'Chứng nhận hoàn thành',
+          },
+        ]}
+      />
 
-          <p className="font-serif italic text-sm sm:text-base lg:text-lg text-[var(--text-muted)] max-w-2xl sm:max-w-3xl mx-auto leading-relaxed">
-            Hành trình khám phá Lời Chúa qua các lộ trình học tập chuyên sâu từ Nhập môn Cựu Ước, Tân Ước cho đến Thần học Phụng vụ và Giáo luật Công giáo.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <div className="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] flex items-center gap-2 text-xs font-serif text-[var(--text-muted)] shadow-sm">
-              <GraduationCap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span><strong className="text-[var(--text-main)] font-mono">{allCourses.length}</strong> Khóa học chuẩn mực</span>
-            </div>
-
-            <div className="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] flex items-center gap-1.5 text-xs font-serif text-[var(--text-muted)] shadow-sm">
-              <Scroll className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
-              <span>Tự Học Linh Hoạt</span>
-            </div>
-
-            <div className="px-3.5 py-1.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] flex items-center gap-1.5 text-xs font-serif text-[var(--text-muted)] shadow-sm">
-              <Award className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Cấp Chứng Nhận VERIDU</span>
-            </div>
-
-            <Link
-              href="/admin/khoa-hoc"
-              className="px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-serif font-bold text-xs shadow-md shadow-amber-500/20 transition-all flex items-center gap-1.5"
-            >
-              <Scroll className="w-3.5 h-3.5" />
-              <span>Studio Soạn Khóa Học</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 2. TWO-COLUMN WORKSPACE: 70% COURSES + 30% STICKY SIDEBAR ── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          
-          {/* ══════════════════════════════════════════════════════════════════
-              LEFT COLUMN: COURSE CARDS & TOOLBAR (70% - 8/12 COLUMNS)
-             ══════════════════════════════════════════════════════════════════ */}
-          <div className="lg:col-span-8 space-y-6">
-            
-            {/* Top Toolbar: Results Info & Sorting */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-sm">
-              <div className="flex items-center gap-3">
-                <span className="text-xs sm:text-sm font-serif text-[var(--text-muted)]">
-                  Tìm thấy <strong className="text-[var(--text-main)] font-mono">{filteredCourses.length}</strong> khóa học
-                </span>
-
-                {(activeCategory !== 'all' || searchQuery) && (
-                  <Link
-                    href="/khoa-hoc"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-serif transition"
-                  >
-                    <span>Xóa bộ lọc</span>
-                    <X className="w-3 h-3" />
-                  </Link>
-                )}
-              </div>
-
-              {/* Sort Switcher */}
-              <div className="flex items-center gap-2 text-xs font-serif text-[var(--text-muted)]">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-amber-500" />
-                <span>Sắp xếp:</span>
-                <div className="flex items-center gap-1 bg-[var(--bg-main)] p-1 rounded-2xl border border-[var(--border-card)]">
-                  <Link
-                    href={`/khoa-hoc?category=${activeCategory}&s=${searchQuery}&sort=newest`}
-                    rel="nofollow"
-                    prefetch={false}
-                    className={`px-3 py-1 rounded-xl transition ${
-                      sortOrder === 'newest'
-                        ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
-                    }`}
-                  >
-                    Mới nhất
-                  </Link>
-                  <Link
-                    href={`/khoa-hoc?category=${activeCategory}&s=${searchQuery}&sort=oldest`}
-                    rel="nofollow"
-                    prefetch={false}
-                    className={`px-3 py-1 rounded-xl transition ${
-                      sortOrder === 'oldest'
-                        ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
-                    }`}
-                  >
-                    Cũ nhất
-                  </Link>
+      {/* ── 2. TWO-COLUMN WORKSPACE ── */}
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* LEFT COLUMN: COURSE CARDS & TOOLBAR (8/12) */}
+          <div className="space-y-6 lg:col-span-8">
+            <EditorialArchiveToolbar
+              resultCount={filteredCourses.length}
+              resultLabel="khóa học"
+              hasActiveFilters={activeCategory !== 'all' || Boolean(searchQuery)}
+              resetHref="/khoa-hoc"
+              rightSlot={
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                  <span>Sắp xếp:</span>
+                  <div className="flex items-center gap-1 rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] p-1">
+                    <Link
+                      href={`/khoa-hoc?category=${activeCategory}&s=${searchQuery}&sort=newest`}
+                      rel="nofollow"
+                      prefetch={false}
+                      className={`rounded-full px-3 py-1 font-sans text-[11px] font-medium transition-colors ${
+                        sortOrder === 'newest'
+                          ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                      }`}
+                    >
+                      Mới nhất
+                    </Link>
+                    <Link
+                      href={`/khoa-hoc?category=${activeCategory}&s=${searchQuery}&sort=oldest`}
+                      rel="nofollow"
+                      prefetch={false}
+                      className={`rounded-full px-3 py-1 font-sans text-[11px] font-medium transition-colors ${
+                        sortOrder === 'oldest'
+                          ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                      }`}
+                    >
+                      Cũ nhất
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </div>
+              }
+            />
 
-            {/* Courses Grid: 2 Columns */}
             {filteredCourses.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {filteredCourses.map((course: any) => (
-                  <div
+                  <article
                     key={course.id}
-                    className="bg-[var(--bg-card)] border border-[var(--border-card)] rounded-3xl overflow-hidden hover:border-amber-500/50 transition-all duration-300 flex flex-col justify-between shadow-md hover:shadow-xl group"
+                    className="group flex flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-[0_8px_28px_-14px_rgba(44,42,38,0.12)] transition-all duration-300 hover:border-[var(--accent-gold)]/55 hover:shadow-[0_18px_38px_-16px_rgba(44,42,38,0.18)]"
                   >
                     <div>
-                      {/* Course Thumbnail */}
-                      <div className="relative w-full aspect-video bg-slate-900 overflow-hidden">
+                      <Link
+                        href={`/khoa-hoc/${course.slug}`}
+                        prefetch={false}
+                        className="relative block aspect-video w-full overflow-hidden bg-[var(--bg-surface)]"
+                      >
                         {course.thumbnail ? (
                           <Image
                             src={course.thumbnail}
                             alt={course.title}
                             fill
-                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <VeriduPlaceholder
                             variant="course"
                             alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         )}
 
-                        {/* Category Badge */}
                         {course.category && (
-                          <span className="absolute top-3 left-3 text-[10px] font-serif font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-white/90 dark:bg-slate-950/85 px-3 py-1 rounded-full border border-amber-500/30 backdrop-blur-md shadow-sm">
+                          <span className="absolute left-3 top-3 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--bg-card)]/90 px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-gold-text)] backdrop-blur-md">
                             {getCategoryDisplayLabel(course.category)}
                           </span>
                         )}
 
-                        {/* Lessons / Duration badge if available */}
-                        <span className="absolute bottom-3 right-3 text-[10px] font-mono text-stone-200 bg-slate-950/80 px-2.5 py-1 rounded-lg backdrop-blur-md border border-white/10 flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-amber-400" />
+                        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 font-sans text-[10px] font-medium text-stone-100 backdrop-blur-md">
+                          <Clock className="h-3 w-3 text-[#D6B26E]" />
                           <span>Tự Học</span>
                         </span>
-                      </div>
+                      </Link>
 
-                      {/* Content Details */}
-                      <div className="p-6 space-y-3">
-                        <h3 className="font-serif font-bold text-lg text-[var(--text-main)] leading-snug line-clamp-2 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                          {course.title}
+                      <div className="space-y-2.5 p-6">
+                        <h3 className="font-display text-xl font-medium leading-snug text-[var(--text-main)] transition-colors line-clamp-2 group-hover:text-[var(--accent-gold-text)]">
+                          <Link href={`/khoa-hoc/${course.slug}`} prefetch={false}>
+                            {course.title}
+                          </Link>
                         </h3>
-                        <p className="text-xs text-[var(--text-muted)] line-clamp-3 leading-relaxed font-sans">
+                        <p className="font-serif text-xs leading-relaxed text-[var(--text-muted)] line-clamp-3 sm:text-[13px]">
                           {course.description}
                         </p>
                       </div>
                     </div>
 
-                    {/* Bottom CTA Action Button */}
-                    <div className="p-6 pt-0">
+                    <div className="px-6 pb-6 pt-0">
                       <Link
                         href={`/khoa-hoc/${course.slug}`}
-                        className="w-full py-3 rounded-2xl bg-[var(--bg-main)] hover:bg-amber-500 hover:text-slate-950 text-[var(--text-main)] border border-[var(--border-card)] hover:border-amber-500 text-xs font-serif font-bold flex items-center justify-center gap-2 transition-all shadow-sm group-hover:shadow-md cursor-pointer"
+                        prefetch={false}
+                        className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] py-2.5 font-sans text-xs font-medium tracking-wide text-[var(--text-main)] transition-all duration-200 hover:border-[var(--cta-primary-bg)] hover:bg-[var(--cta-primary-bg)] hover:text-[var(--cta-primary-fg)]"
                       >
                         <span>Tham Gia Học Ngay</span>
-                        <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             ) : (
-              <div className="p-12 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] text-center space-y-4">
-                <BookOpen className="w-12 h-12 text-[var(--text-muted)] mx-auto opacity-50" />
-                <h3 className="font-serif font-bold text-lg text-[var(--text-main)]">
+              <div className="space-y-4 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-12 text-center">
+                <BookOpen className="mx-auto h-10 w-10 text-[var(--accent-gold)] opacity-55" />
+                <h3 className="font-display text-xl font-medium text-[var(--text-main)]">
                   Không tìm thấy khóa học phù hợp
                 </h3>
-                <p className="text-xs text-[var(--text-muted)] font-serif max-w-md mx-auto">
-                  Vui lòng thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm để khám phá các khóa học sẵn có.
+                <p className="mx-auto max-w-md font-serif text-xs text-[var(--text-muted)] sm:text-sm">
+                  Vui lòng thử chọn chuyên mục khác hoặc xóa từ khóa tìm kiếm để khám phá các khóa
+                  học sẵn có.
                 </p>
                 <Link
                   href="/khoa-hoc"
-                  className="inline-block px-5 py-2.5 rounded-2xl bg-amber-500 text-slate-950 font-serif font-bold text-xs shadow-md"
+                  prefetch={false}
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-6 py-2.5 font-sans text-xs font-medium text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)]"
                 >
                   Xem Tất Cả Khóa Học
                 </Link>
               </div>
             )}
 
-            {/* In-Feed Native Free Ad Space / AdSense */}
-            <div className="pt-4">
+            <div className="pt-2">
               <AdBanner
                 slotId="khoa-hoc-infeed"
                 format="horizontal"
                 customTitle="Ủng Hộ Dự Án Giáo Dục Đức Tin VERIDU"
                 customSubtitle="Cùng chung tay số hóa tài liệu, giáo án và xây dựng nền tảng học tập trực tuyến phụng sự cộng đồng Dân Chúa."
-                customLink="/soan-bai"
+                customLink="/thu-vien"
               />
             </div>
-
           </div>
 
-          {/* ══════════════════════════════════════════════════════════════════
-              RIGHT COLUMN: STICKY SIDEBAR (30% - 4/12 COLUMNS)
-             ══════════════════════════════════════════════════════════════════ */}
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
-            
-            {/* Block 1: Search Widget */}
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-sm space-y-3">
-              <h4 className="font-serif font-bold text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2">
-                <Search className="w-4 h-4" />
+          {/* RIGHT COLUMN: STICKY SIDEBAR (4/12) */}
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
+            {/* Search Widget */}
+            <div className="space-y-3 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-5 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)]">
+              <h4 className="flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-gold-text)]">
+                <Search className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                 <span>Tìm Kiếm Khóa Học</span>
               </h4>
-              
+
               <form action="/khoa-hoc" method="GET" className="relative w-full">
                 {activeCategory !== 'all' && (
                   <input type="hidden" name="category" value={activeCategory} />
@@ -357,26 +335,31 @@ export default async function CoursesPage({
                   name="s"
                   defaultValue={searchQuery}
                   placeholder="Nhập tên khóa học, chủ đề..."
-                  className="w-full pl-10 pr-8 py-2.5 rounded-2xl bg-[var(--bg-main)] border border-[var(--border-card)] text-xs text-[var(--text-main)] focus:outline-none focus:border-amber-500 font-sans shadow-inner"
+                  className="w-full rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] py-2.5 pl-10 pr-9 font-sans text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-gold)] focus:outline-none"
                 />
-                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-3" />
+                <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[var(--text-muted)]" />
                 {searchQuery && (
                   <Link
-                    href={activeCategory === 'all' ? '/khoa-hoc' : `/khoa-hoc?category=${activeCategory}`}
+                    href={
+                      activeCategory === 'all'
+                        ? '/khoa-hoc'
+                        : `/khoa-hoc?category=${activeCategory}`
+                    }
                     rel={activeCategory === 'all' ? undefined : 'nofollow'}
                     prefetch={false}
-                    className="absolute right-3 top-3 text-[var(--text-muted)] hover:text-rose-500"
+                    className="absolute right-3 top-2.5 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                    aria-label="Xóa từ khóa tìm kiếm"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="h-4 w-4" />
                   </Link>
                 )}
               </form>
             </div>
 
-            {/* Block 2: Category Filter List (Vertical Pill Menu) */}
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-sm space-y-3">
-              <h4 className="font-serif font-bold text-xs uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2">
-                <Layers className="w-4 h-4" />
+            {/* Category Filter List */}
+            <div className="space-y-3 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-5 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)]">
+              <h4 className="flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-gold-text)]">
+                <Layers className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                 <span>Chuyên Mục Đào Tạo</span>
               </h4>
 
@@ -387,21 +370,27 @@ export default async function CoursesPage({
                   return (
                     <Link
                       key={cat.id}
-                      href={isCleanAll ? '/khoa-hoc' : `/khoa-hoc?category=${cat.id}${searchQuery ? `&s=${searchQuery}` : ''}`}
+                      href={
+                        isCleanAll
+                          ? '/khoa-hoc'
+                          : `/khoa-hoc?category=${cat.id}${searchQuery ? `&s=${searchQuery}` : ''}`
+                      }
                       rel={isCleanAll ? undefined : 'nofollow'}
                       prefetch={false}
-                      className={`w-full px-4 py-2.5 rounded-2xl text-xs font-serif flex items-center justify-between transition-all ${
+                      className={`flex w-full items-center justify-between rounded-full px-4 py-2 font-serif text-xs transition-all ${
                         isActive
-                          ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-main)]'
+                          ? 'bg-[var(--nav-pill-active)] font-semibold text-[var(--text-main)] border border-[var(--accent-gold)]/40'
+                          : 'border border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-main)] hover:text-[var(--text-main)]'
                       }`}
                     >
                       <span className="truncate">{cat.name}</span>
-                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
-                        isActive 
-                          ? 'bg-slate-950/20 text-slate-950 font-bold' 
-                          : 'bg-[var(--bg-main)] text-[var(--text-muted)] border border-[var(--border-card)]'
-                      }`}>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                          isActive
+                            ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                            : 'border border-[var(--border-card)] bg-[var(--bg-main)] text-[var(--text-muted)]'
+                        }`}
+                      >
                         {cat.count}
                       </span>
                     </Link>
@@ -410,7 +399,6 @@ export default async function CoursesPage({
               </div>
             </div>
 
-            {/* Block 3: Free Advertisement / Google AdSense Sidebar Box */}
             <AdBanner
               slotId="khoa-hoc-sidebar"
               format="rectangle"
@@ -419,69 +407,75 @@ export default async function CoursesPage({
               customLink="/thu-vien/sach"
             />
 
-            {/* Block 4: Quick Educational Shortcuts */}
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-sm space-y-3">
-              <h4 className="font-serif font-bold text-xs uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-2">
-                <Scroll className="w-4 h-4 text-amber-500" />
+            {/* Quick Study Shortcuts */}
+            <div className="space-y-3 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-5 shadow-[0_8px_28px_-16px_rgba(44,42,38,0.12)]">
+              <h4 className="flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+                <VeriduCrossIcon className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                 <span>Học Tập &amp; Khảo Cứu Mở Rộng</span>
               </h4>
 
               <div className="space-y-2">
                 <Link
                   href="/giao-ly"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--bg-main)] hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition group"
+                  prefetch={false}
+                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-3 transition-colors hover:border-[var(--accent-gold)]/55"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                    <BookMarked className="w-4 h-4" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+                    <VeriduKeysIcon className="h-4 w-4" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h5 className="font-serif font-bold text-xs text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <div className="min-w-0 flex-1">
+                    <h5 className="font-display text-sm font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
                       Giáo Lý Toàn Thư CCC
                     </h5>
-                    <p className="text-[10px] text-[var(--text-muted)] font-serif truncate">2.865 số điều khoản chuẩn mực</p>
+                    <p className="truncate font-serif text-[11px] text-[var(--text-muted)]">
+                      2.865 số điều khoản chuẩn mực
+                    </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:translate-x-1 transition-transform" />
+                  <ChevronRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-gold)]" />
                 </Link>
 
                 <Link
                   href="/quiz"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--bg-main)] hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition group"
+                  prefetch={false}
+                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-3 transition-colors hover:border-[var(--accent-gold)]/55"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-                    <Gamepad2 className="w-4 h-4" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+                    <VeriduStarIcon className="h-4 w-4" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h5 className="font-serif font-bold text-xs text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                      Đấu Trường Quiz
+                  <div className="min-w-0 flex-1">
+                    <h5 className="font-display text-sm font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
+                      Đấu Trường Giáo Lý
                     </h5>
-                    <p className="text-[10px] text-[var(--text-muted)] font-serif truncate">Thi đấu tri thức thời gian thực</p>
+                    <p className="truncate font-serif text-[11px] text-[var(--text-muted)]">
+                      Ôn tập trắc nghiệm cùng cộng đoàn
+                    </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:translate-x-1 transition-transform" />
+                  <ChevronRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-gold)]" />
                 </Link>
 
                 <Link
                   href="/thu-vien/tai-lieu"
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--bg-main)] hover:bg-amber-500/10 border border-[var(--border-card)] hover:border-amber-500/40 transition group"
+                  prefetch={false}
+                  className="group flex items-center gap-3 rounded-[18px] border border-[var(--border-card)] bg-[var(--bg-main)] p-3 transition-colors hover:border-[var(--accent-gold)]/55"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                    <Library className="w-4 h-4" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/30 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+                    <VeriduScrollIcon className="h-4 w-4" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h5 className="font-serif font-bold text-xs text-[var(--text-main)] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <div className="min-w-0 flex-1">
+                    <h5 className="font-display text-sm font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-gold-text)]">
                       Kho Slide &amp; Giáo Án PDF
                     </h5>
-                    <p className="text-[10px] text-[var(--text-muted)] font-serif truncate">Học liệu mục vụ miễn phí</p>
+                    <p className="truncate font-serif text-[11px] text-[var(--text-muted)]">
+                      Học liệu mục vụ miễn phí
+                    </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:translate-x-1 transition-transform" />
+                  <ChevronRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent-gold)]" />
                 </Link>
               </div>
             </div>
-
           </aside>
-
         </div>
       </main>
-
     </div>
   );
 }
