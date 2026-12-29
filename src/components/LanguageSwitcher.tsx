@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Globe, ChevronDown, Check } from 'lucide-react';
+import { VeriduCrossIcon } from '@/components/icons/VeriduIcons';
 import { useTranslation } from '@/context/LanguageContext';
 import { SupportedLocale } from '@/locales/types';
 
@@ -9,7 +10,7 @@ interface LocaleOption {
   code: SupportedLocale;
   label: string;
   nativeLabel: string;
-  flag: string;
+  shortTag: string;
 }
 
 const LOCALES: LocaleOption[] = [
@@ -17,19 +18,19 @@ const LOCALES: LocaleOption[] = [
     code: 'vi',
     label: 'Tiếng Việt',
     nativeLabel: 'Tiếng Việt (Mặc định)',
-    flag: '🇻🇳',
+    shortTag: 'VN',
   },
   {
     code: 'en',
     label: 'English',
     nativeLabel: 'English (International)',
-    flag: '🇬🇧',
+    shortTag: 'EN',
   },
   {
     code: 'la',
     label: 'Latina',
     nativeLabel: 'Lingua Latina (Liturgica)',
-    flag: '🇻🇦',
+    shortTag: 'LA',
   },
 ];
 
@@ -38,20 +39,29 @@ interface LanguageSwitcherProps {
   compact?: boolean;
 }
 
-export default function LanguageSwitcher({ className = '', compact = false }: LanguageSwitcherProps) {
+export default function LanguageSwitcher({
+  className = '',
+  compact = false,
+}: LanguageSwitcherProps) {
   const { locale, setLocale, t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleSelect = (code: SupportedLocale) => {
@@ -68,24 +78,28 @@ export default function LanguageSwitcher({ className = '', compact = false }: La
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Chọn ngôn ngữ / Select Language"
         aria-expanded={isOpen}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-stone-100 dark:bg-slate-900/80 hover:bg-stone-200 dark:hover:bg-slate-850 border border-stone-300 dark:border-slate-700/60 text-stone-800 dark:text-slate-200 hover:border-amber-500/50 hover:text-amber-700 dark:hover:text-amber-400 transition-all shadow-sm text-xs font-semibold cursor-pointer"
+        className={`flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-surface)]/80 text-[var(--text-main)] transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)] ${
+          compact ? 'px-2.5 py-1.5 text-[11px]' : 'px-3 py-1.5 text-xs'
+        } font-medium`}
         title="Ngôn ngữ / Language"
       >
-        <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span className="text-xs uppercase tracking-wider">{activeOption.code}</span>
-        <span className="text-sm leading-none">{activeOption.flag}</span>
+        <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
+        <span className="uppercase tracking-wider">{activeOption.code}</span>
         <ChevronDown
-          className={`w-3 h-3 text-stone-500 dark:text-slate-400 transition-transform duration-200 ${
+          className={`h-3 w-3 text-[var(--text-muted)] transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900/95 backdrop-blur-xl border border-stone-200 dark:border-slate-700/80 shadow-2xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-3.5 py-2 border-b border-stone-200 dark:border-slate-800 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 font-serif flex items-center justify-between">
-            <span>🌐 {t('header.language', 'Chọn Ngôn Ngữ')}</span>
-            <span className="font-mono text-[9px] text-stone-400 dark:text-slate-500">i18n</span>
+        <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]/98 py-2 shadow-xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150">
+          <div className="flex items-center justify-between border-b border-[var(--border-card)] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-gold-text)]">
+            <span className="flex items-center gap-1.5">
+              <Globe className="h-3 w-3" />
+              {t('header.language', 'Ngôn Ngữ')}
+            </span>
+            <span className="font-mono text-[9px] text-[var(--text-muted)]">i18n</span>
           </div>
 
           <div className="py-1">
@@ -96,29 +110,36 @@ export default function LanguageSwitcher({ className = '', compact = false }: La
                   key={option.code}
                   type="button"
                   onClick={() => handleSelect(option.code)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 text-left text-xs transition-colors cursor-pointer ${
+                  className={`flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left text-xs transition-colors ${
                     isSelected
-                      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold'
-                      : 'text-stone-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800/80 hover:text-stone-900 dark:hover:text-white'
+                      ? 'bg-[var(--nav-pill-active)] font-semibold text-[var(--text-main)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="text-lg leading-none">{option.flag}</span>
+                    <span className="inline-flex h-6 w-7 items-center justify-center rounded-md border border-[var(--border-card)] bg-[var(--bg-main)] font-mono text-[10px] font-bold text-[var(--accent-gold-text)]">
+                      {option.shortTag}
+                    </span>
                     <div className="flex flex-col">
-                      <span className="font-medium text-xs">{option.nativeLabel}</span>
-                      <span className="text-[10px] text-stone-500 dark:text-slate-400 uppercase tracking-wider font-mono">
-                        {option.code} · {option.label}
+                      <span className="text-xs font-medium text-[var(--text-main)]">
+                        {option.nativeLabel}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        {option.label}
                       </span>
                     </div>
                   </div>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 ml-2" />}
+                  {isSelected && (
+                    <Check className="ml-2 h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <div className="px-3.5 py-2 mt-1 border-t border-stone-200 dark:border-slate-800 text-[9px] text-stone-500 dark:text-slate-400 font-serif leading-tight">
-            ✝️ Bản dịch hàn lâm &amp; Phụng vụ chuẩn tắc
+          <div className="mt-1 flex items-center gap-1.5 border-t border-[var(--border-card)] px-3.5 py-2 font-serif text-[10px] italic text-[var(--text-muted)]">
+            <VeriduCrossIcon className="h-3 w-3 shrink-0 text-[var(--accent-gold)]" />
+            <span>Bản dịch hàn lâm &amp; phụng vụ chuẩn tắc</span>
           </div>
         </div>
       )}

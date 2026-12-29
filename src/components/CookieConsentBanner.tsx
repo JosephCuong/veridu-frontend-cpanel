@@ -9,12 +9,11 @@ export default function CookieConsentBanner() {
   const [isVisible, setIsVisible] = useState<boolean>(false);
 
   useEffect(() => {
-    // Check if user already consented
-    const localConsent = typeof window !== 'undefined' ? localStorage.getItem('veridu_cookie_consent') : null;
+    const localConsent =
+      typeof window !== 'undefined' ? localStorage.getItem('veridu_cookie_consent') : null;
     const cookieConsent = Cookies.get('veridu_cookie_consent');
 
     if (!localConsent && !cookieConsent) {
-      // Delay slightly for smooth page entrance
       const timer = setTimeout(() => {
         setIsVisible(true);
       }, 1200);
@@ -27,11 +26,11 @@ export default function CookieConsentBanner() {
     if (typeof window !== 'undefined') {
       localStorage.setItem('veridu_cookie_consent', 'accepted');
     }
-    Cookies.set('veridu_cookie_consent', 'accepted', { 
-      expires: 365, 
-      path: '/', 
+    Cookies.set('veridu_cookie_consent', 'accepted', {
+      expires: 365,
+      path: '/',
       sameSite: 'lax',
-      secure: typeof window !== 'undefined' && window.location.protocol === 'https:'
+      secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
     });
   };
 
@@ -40,53 +39,52 @@ export default function CookieConsentBanner() {
   return (
     <aside
       aria-label="Thông báo Cookie & Bảo mật"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 max-w-md w-auto animate-in fade-in slide-in-from-bottom-5 duration-300 pointer-events-auto"
+      className="pointer-events-auto fixed bottom-4 left-4 right-4 z-50 w-auto max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-300 sm:bottom-6 sm:left-6 sm:right-auto"
     >
-      <div className="relative rounded-2xl bg-slate-950/90 dark:bg-slate-950/95 border border-amber-500/30 p-4 sm:p-5 shadow-2xl backdrop-blur-2xl text-slate-200">
-        
-        {/* Close Button */}
+      <div className="relative rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]/96 p-3.5 text-[var(--text-main)] shadow-[0_18px_42px_-16px_rgba(35,31,27,0.28)] backdrop-blur-xl sm:p-4">
         <button
           type="button"
           onClick={handleAccept}
-          className="absolute top-3 right-3 text-slate-400 hover:text-slate-200 p-1 rounded-lg transition-colors cursor-pointer"
+          className="absolute right-2.5 top-2.5 cursor-pointer rounded-full p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]"
           title="Đóng thông báo"
           aria-label="Đóng thông báo"
         >
-          <X className="w-4 h-4" />
+          <X className="h-3.5 w-3.5" />
         </button>
 
-        <div className="flex items-start gap-3.5 pr-5">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0 shadow-md shadow-amber-500/10">
-            <ShieldCheck className="w-5 h-5" />
+        <div className="flex items-start gap-3 pr-6">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] text-[var(--accent-gold-text)]">
+            <ShieldCheck className="h-4 w-4" />
           </div>
 
           <div className="space-y-1">
-            <h4 className="font-serif font-bold text-sm text-white flex items-center gap-1.5">
-              <span>Bảo Mật &amp; Trải Nghiệm Học Tập</span>
+            <h4 className="font-display text-[15px] font-semibold leading-snug text-[var(--text-main)]">
+              Bảo Mật &amp; Trải Nghiệm Học Tập
             </h4>
-            <p className="text-xs text-slate-300 leading-relaxed font-sans">
-              VERIDU sử dụng cookie thiết yếu nhằm duy trì phiên đăng nhập bảo mật, ghi nhận chuỗi học tập (streak) và tối ưu hóa tốc độ tải trang.
+            <p className="text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+              VERIDU dùng cookie thiết yếu để duy trì phiên đăng nhập an toàn và ghi nhận tiến
+              trình học tập của bạn.
             </p>
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--border-card)]/80 pt-3">
           <Link
             href="/chinh-sach-bao-mat"
-            className="text-[11px] text-amber-400 hover:text-amber-300 underline font-medium"
+            prefetch={false}
+            className="text-[11px] font-medium text-[var(--accent-gold-text)] underline underline-offset-2 transition-opacity hover:opacity-80"
           >
-            Tìm hiểu Chính Sách Bảo Mật
+            Chính Sách Bảo Mật
           </Link>
 
           <button
             type="button"
             onClick={handleAccept}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-serif font-bold text-xs shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer text-center"
+            className="cursor-pointer whitespace-nowrap rounded-full bg-[var(--cta-primary-bg)] px-4 py-1.5 text-xs font-medium text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)]"
           >
-            Đã hiểu &amp; Chấp nhận
+            Đã hiểu
           </button>
         </div>
-
       </div>
     </aside>
   );

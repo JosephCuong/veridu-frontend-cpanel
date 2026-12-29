@@ -164,7 +164,7 @@ export default async function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-amber-500 selection:text-slate-950 flex flex-col font-sans transition-colors duration-300">
+    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-[var(--accent-gold)] selection:text-[#12100C] flex flex-col font-sans transition-colors duration-300">
       <EditorialLandingHome
         courses={courses}
         homepageData={homepageData}

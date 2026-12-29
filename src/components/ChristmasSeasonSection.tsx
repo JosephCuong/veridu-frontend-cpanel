@@ -57,7 +57,9 @@ export default function ChristmasSeasonSection({
   initialFeastIndex,
 }: ChristmasSeasonSectionProps) {
   const defaultFeast =
-    typeof initialFeastIndex === 'number' && initialFeastIndex >= 0 && initialFeastIndex < CHRISTMAS_FEASTS.length
+    typeof initialFeastIndex === 'number' &&
+    initialFeastIndex >= 0 &&
+    initialFeastIndex < CHRISTMAS_FEASTS.length
       ? initialFeastIndex
       : 0;
 
@@ -95,7 +97,7 @@ export default function ChristmasSeasonSection({
 
   const scrollSlider = (direction: 'left' | 'right') => {
     if (!sliderRef.current) return;
-    const offset = direction === 'left' ? -375 : 375;
+    const offset = direction === 'left' ? -360 : 360;
     sliderRef.current.scrollBy({ left: offset, behavior: 'smooth' });
   };
 
@@ -113,66 +115,70 @@ export default function ChristmasSeasonSection({
   return (
     <section
       aria-label="Chuyên mục Mùa Giáng Sinh VERIDU"
-      className="relative w-full overflow-hidden bg-[#0E1528] text-stone-100 border-y border-[#D8A74E]/35"
+      className="relative w-full overflow-hidden border-y border-[#D6B26E]/25 bg-[#12100D] text-[#F4EFE6]"
     >
-      {/* Nocturnal Bethlehem starlight radial glow */}
+      {/* Warm Bethlehem candlelight & starlight radial glow */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 14% 20%, rgba(216, 167, 78, 0.22), transparent 44%), radial-gradient(circle at 86% 78%, rgba(245, 230, 200, 0.12), transparent 46%), radial-gradient(circle at 50% 0%, rgba(216, 167, 78, 0.14), transparent 40%)',
+            'radial-gradient(circle at 14% 22%, rgba(214, 178, 110, 0.18), transparent 45%), radial-gradient(circle at 86% 78%, rgba(214, 178, 110, 0.10), transparent 46%), radial-gradient(circle at 50% 0%, rgba(244, 239, 230, 0.06), transparent 40%)',
         }}
+        aria-hidden="true"
       />
 
-      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 py-16 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-stretch">
-          {/* ── LEFT COLUMN (4 cols): SACRED AXIS, LIVE COUNTDOWN & 5 FEASTS ── */}
-          <div className="lg:col-span-4 flex flex-col justify-between rounded-3xl border border-[#D8A74E]/35 bg-gradient-to-b from-[#17213E]/95 via-[#121A32]/95 to-[#0B1020]/95 p-7 sm:p-8 xl:p-9 shadow-2xl relative overflow-hidden">
-            <div className="pointer-events-none absolute inset-3 rounded-2xl border border-[#D8A74E]/15" />
+      <div className="relative mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-20 lg:px-14 lg:py-24">
+        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+          {/* ── LEFT COLUMN (4 cols): SACRED AXIS, MEDALLION COUNTDOWN & 5 FEASTS ── */}
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#D6B26E]/28 bg-gradient-to-b from-[#1B1713] via-[#16130F] to-[#110E0B] p-6 shadow-2xl sm:p-8 lg:col-span-4">
+            <div
+              className="pointer-events-none absolute inset-3 rounded-[18px] border border-[#D6B26E]/12"
+              aria-hidden="true"
+            />
 
-            <div className="relative z-10 flex flex-col items-center text-center space-y-4">
-              <span className="text-[10px] sm:text-[11px] font-mono tracking-[0.26em] uppercase text-[#E6BE6C]">
-                MÙA GIÁNG SINH · TEMPUS NATIVITATIS
+            <div className="relative z-10 flex flex-col items-center space-y-4 text-center">
+              <span className="font-cinzel text-[10.5px] tracking-[0.26em] text-[#E2C383] uppercase">
+                TEMPUS NATIVITATIS · GIÁNG SINH
               </span>
 
               {/* Vertical Minimalist Sacred Symbols */}
-              <div className="flex flex-col items-center py-1 text-[#E6BE6C]" aria-hidden="true">
-                <VeriduStarIcon className="w-11 h-11 drop-shadow-[0_0_18px_rgba(230,190,108,0.65)]" />
-                <span className="w-[1px] h-6 bg-gradient-to-b from-[#E6BE6C]/85 to-[#E6BE6C]/30 my-1.5" />
-                <VeriduCrownIcon className="w-8 h-8" />
-                <span className="w-[1px] h-6 bg-gradient-to-b from-[#E6BE6C]/85 to-[#E6BE6C]/30 my-1.5" />
-                <VeriduMangerIcon className="w-8 h-8" />
+              <div className="flex flex-col items-center py-1 text-[#D6B26E]" aria-hidden="true">
+                <VeriduStarIcon className="h-10 w-10 drop-shadow-[0_0_16px_rgba(214,178,110,0.5)]" />
+                <span className="my-1.5 h-5 w-px bg-gradient-to-b from-[#D6B26E]/80 to-[#D6B26E]/25" />
+                <VeriduCrownIcon className="h-7 w-7" />
+                <span className="my-1.5 h-5 w-px bg-gradient-to-b from-[#D6B26E]/80 to-[#D6B26E]/25" />
+                <VeriduMangerIcon className="h-7 w-7" />
               </div>
 
-              <div className="space-y-1.5">
-                <h2 className="font-playfair font-bold text-2xl sm:text-3xl tracking-wide text-[#FAF0D7]">
+              <div className="space-y-1">
+                <h2 className="font-cinzel text-xl font-medium tracking-[0.12em] text-[#FAF8F3] sm:text-2xl">
                   Gloria in Excelsis Deo
                 </h2>
-                <p className="text-xs sm:text-sm tracking-[0.12em] uppercase text-[#E6BE6C]/90">
+                <p className="font-cormorant text-sm italic tracking-[0.12em] text-[#D6B26E] sm:text-[15px]">
                   Vinh Danh Thiên Chúa Trên Trời
                 </p>
               </div>
 
-              {/* Live Christmas Eve Countdown / Day Banner */}
-              <div className="w-full rounded-2xl bg-[#090E1C]/85 border border-[#D8A74E]/35 p-4 mt-2">
+              {/* Refined Antique-Gold Countdown Medallions */}
+              <div className="mt-2 w-full rounded-2xl border border-[#D6B26E]/28 bg-[#12100D]/85 p-4">
                 {countdown.ready && countdown.isArrived ? (
                   <div className="space-y-1 text-center">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D8A74E]/20 text-[#FAF0D7] font-mono text-[10px] font-bold uppercase tracking-wider">
-                      <VeriduStarIcon className="w-3.5 h-3.5 text-[#E6BE6C]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D6B26E]/18 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E2C383]">
+                      <VeriduStarIcon className="h-3.5 w-3.5 text-[#D6B26E]" />
                       Đại Lễ Đang Diễn Ra
                     </span>
-                    <p className="font-serif text-xs sm:text-sm text-[#FAF0D7] font-bold pt-1">
+                    <p className="pt-1 font-serif text-sm font-medium text-[#FAF8F3]">
                       Đấng Cứu Độ đã sinh ra cho anh em (Lc 2,11)
                     </p>
-                    <p className="text-[11px] font-serif text-stone-400">
+                    <p className="font-serif text-xs italic text-[#A89F91]">
                       Bình an dưới thế cho loài người Chúa thương
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-[#E6BE6C]">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>Đếm Ngược Lễ Mẹ Thiên Chúa 01/01</span>
+                    <div className="flex items-center justify-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#E2C383]">
+                      <Clock className="h-3.5 w-3.5 text-[#D6B26E]" />
+                      <span>Đếm ngược Lễ Mẹ Thiên Chúa 01/01</span>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       {[
@@ -182,12 +188,12 @@ export default function ChristmasSeasonSection({
                       ].map((unit) => (
                         <div
                           key={unit.label}
-                          className="rounded-xl bg-[#131C36] border border-[#D8A74E]/25 py-2.5 px-1 text-center"
+                          className="rounded-2xl border border-[#D6B26E]/28 bg-[#181511] px-1 py-2.5 text-center"
                         >
-                          <div className="font-mono font-black text-xl sm:text-2xl text-[#FAF0D7] tabular-nums">
+                          <div className="font-display text-xl font-semibold tabular-nums text-[#FAF8F3] sm:text-2xl">
                             {unit.val}
                           </div>
-                          <div className="font-mono text-[9px] tracking-[0.18em] text-[#E6BE6C]/80 mt-0.5">
+                          <div className="mt-0.5 font-sans text-[9.5px] font-medium tracking-[0.18em] text-[#D6B26E]/85">
                             {unit.label}
                           </div>
                         </div>
@@ -199,21 +205,21 @@ export default function ChristmasSeasonSection({
             </div>
 
             {/* Interactive 5 Christmas Feasts */}
-            <div className="relative z-10 mt-6 pt-5 border-t border-[#D8A74E]/20 space-y-3.5">
+            <div className="relative z-10 mt-6 space-y-3.5 border-t border-[#D6B26E]/18 pt-5">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="font-mono uppercase tracking-wider text-stone-400">
+                <span className="uppercase tracking-[0.14em] text-[#A89F91]">
                   5 Chặng Lễ Mùa Giáng Sinh
                 </span>
                 {isViewingCurrent ? (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#D8A74E]/20 border border-[#E6BE6C]/45 text-[#FAF0D7] font-mono text-[10px] font-bold uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6B26E]/45 bg-[#D6B26E]/18 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#FAF8F3]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E2C383]" />
                     {activeFeast.shortDate}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setSelectedFeastIdx(currentFeastIdx)}
-                    className="text-[10px] font-mono uppercase tracking-wider text-[#E6BE6C] hover:underline cursor-pointer"
+                    className="cursor-pointer text-[10.5px] font-medium uppercase tracking-wider text-[#D6B26E] hover:underline"
                   >
                     Về lễ hiện tại
                   </button>
@@ -229,16 +235,16 @@ export default function ChristmasSeasonSection({
                       key={f.id}
                       type="button"
                       onClick={() => setSelectedFeastIdx(idx)}
-                      className={`relative py-2 px-1 rounded-xl border font-mono text-[10px] font-bold transition-all cursor-pointer ${
+                      className={`relative cursor-pointer rounded-xl border px-1 py-2 font-mono text-[10.5px] font-semibold transition-all ${
                         isSelected
-                          ? 'bg-[#D8A74E]/25 border-[#E6BE6C]/70 text-[#FAF0D7] shadow-[0_0_16px_rgba(230,190,108,0.28)]'
-                          : 'bg-white/[0.03] border-white/10 text-stone-400 hover:border-[#D8A74E]/45 hover:text-stone-200'
+                          ? 'border-[#E2C383]/75 bg-[#D6B26E]/22 text-[#FAF8F3] shadow-[0_0_16px_rgba(214,178,110,0.22)]'
+                          : 'border-white/10 bg-white/[0.03] text-[#A89F91] hover:border-[#D6B26E]/45 hover:text-[#F4EFE6]'
                       }`}
                       aria-pressed={isSelected}
                       title={`${f.dateLabel} — ${f.label}`}
                     >
                       {isCurrent && (
-                        <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-300 ring-2 ring-[#121A32]" />
+                        <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#E2C383] ring-2 ring-[#16130F]" />
                       )}
                       {f.shortDate}
                     </button>
@@ -246,24 +252,25 @@ export default function ChristmasSeasonSection({
                 })}
               </div>
 
-              <div className="rounded-2xl bg-[#090E1C]/80 border border-[#D8A74E]/25 p-4 space-y-2 text-left">
-                <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.12em]">
-                  <span className="text-[#E6BE6C]">{activeFeast.latinTag}</span>
-                  <span className="text-stone-400">{activeFeast.dateLabel}</span>
+              <div className="space-y-2 rounded-2xl border border-[#D6B26E]/22 bg-[#12100D]/80 p-4 text-left">
+                <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.14em]">
+                  <span className="font-cinzel text-[#E2C383]">{activeFeast.latinTag}</span>
+                  <span className="text-[#A89F91]">{activeFeast.dateLabel}</span>
                 </div>
-                <h3 className="font-playfair font-bold text-sm sm:text-base text-[#FAF0D7]">
+                <h3 className="font-display text-base font-semibold text-[#FAF8F3] sm:text-lg">
                   {activeFeast.label}
                 </h3>
-                <p className="font-serif italic text-xs text-[#F0DFB8] leading-relaxed">
+                <p className="font-serif text-xs italic leading-relaxed text-[#E8D9B8]">
                   {activeFeast.scriptureQuote}{' '}
                   <Link
                     href={activeFeast.scriptureHref}
-                    className="not-italic font-mono text-[10px] text-[#E6BE6C] hover:underline"
+                    prefetch={false}
+                    className="not-italic font-mono text-[10.5px] text-[#D6B26E] hover:underline"
                   >
                     ({activeFeast.scriptureRef})
                   </Link>
                 </p>
-                <p className="text-[11px] font-serif text-stone-400 leading-relaxed">
+                <p className="font-serif text-[11.5px] leading-relaxed text-[#A89F91]">
                   {activeFeast.summary}
                 </p>
               </div>
@@ -271,74 +278,86 @@ export default function ChristmasSeasonSection({
           </div>
 
           {/* ── RIGHT COLUMN (8 cols): GIVEAWAY BANNER + CHRISTMAS CONTENT SLIDER ── */}
-          <div className="lg:col-span-8 flex flex-col justify-between gap-6">
+          <div className="flex flex-col justify-between gap-6 lg:col-span-8">
             {/* Header Row */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#E6BE6C]">
-                  <VeriduStarIcon className="w-4 h-4" />
-                  Không Gian Mùa Giáng Sinh 2026
+                <span className="inline-flex items-center gap-2 font-cormorant text-xs font-semibold uppercase tracking-[0.22em] text-[#E2C383]">
+                  <VeriduStarIcon className="h-4 w-4 text-[#D6B26E]" />
+                  <span>Không Gian Mùa Giáng Sinh 2026</span>
                 </span>
-                <h2 className="font-playfair font-black text-2xl sm:text-4xl text-[#FAF0D7] tracking-tight">
-                  Ánh Sáng Bê-lem &amp; Suy Niệm Mùa Giáng Sinh
+                <h2
+                  className="font-display font-medium leading-tight text-[#FAF8F3]"
+                  style={{ fontSize: 'clamp(1.75rem, 1.25rem + 1.4vw, 2.65rem)' }}
+                >
+                  Ánh Sáng Bê-lem{' '}
+                  <em className="font-normal italic text-[#D6B26E]">&amp; Suy Niệm Giáng Sinh</em>
                 </h2>
-                <p className="text-xs sm:text-sm font-serif text-stone-300/90 max-w-2xl leading-relaxed">
-                  Tuyển tập bài khảo cứu Kinh Thánh, Thánh Nhạc phụng vụ và Mini-game Đố Vui Giáng Sinh giúp cộng đoàn sống sâu mầu nhiệm Ngôi Lời Nhập Thể.
+                <p className="max-w-2xl font-serif text-sm italic leading-relaxed text-[#C9C1B4]">
+                  Tuyển tập bài khảo cứu Kinh Thánh, Thánh Nhạc phụng vụ và Mini-game Đố Vui giúp
+                  cộng đoàn sống sâu mầu nhiệm Ngôi Lời Nhập Thể.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => scrollSlider('left')}
                   aria-label="Xem bài trước"
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-[#D8A74E]/20 border border-[#D8A74E]/30 text-[#FAF0D7] transition cursor-pointer"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D6B26E]/35 bg-white/[0.04] text-[#FAF8F3] transition-colors hover:border-[#D6B26E] hover:bg-[#D6B26E] hover:text-[#12100C]"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollSlider('right')}
                   aria-label="Xem bài tiếp theo"
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-[#D8A74E]/20 border border-[#D8A74E]/30 text-[#FAF0D7] transition cursor-pointer"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D6B26E]/35 bg-white/[0.04] text-[#FAF8F3] transition-colors hover:border-[#D6B26E] hover:bg-[#D6B26E] hover:text-[#12100C]"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            {/* Featured Mini-Game Giveaway Banner */}
-            <div className="rounded-3xl border border-[#E6BE6C]/45 bg-gradient-to-r from-[#23203A]/95 via-[#1C2340]/95 to-[#121A32]/95 p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+            {/* Featured Marian New Year Giveaway Banner */}
+            <div className="flex flex-col justify-between gap-5 rounded-[24px] border border-[#D6B26E]/38 bg-gradient-to-r from-[#1F1A14] via-[#191510] to-[#13100D] p-5 shadow-xl sm:p-6 md:flex-row md:items-center">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#D8A74E]/20 border border-[#E6BE6C]/50 text-[#E6BE6C] flex items-center justify-center shrink-0">
-                  <Gift className="w-6 h-6" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#D6B26E]/45 bg-[#D6B26E]/15 text-[#E2C383]">
+                  <Gift className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#E6BE6C]">
-                    MINIGAME ĐẦU NĂM MỚI 2027 · HẠN CHÓT 01/01
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#E2C383]">
+                    Đố Vui Đầu Năm Mới 2027 · Hạn Chót 01/01
                   </span>
-                  <h3 className="font-playfair font-bold text-lg sm:text-xl text-[#FAF0D7]">
-                    Đố Vui Lễ Đức Maria, Mẹ Thiên Chúa — Nhận Quà Lưu Niệm
+                  <h3 className="font-display text-lg font-medium text-[#FAF8F3] sm:text-xl">
+                    Lễ Đức Maria, Mẹ Thiên Chúa — Nhận Quà Lưu Niệm
                   </h3>
-                  <p className="text-xs font-serif text-stone-300 leading-relaxed">
-                    Trả lời 5 câu đố về đặc ân, tín điều &amp; Kinh Thánh để tải <strong className="text-[#FAF0D7]">Thiệp Năm Mới 2027 in Tên Thánh riêng</strong> và nhận <strong className="text-[#E6BE6C]">Mã Dự Thưởng MARIA-XXXX</strong> (1 Nhất · 1 Nhì · 1 Ba · 3 Khuyến Khích).
+                  <p className="font-serif text-xs leading-relaxed text-[#C9C1B4]">
+                    Trả lời 5 câu đố để tải{' '}
+                    <strong className="font-semibold text-[#FAF8F3]">
+                      Thiệp Năm Mới 2027 in Tên Thánh riêng
+                    </strong>{' '}
+                    và nhận{' '}
+                    <strong className="font-semibold text-[#E2C383]">Mã Dự Thưởng MARIA-XXXX</strong>{' '}
+                    (1 Nhất · 1 Nhì · 1 Ba · 3 Khuyến Khích).
                   </p>
                 </div>
               </div>
 
               <Link
                 href={MARIAN_NEW_YEAR_CONFIG.giveawayHref}
-                className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-playfair font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition hover:scale-[1.03]"
+                prefetch={false}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#D6B26E] px-6 py-2.5 font-display text-sm font-semibold text-[#12100C] shadow-lg transition-colors hover:bg-[#E2C383]"
               >
                 <span>Tham Gia Ngay</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
             {/* Horizontal Slider of Christmas Articles & Sacred Music */}
             <div
               ref={sliderRef}
-              className="flex gap-5 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-[#D8A74E]/40 scrollbar-track-transparent"
+              className="scrollbar-hide flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2"
             >
               {items.length > 0 ? (
                 items.map((item) => {
@@ -347,10 +366,11 @@ export default function ChristmasSeasonSection({
                     <Link
                       key={item.id}
                       href={item.href}
-                      className="group snap-start shrink-0 w-[290px] sm:w-[325px] rounded-3xl overflow-hidden border border-[#D8A74E]/25 hover:border-[#E6BE6C]/60 bg-[#121A32]/90 flex flex-col justify-between shadow-lg transition-all duration-300 hover:-translate-y-1"
+                      prefetch={false}
+                      className="group flex w-[290px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[22px] border border-[#D6B26E]/22 bg-[#181511]/95 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-[#D6B26E]/55 sm:w-[325px]"
                     >
                       <div>
-                        <div className="relative h-44 w-full overflow-hidden bg-[#0A1020]">
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#100E0B]">
                           {hasThumb ? (
                             <img
                               src={item.thumbnailUrl!}
@@ -358,54 +378,57 @@ export default function ChristmasSeasonSection({
                               onError={() =>
                                 setFailedImages((prev) => ({ ...prev, [item.id]: true }))
                               }
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                               loading="lazy"
                             />
                           ) : (
                             <VeriduPlaceholder
-                              variant={item.kind === 'music' ? 'article' : 'article'}
+                              variant={item.kind === 'music' ? 'music' : 'article'}
                               alt={item.title}
-                              className="w-full h-full object-cover"
+                              className="h-full w-full object-cover"
                             />
                           )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1020]/90 via-transparent to-transparent" />
-                          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1020]/85 border border-[#D8A74E]/40 text-[#E6BE6C] text-[10px] font-mono font-bold uppercase tracking-wider backdrop-blur-md">
+                          <div
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12100D]/85 via-transparent to-transparent"
+                            aria-hidden="true"
+                          />
+                          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-[#D6B26E]/40 bg-[#12100D]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E2C383] backdrop-blur-md">
                             {item.kind === 'music' ? (
-                              <VeriduLyreIcon className="w-3 h-3" />
+                              <VeriduLyreIcon className="h-3 w-3" />
                             ) : (
-                              <VeriduScriptureIcon className="w-3 h-3" />
+                              <VeriduScriptureIcon className="h-3 w-3" />
                             )}
-                            <span className="truncate max-w-[200px]">{item.badge}</span>
+                            <span className="max-w-[200px] truncate">{item.badge}</span>
                           </span>
                         </div>
 
-                        <div className="p-5 space-y-2">
-                          <h3 className="font-playfair font-bold text-base text-[#FAF0D7] leading-snug line-clamp-2 group-hover:text-[#E6BE6C] transition-colors">
+                        <div className="space-y-2 p-5">
+                          <h3 className="line-clamp-2 font-display text-[17px] font-medium leading-snug text-[#FAF8F3] transition-colors group-hover:text-[#E2C383]">
                             {item.title}
                           </h3>
-                          <p className="text-xs font-serif text-stone-400 line-clamp-2 leading-relaxed">
+                          <p className="line-clamp-2 font-serif text-xs leading-relaxed text-[#A89F91]">
                             {item.excerpt}
                           </p>
                         </div>
                       </div>
 
-                      <div className="px-5 pb-5 pt-2 flex items-center justify-between text-[11px] font-mono text-stone-400 border-t border-white/5">
+                      <div className="flex items-center justify-between border-t border-white/8 px-5 pb-4 pt-3 text-[11px] text-[#A89F91]">
                         <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="w-3 h-3 text-[#E6BE6C]" />
+                          <Calendar className="h-3 w-3 text-[#D6B26E]" />
                           {formatShortDate(item.publishedAt) || item.meta || 'VERIDU'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[#E6BE6C] font-bold group-hover:translate-x-1 transition-transform">
+                        <span className="inline-flex items-center gap-1 font-medium text-[#E2C383] transition-transform group-hover:translate-x-1">
                           <span>Xem</span>
-                          <ArrowRight className="w-3 h-3" />
+                          <ArrowRight className="h-3 w-3" />
                         </span>
                       </div>
                     </Link>
                   );
                 })
               ) : (
-                <div className="w-full p-8 rounded-3xl bg-[#121A32]/70 border border-[#D8A74E]/20 text-center text-xs font-serif text-stone-300">
+                <div className="w-full rounded-[22px] border border-[#D6B26E]/20 bg-[#181511]/80 p-8 text-center font-serif text-xs text-[#C9C1B4]">
                   Khám phá các bài suy niệm Mùa Giáng Sinh tại{' '}
-                  <Link href="/thu-vien" className="text-[#E6BE6C] underline">
+                  <Link href="/thu-vien" prefetch={false} className="text-[#E2C383] underline">
                     Thư Viện VERIDU
                   </Link>
                   .
@@ -414,29 +437,32 @@ export default function ChristmasSeasonSection({
             </div>
 
             {/* Bottom Quick Links */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#D8A74E]/20 text-xs font-serif">
-              <div className="flex flex-wrap items-center gap-4 text-stone-300">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#D6B26E]/18 pt-3 font-serif text-xs">
+              <div className="flex flex-wrap items-center gap-5 text-[#C9C1B4]">
                 <Link
                   href="/kinh-thanh/lu-ca/2"
-                  className="hover:text-[#E6BE6C] transition inline-flex items-center gap-1.5"
+                  prefetch={false}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#E2C383]"
                 >
-                  <VeriduScriptureIcon className="w-3.5 h-3.5 text-[#E6BE6C]" />
+                  <VeriduScriptureIcon className="h-3.5 w-3.5 text-[#D6B26E]" />
                   <span>Tin Mừng Đêm Giáng Sinh (Lc 2)</span>
                 </Link>
                 <Link
                   href="/thanh-nhac"
-                  className="hover:text-[#E6BE6C] transition inline-flex items-center gap-1.5"
+                  prefetch={false}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-[#E2C383]"
                 >
-                  <VeriduLyreIcon className="w-3.5 h-3.5 text-[#E6BE6C]" />
+                  <VeriduLyreIcon className="h-3.5 w-3.5 text-[#D6B26E]" />
                   <span>Thánh Nhạc Phụng Vụ</span>
                 </Link>
               </div>
               <Link
                 href="/thu-vien"
-                className="text-[#E6BE6C] font-bold hover:underline inline-flex items-center gap-1"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 font-medium text-[#E2C383] hover:underline"
               >
                 <span>Xem toàn bộ Thư viện</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>

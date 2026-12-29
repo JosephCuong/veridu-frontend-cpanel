@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Calendar, BookOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, ArrowRight } from 'lucide-react';
 import { Article } from '@/lib/api';
 import VeriduPlaceholder from '@/components/VeriduPlaceholder';
 
@@ -17,41 +17,43 @@ export default function ArticleCarousel({ articles }: ArticleCarouselProps) {
 
   const scrollLeft = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -320, behavior: 'smooth' });
+      scrollContainerRef.current.scrollBy({ left: -340, behavior: 'smooth' });
     }
   };
 
   const scrollRight = () => {
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 320, behavior: 'smooth' });
+      scrollContainerRef.current.scrollBy({ left: 340, behavior: 'smooth' });
     }
   };
 
   if (!articles || articles.length === 0) return null;
 
   return (
-    <div className="relative group">
-      {/* Scroll Buttons - Visible on hover on desktop */}
-      <button 
+    <div className="group relative">
+      {/* Circular Editorial Navigation Controls */}
+      <button
+        type="button"
         onClick={scrollLeft}
         aria-label="Cuộn sang trái"
-        className="absolute left-0 top-1/2 -translate-y-1/2 -ml-4 z-10 p-2 bg-[var(--bg-card)] border border-[var(--border-card)] rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center hover:bg-amber-500 hover:text-slate-950"
+        className="absolute left-0 top-1/2 z-10 -ml-4 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/95 text-[var(--text-main)] shadow-md opacity-0 backdrop-blur-md transition-all duration-200 hover:border-[var(--accent-gold)] hover:bg-[var(--cta-primary-bg)] hover:text-[var(--cta-primary-fg)] group-hover:opacity-100 md:flex"
       >
-        <ChevronLeft className="w-5 h-5" />
+        <ChevronLeft className="h-4 w-4" />
       </button>
 
-      <button 
+      <button
+        type="button"
         onClick={scrollRight}
         aria-label="Cuộn sang phải"
-        className="absolute right-0 top-1/2 -translate-y-1/2 -mr-4 z-10 p-2 bg-[var(--bg-card)] border border-[var(--border-card)] rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center hover:bg-amber-500 hover:text-slate-950"
+        className="absolute right-0 top-1/2 z-10 -mr-4 hidden h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/95 text-[var(--text-main)] shadow-md opacity-0 backdrop-blur-md transition-all duration-200 hover:border-[var(--accent-gold)] hover:bg-[var(--cta-primary-bg)] hover:text-[var(--cta-primary-fg)] group-hover:opacity-100 md:flex"
       >
-        <ChevronRight className="w-5 h-5" />
+        <ChevronRight className="h-4 w-4" />
       </button>
 
-      {/* Carousel Container */}
-      <div 
+      {/* Snap Carousel Track */}
+      <div
         ref={scrollContainerRef}
-        className="flex overflow-x-auto gap-6 pb-6 snap-x snap-mandatory scrollbar-hide"
+        className="scrollbar-hide flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:gap-6"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
         {articles.map((article) => {
@@ -62,84 +64,95 @@ export default function ArticleCarousel({ articles }: ArticleCarouselProps) {
             ? new Date(article.created_at).toLocaleDateString('vi-VN', {
                 day: '2-digit',
                 month: '2-digit',
-                year: 'numeric'
+                year: 'numeric',
               })
             : '';
 
-          const titleText = typeof article.title === 'string'
-            ? article.title.replace(/<[^>]*>/g, '')
-            : 'Bài viết VERIDU';
+          const titleText =
+            typeof article.title === 'string'
+              ? article.title.replace(/<[^>]*>/g, '')
+              : 'Bài viết VERIDU';
 
           const excerptText = article.excerpt
             ? article.excerpt.replace(/<[^>]*>/g, '')
             : '';
 
           return (
-            <div 
-              key={article.id} 
-              className="snap-start shrink-0 w-[280px] sm:w-[320px] bg-[var(--bg-card)] border border-[var(--border-card)] rounded-3xl overflow-hidden flex flex-col hover:border-amber-500/50 transition-all shadow-lg hover:-translate-y-1 group/card"
+            <article
+              key={article.id}
+              className="veridu-card-container group/card flex w-[285px] shrink-0 snap-start flex-col overflow-hidden rounded-[22px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-[0_6px_22px_-14px_rgba(35,31,27,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--accent-gold)]/55 hover:shadow-[0_16px_34px_-16px_rgba(35,31,27,0.2)] sm:w-[328px]"
             >
               {/* Card Media Header */}
-              <div className="relative h-44 overflow-hidden bg-slate-900 flex items-center justify-center">
+              <Link
+                href={`/${article.slug}`}
+                prefetch={false}
+                className="relative block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-surface)]"
+              >
                 {hasImage ? (
-                  <Image 
-                    src={imgSrc} 
-                    alt={titleText} 
+                  <Image
+                    src={imgSrc}
+                    alt={titleText}
                     fill
-                    onError={() => setImageErrors(prev => ({ ...prev, [String(article.id)]: true }))}
-                    className="object-cover group-hover/card:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 640px) 280px, 320px"
+                    loading="lazy"
+                    onError={() =>
+                      setImageErrors((prev) => ({ ...prev, [String(article.id)]: true }))
+                    }
+                    className="object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
+                    sizes="(max-width: 640px) 285px, 328px"
                   />
                 ) : (
                   <VeriduPlaceholder
                     categoryHint={`${article.category || ''} ${titleText}`}
                     alt={titleText}
-                    className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-105"
                   />
                 )}
 
                 {article.category && (
-                  <div className="absolute top-3 left-3 px-2.5 py-1 bg-amber-500/90 backdrop-blur-md text-slate-950 text-[10px] font-bold uppercase tracking-wider rounded-lg shadow-md">
+                  <span className="absolute left-3.5 top-3.5 rounded-full border border-[var(--border-card)]/70 bg-[var(--bg-card)]/92 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)] shadow-sm backdrop-blur-md">
                     {article.category}
-                  </div>
+                  </span>
                 )}
-              </div>
+              </Link>
 
               {/* Card Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                <div>
+              <div className="flex flex-1 flex-col justify-between space-y-4 p-5 sm:p-6">
+                <div className="space-y-2.5">
                   {formattedDate && (
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2">
-                      <Calendar className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                      <Calendar className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                       <span>{formattedDate}</span>
                     </div>
                   )}
-                  
-                  <h3 className="font-serif font-bold text-base text-[var(--text-main)] mb-2 line-clamp-2 leading-snug group-hover/card:text-amber-500 transition-colors">
-                    {titleText}
+
+                  <h3 className="line-clamp-2 font-display text-[17px] font-medium leading-snug text-[var(--text-main)] transition-colors group-hover/card:text-[var(--accent-gold-text)]">
+                    <Link href={`/${article.slug}`} prefetch={false}>
+                      {titleText}
+                    </Link>
                   </h3>
-                  
+
                   {excerptText && (
-                    <p className="text-xs text-[var(--text-muted)] line-clamp-3 leading-relaxed">
+                    <p className="line-clamp-3 font-serif text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
                       {excerptText}
                     </p>
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[var(--border-card)]">
-                  <Link 
+                <div className="border-t border-[var(--border-card)]/80 pt-3.5">
+                  <Link
                     href={`/${article.slug}`}
-                    className="inline-flex items-center gap-2 text-amber-800 dark:text-amber-400 text-xs font-bold hover:underline transition-colors"
+                    prefetch={false}
+                    className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-[var(--text-main)] transition-colors hover:text-[var(--accent-gold-text)]"
                   >
-                    <BookOpen className="w-4 h-4" /> Đọc bài viết &rarr;
+                    <span>Đọc bài viết</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)] transition-transform duration-200 group-hover/card:translate-x-1" />
                   </Link>
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
     </div>
   );
 }
-

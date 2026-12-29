@@ -443,7 +443,7 @@ export default function ChristmasQuizGame() {
           </div>
           <Link
             href="/me-thien-chua"
-            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-playfair font-bold text-xs uppercase tracking-wider whitespace-nowrap"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-display font-bold text-xs uppercase tracking-wider whitespace-nowrap"
           >
             <span>Tham Gia 01/01</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -463,7 +463,7 @@ export default function ChristmasQuizGame() {
               <VeriduStarIcon className="w-7 h-7 drop-shadow-[0_0_12px_rgba(230,190,108,0.6)]" />
             </div>
 
-            <h1 className="font-playfair font-black text-3xl sm:text-5xl text-[#FAF0D7] tracking-tight leading-tight">
+            <h1 className="font-display font-black text-3xl sm:text-5xl text-[#FAF0D7] tracking-tight leading-tight">
               Hành Trình Sao Bê-lem
             </h1>
             <p className="font-serif text-sm sm:text-base text-stone-300 max-w-2xl mx-auto leading-relaxed">
@@ -494,7 +494,7 @@ export default function ChristmasQuizGame() {
             {/* Prize Structure */}
             <section className="rounded-3xl border border-[#D8A74E]/30 bg-[#111933]/90 p-6 sm:p-8 space-y-5 shadow-xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
-                <h2 className="font-playfair font-bold text-xl text-[#FAF0D7] flex items-center gap-2">
+                <h2 className="font-display font-bold text-xl text-[#FAF0D7] flex items-center gap-2">
                   <Gift className="w-5 h-5 text-[#E6BE6C]" />
                   <span>Cơ Cấu 6 Phần Quà Lưu Niệm Công Giáo</span>
                 </h2>
@@ -517,7 +517,7 @@ export default function ChristmasQuizGame() {
                       className={`rounded-2xl border p-4 space-y-1.5 ${styleMap[p.accent]}`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-playfair font-black text-base">{p.rank}</span>
+                        <span className="font-display font-black text-base">{p.rank}</span>
                         <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-black/25">
                           {p.quantity}
                         </span>
@@ -561,7 +561,7 @@ export default function ChristmasQuizGame() {
                   <span className="text-xs font-mono font-black text-[#E6BE6C] tracking-widest">
                     BƯỚC {s.num}
                   </span>
-                  <h3 className="font-playfair font-bold text-base text-[#FAF0D7]">
+                  <h3 className="font-display font-bold text-base text-[#FAF0D7]">
                     {s.title}
                   </h3>
                   <p className="text-xs font-serif text-stone-400 leading-relaxed">{s.desc}</p>
@@ -575,7 +575,7 @@ export default function ChristmasQuizGame() {
               className="rounded-3xl border border-[#D8A74E]/40 bg-[#121B36]/95 p-6 sm:p-8 shadow-2xl space-y-5"
             >
               <div className="space-y-1">
-                <h2 className="font-playfair font-bold text-xl text-[#FAF0D7] flex items-center gap-2">
+                <h2 className="font-display font-bold text-xl text-[#FAF0D7] flex items-center gap-2">
                   <User className="w-5 h-5 text-[#E6BE6C]" />
                   <span>Thông Tin Ghi Danh &amp; In Lên Thiệp Giáng Sinh</span>
                 </h2>
@@ -648,7 +648,7 @@ export default function ChristmasQuizGame() {
 
               <button
                 type="submit"
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-playfair font-black text-sm sm:text-base uppercase tracking-wider shadow-xl transition hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-display font-black text-sm sm:text-base uppercase tracking-wider shadow-xl transition hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Bắt Đầu 5 Câu Đố Giáng Sinh</span>
                 <ArrowRight className="w-4 h-4" />
@@ -707,7 +707,7 @@ export default function ChristmasQuizGame() {
                 <VeriduScriptureIcon className="w-3.5 h-3.5" />
                 <span>{currentQuestion.scriptureRef} · {currentQuestion.cccRef}</span>
               </div>
-              <h2 className="font-playfair font-bold text-xl sm:text-2xl text-[#FAF0D7] leading-snug">
+              <h2 className="font-display font-bold text-xl sm:text-2xl text-[#FAF0D7] leading-snug">
                 {currentQuestion.question}
               </h2>
             </div>
@@ -799,7 +799,7 @@ export default function ChristmasQuizGame() {
                     setCurrentIdx((i) => i + 1);
                     setShowHint(false);
                   }}
-                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] text-xs font-playfair font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] text-xs font-display font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>Câu Tiếp Theo</span>
                   <ArrowRight className="w-4 h-4" />
@@ -809,7 +809,7 @@ export default function ChristmasQuizGame() {
                   type="button"
                   disabled={submitting || answeredCount < CHRISTMAS_QUIZ_QUESTIONS.length}
                   onClick={handleSubmitQuiz}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] text-xs sm:text-sm font-playfair font-black uppercase tracking-wider disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] text-xs sm:text-sm font-display font-black uppercase tracking-wider disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -844,7 +844,7 @@ export default function ChristmasQuizGame() {
                     ? 'HOÀN THÀNH XUẤT SẮC HÀNH TRÌNH SAO BÊ-LEM'
                     : 'CỐ GẮNG THÊM MỘT CHÚT NỮA NHÉ!'}
                 </span>
-                <h2 className="font-playfair font-black text-3xl sm:text-4xl text-[#FAF0D7]">
+                <h2 className="font-display font-black text-3xl sm:text-4xl text-[#FAF0D7]">
                   Điểm số của bạn: {submitResult.score} / {submitResult.total}
                 </h2>
                 {submitResult.bonusAwarded && (
@@ -886,7 +886,7 @@ export default function ChristmasQuizGame() {
                   <button
                     type="button"
                     onClick={handleRetry}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-playfair font-black text-xs uppercase tracking-wider cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-display font-black text-xs uppercase tracking-wider cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>Thử Lại Để Nhận Mã Dự Thưởng</span>
@@ -904,7 +904,7 @@ export default function ChristmasQuizGame() {
                     <button
                       type="button"
                       onClick={handleCopyComment}
-                      className="py-3.5 px-5 rounded-2xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-playfair font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer"
+                      className="py-3.5 px-5 rounded-2xl bg-[#D8A74E] hover:bg-[#E6BE6C] text-[#0B1020] font-display font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {copiedComment ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                       <span>{copiedComment ? 'Đã Sao Chép Bình Luận!' : 'Sao Chép Bình Luận Facebook'}</span>
@@ -913,7 +913,7 @@ export default function ChristmasQuizGame() {
                       href={CHRISTMAS_HERO_CONFIG.facebookPostUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-playfair font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2"
+                      className="py-3.5 px-5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-display font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2"
                     >
                       <Share2 className="w-4 h-4" />
                       <span>Mở Facebook Dán Bình Luận</span>
@@ -927,7 +927,7 @@ export default function ChristmasQuizGame() {
             {cardDataUrl && (
               <section className="rounded-3xl border border-[#D8A74E]/35 bg-[#111933]/90 p-6 sm:p-8 space-y-5 shadow-xl text-center">
                 <div className="space-y-1">
-                  <h3 className="font-playfair font-bold text-xl text-[#FAF0D7]">
+                  <h3 className="font-display font-bold text-xl text-[#FAF0D7]">
                     Thiệp Giáng Sinh Cá Nhân Hóa Của Bạn
                   </h3>
                   <p className="text-xs font-serif text-stone-400">
@@ -946,7 +946,7 @@ export default function ChristmasQuizGame() {
                 <button
                   type="button"
                   onClick={handleDownloadCard}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-playfair font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg transition cursor-pointer"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg transition cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Tải Ảnh Thiệp Giáng Sinh (.PNG)</span>
@@ -956,7 +956,7 @@ export default function ChristmasQuizGame() {
 
             {/* Answer Key & Scripture Explanations */}
             <section className="rounded-3xl border border-white/10 bg-[#111933]/85 p-6 sm:p-8 space-y-5 shadow-xl">
-              <h3 className="font-playfair font-bold text-xl text-[#FAF0D7]">
+              <h3 className="font-display font-bold text-xl text-[#FAF0D7]">
                 Đáp Án &amp; Chú Giải Kinh Thánh – Giáo Lý
               </h3>
               <div className="space-y-4">
@@ -972,7 +972,7 @@ export default function ChristmasQuizGame() {
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <h4 className="font-playfair font-bold text-sm sm:text-base text-[#FAF0D7]">
+                        <h4 className="font-display font-bold text-sm sm:text-base text-[#FAF0D7]">
                           Câu {r.order}: {q.question}
                         </h4>
                         {r.isCorrect ? (

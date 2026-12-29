@@ -293,7 +293,7 @@ export default function CatechismReaderClient({ paragraphs, currentPartConfig }:
       
       {/* ── 1. UNIFIED STICKY CONTROLLER BAR (ZERO FLOATING VOID) ── */}
       <div 
-        className={`sticky z-30 transition-[top] duration-300 ease-out bg-[#FAF7F2]/95 dark:bg-[#0B0D12]/95 backdrop-blur-2xl border-y border-stone-200/80 dark:border-amber-500/20 shadow-md ${
+        className={`sticky z-30 transition-[top] duration-300 ease-out bg-[var(--bg-main)]/95 backdrop-blur-2xl border-y border-[var(--border-card)] shadow-md ${
           isHeaderVisible ? 'top-[72px] sm:top-[88px] lg:top-[96px]' : 'top-0'
         }`}
       >

@@ -38,18 +38,18 @@ export default function BackToTop() {
 
   return (
     <button
+      type="button"
       onClick={scrollToTop}
       aria-label="Trở về đầu trang"
       tabIndex={showButton ? 0 : -1}
       style={{ contain: 'strict' }}
-      className={`fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-2xl shadow-amber-500/30 transition-opacity duration-200 ease-out border border-amber-300/50 backdrop-blur-md flex items-center justify-center group ${
+      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--accent-gold)]/40 bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] shadow-lg backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-primary-hover)] ${
         showButton
-          ? 'opacity-100 pointer-events-auto visible'
-          : 'opacity-0 pointer-events-none invisible'
+          ? 'visible pointer-events-auto opacity-100'
+          : 'invisible pointer-events-none opacity-0'
       }`}
     >
-      <ArrowUp className="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
+      <ArrowUp className="h-4 w-4" />
     </button>
   );
 }
-

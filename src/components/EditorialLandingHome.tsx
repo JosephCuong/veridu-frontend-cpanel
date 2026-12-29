@@ -3,25 +3,26 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { 
-  ArrowRight, Play, CheckCircle2, Clock, Gift
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Gift, Play } from 'lucide-react';
 import {
   VeriduChaliceIcon,
   VeriduChiRhoIcon,
   VeriduCrossIcon,
   VeriduEmblemIcon,
-  VeriduKeysIcon,
   VeriduScriptureIcon,
-  VeriduScrollIcon,
   VeriduStarIcon,
 } from '@/components/icons/VeriduIcons';
-import { useTranslation } from '@/context/LanguageContext';
-import { LANDING_MEDIA_CONFIG, PillarCardConfig, TrainingTrackConfig } from '@/config/landingMediaConfig';
-import { getGoogleDriveImageUrl } from '@/lib/driveHelper';
+import {
+  VeriduCloudWaveDivider,
+  VeriduEditorialFlourish,
+} from '@/components/icons/VeriduArchOrnaments';
+import EditorialSectionHeader from '@/components/editorial/EditorialSectionHeader';
+import ArchRealmStrip from '@/components/editorial/ArchRealmStrip';
+import SanctuaryFeatureCard from '@/components/editorial/SanctuaryFeatureCard';
 import ArticleCarousel from '@/components/ArticleCarousel';
 import AdventSeasonSection from '@/components/AdventSeasonSection';
 import ChristmasSeasonSection from '@/components/ChristmasSeasonSection';
+import { LANDING_MEDIA_CONFIG } from '@/config/landingMediaConfig';
 import {
   ACTIVE_LITURGICAL_SEASON,
   ActiveLiturgicalSeason,
@@ -40,17 +41,23 @@ interface EditorialLandingHomeProps {
   currentChristmasFeastIndex?: number;
 }
 
+const OCULUS_BADGE_POSITIONS = [
+  'left-[32.6%] top-[31.8%]',
+  'left-[68.5%] top-[31.8%]',
+  'left-[32.6%] top-[67.7%]',
+  'left-[68.5%] top-[67.7%]',
+];
+
 export default function EditorialLandingHome({
-  courses,
   homepageData,
   adventItems = [],
   activeSeason = ACTIVE_LITURGICAL_SEASON,
   currentAdventWeekIndex,
   currentChristmasFeastIndex,
 }: EditorialLandingHomeProps) {
-  const { t, locale, isEn } = useTranslation();
-  const [config, setConfig] = useState(LANDING_MEDIA_CONFIG);
+  const config = LANDING_MEDIA_CONFIG;
   const isChristmas = activeSeason === 'christmas';
+
   const [heroCountdown, setHeroCountdown] = useState<{
     ready: boolean;
     isArrived: boolean;
@@ -82,509 +89,516 @@ export default function EditorialLandingHome({
     return () => clearInterval(interval);
   }, [isChristmas]);
 
-  const renderPillarIcon = (name: string, className: string) => {
-    switch (name) {
-      case 'book': return <VeriduScriptureIcon className={className} />;
-      case 'graduation': return <VeriduChaliceIcon className={className} />;
-      case 'shield': return <VeriduKeysIcon className={className} />;
-      case 'library': return <VeriduScrollIcon className={className} />;
-      default: return <VeriduScriptureIcon className={className} />;
-    }
-  };
-
   const renderBadgeIcon = (name: string, className: string) => {
     switch (name) {
-      case 'cross': return <VeriduCrossIcon className={className} />;
-      case 'book': return <VeriduScriptureIcon className={className} />;
-      case 'award': return <VeriduChiRhoIcon className={className} />;
-      case 'church': return <VeriduChaliceIcon className={className} />;
-      case 'user': return <VeriduEmblemIcon className={className} />;
-      default: return <VeriduCrossIcon className={className} />;
+      case 'cross':
+        return <VeriduCrossIcon className={className} />;
+      case 'book':
+        return <VeriduScriptureIcon className={className} />;
+      case 'award':
+        return <VeriduChiRhoIcon className={className} />;
+      case 'church':
+        return <VeriduChaliceIcon className={className} />;
+      case 'user':
+        return <VeriduEmblemIcon className={className} />;
+      default:
+        return <VeriduCrossIcon className={className} />;
     }
   };
 
   return (
-    <div className="w-full flex flex-col space-y-16 sm:space-y-20 lg:space-y-24 pb-20 overflow-x-hidden selection:bg-amber-500 selection:text-slate-950">
-      
+    <div className="flex w-full flex-col overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-[var(--accent-gold)] selection:text-[#12100C]">
       {/* ══════════════════════════════════════════════════════════════════════════
-          1. SECTION 1: EDITORIAL BRUTALIST HERO (GIANT TYPOGRAPHY BEHIND CUTOUT)
+          1. HERO — "THÀNH ĐÔ CHÂN LÝ" (CIVITAS VERITATIS · FANTASY KINGDOM DNA)
          ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[72vh] sm:min-h-[78vh] w-full flex flex-col justify-between pt-24 sm:pt-28 md:pt-30 pb-6 sm:pb-10 px-4 sm:px-8 lg:px-16 overflow-hidden bg-[#FAF7F2] dark:bg-[#0B0D12] transition-colors duration-500 border-b border-stone-200 dark:border-white/10">
-        
-        {/* Ambient Subtle Cathedral Texture Glow */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-20 z-0 bg-cover bg-center transition-opacity"
-          style={{
-            backgroundImage: `url("${getGoogleDriveImageUrl(isChristmas ? CHRISTMAS_HERO_CONFIG.backgroundAtmosphereUrl : config.hero.backgroundAtmosphereUrl, 2400)}")`,
-            filter: 'blur(30px) saturate(0.6)'
-          }}
-        />
-
-        {/* ── GIANT BACKGROUND DISPLAY TYPOGRAPHY (M A F I A STYLE ➔ V E R I D U) ── */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-1 select-none overflow-hidden">
-          <span className="font-playfair font-black text-[18vw] sm:text-[16vw] lg:text-[14vw] tracking-[0.14em] text-stone-900/[0.07] dark:text-amber-400/[0.08] leading-none whitespace-nowrap uppercase">
-            {config.hero.giantWord}
-          </span>
-        </div>
-
-        {/* ── TOP EDITORIAL MOTTO BAR (LEFT) ── */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-4 max-w-7xl mx-auto w-full">
-          <h1 className="space-y-1 block">
-            <span className="sr-only">VERIDU — Nền Tảng Học Tập, Giáo Lý &amp; Kinh Thánh Công Giáo — </span>
-            <span className="block w-8 h-[2px] bg-amber-600 dark:bg-amber-400 mb-2"></span>
-            {config.hero.subMottoLeft.map((motto, idx) => (
-              <span 
-                key={idx} 
-                className="block text-[11px] sm:text-xs font-mono font-bold tracking-[0.18em] uppercase text-stone-700 dark:text-slate-300"
-              >
-                {motto}
-              </span>
-            ))}
-          </h1>
-
-          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-[11px] font-playfair font-bold uppercase tracking-widest backdrop-blur-md">
-            <span className="text-amber-600 dark:text-amber-400">✝</span>
-            <span>{isChristmas ? CHRISTMAS_HERO_CONFIG.cardBadge : 'VERITAS VOS LIBERABIT'}</span>
-          </div>
-        </div>
-
-        {/* ── CHRISTMAS SEASON LIVE COUNTDOWN RIBBON ── */}
-        {isChristmas && (
-          <div className="relative z-10 max-w-3xl mx-auto w-full mt-4 sm:mt-2 mb-1">
-            <div className="rounded-2xl border border-[#D8A74E]/45 bg-[#0E1528]/95 dark:bg-[#111933]/90 text-[#FAF0D7] px-4 py-2.5 sm:px-5 sm:py-3 shadow-xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2.5 text-center sm:text-left">
-                <VeriduStarIcon className="w-5 h-5 text-[#E6BE6C] shrink-0" />
-                {heroCountdown.ready && heroCountdown.isArrived ? (
-                  <span className="text-xs sm:text-sm font-serif font-bold text-[#FAF0D7]">
-                    Chúc Mừng Đại Lễ Đức Maria, Mẹ Thiên Chúa &amp; Năm Mới 2027!
-                  </span>
-                ) : (
-                  <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#E6BE6C]">
-                      <Clock className="w-3.5 h-3.5" />
-                      {MARIAN_NEW_YEAR_CONFIG.shortLabel}:
-                    </span>
-                    <span className="font-mono font-black text-sm sm:text-base tracking-widest text-white bg-white/10 px-2.5 py-0.5 rounded-lg tabular-nums">
-                      {heroCountdown.text}
-                    </span>
-                  </div>
-                )}
-              </div>
-              <Link
-                href={MARIAN_NEW_YEAR_CONFIG.giveawayHref}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#0B1020] font-serif font-bold text-[11px] uppercase tracking-wider transition hover:scale-105"
-              >
-                <Gift className="w-3.5 h-3.5" />
-                <span>Đố Vui Nhận Quà 01/01</span>
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* ── FOREGROUND MAJESTIC SACRED CUTOUT FIGURE (CENTER) ── */}
-        <div className="relative z-10 flex-1 flex items-center justify-center py-4 my-auto">
-          {/* Radiant Halo behind figure */}
-          <div className="absolute w-72 sm:w-96 lg:w-[480px] h-72 sm:h-96 lg:h-[480px] rounded-full bg-amber-500/20 dark:bg-amber-400/15 blur-3xl pointer-events-none" />
-
-          {/* Majestic Arch Frame Cutout */}
-          <div className="relative w-60 sm:w-72 md:w-80 lg:w-[360px] h-[320px] sm:h-[370px] md:h-[410px] rounded-t-[170px] sm:rounded-t-[190px] rounded-b-2xl overflow-hidden shadow-2xl border-2 border-[#C5A059] dark:border-amber-400/50 group transition-transform duration-500 hover:scale-[1.02]">
-            <Image
-              src={getGoogleDriveImageUrl(isChristmas ? CHRISTMAS_HERO_CONFIG.foregroundCutoutUrl : config.hero.foregroundCutoutUrl, 1600)}
-              alt={isChristmas ? 'Chúa Kitô Giáng Sinh — Ánh Sáng Muôn Dân' : 'Đức Kitô — Ánh Sáng Thế Gian'}
-              fill
-              priority
-              unoptimized={true}
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-              sizes="(max-width: 768px) 320px, 420px"
-            />
-            {/* Subtle Vignette & Light Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
-
-            <div className="absolute bottom-4 left-4 right-4 text-center">
-              <span className="inline-block px-3 py-1 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 font-playfair text-xs tracking-widest uppercase backdrop-blur-md shadow-lg">
-                ✝ {isChristmas ? 'GLORIA IN EXCELSIS' : 'LUX CHRISTI'} ✝
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ── BOTTOM EDITORIAL ACTION BAR (CTAs LEFT + EDITION RIGHT) ── */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6 max-w-7xl mx-auto w-full pt-4">
-          
-          {/* Primary & Secondary Action CTAs */}
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href={isChristmas ? '/kinh-thanh/lu-ca/2' : config.hero.primaryCta.href}
-              className="px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl bg-stone-900 dark:bg-amber-500 hover:bg-black dark:hover:bg-amber-400 text-white dark:text-slate-950 font-playfair font-black text-xs sm:text-sm tracking-widest uppercase transition-all shadow-xl hover:shadow-2xl hover:scale-105 flex items-center gap-2.5"
-            >
-              <span>{isChristmas ? 'Tin Mừng Giáng Sinh' : config.hero.primaryCta.text}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <Link
-              href={isChristmas ? MARIAN_NEW_YEAR_CONFIG.giveawayHref : config.hero.secondaryCta.href}
-              className="px-6 py-3.5 rounded-xl border border-stone-400 dark:border-white/20 text-stone-800 dark:text-white hover:bg-stone-200/50 dark:hover:bg-white/10 font-playfair font-bold text-xs sm:text-sm tracking-widest uppercase transition-all flex items-center gap-2 backdrop-blur-md"
-            >
-              <span>{isChristmas ? 'Đố Vui 01/01 Nhận Quà' : config.hero.secondaryCta.text}</span>
-              {isChristmas ? <Gift className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-            </Link>
-          </div>
-
-          {/* Sub Edition Tag on Right */}
-          <div className="text-left sm:text-right space-y-1">
-            <span className="text-[11px] font-mono tracking-widest uppercase text-stone-500 dark:text-slate-400">
-              {config.hero.editionTag}
-            </span>
-            <div className="w-12 h-[2px] bg-amber-600 dark:bg-amber-400 sm:ml-auto"></div>
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════════════════════
-          1.5. SECTION MÙA PHỤNG VỤ (GIÁNG SINH HOẶC MÙA VỌNG)
-         ══════════════════════════════════════════════════════════════════════════ */}
-      {activeSeason === 'christmas' && (
-        <div className="-mt-16 sm:-mt-20 lg:-mt-24">
-          <ChristmasSeasonSection
-            items={adventItems}
-            initialFeastIndex={currentChristmasFeastIndex}
+      <section className="relative flex w-full flex-col justify-between overflow-hidden bg-[var(--bg-main)] pt-16 sm:pt-[72px] md:min-h-[82dvh] md:max-h-[920px] lg:min-h-[88dvh]">
+        {/* Desktop Painterly Background Artwork (Auto-switches Light / Dark) */}
+        <div className="pointer-events-none absolute inset-0 hidden md:block">
+          <Image
+            src={config.hero.lightArtworkUrl}
+            alt="Thành Đô Chân Lý — Vương Cung Thánh Đường trắng trên đồi mây bình minh"
+            fill
+            priority
+            fetchPriority="high"
+            unoptimized
+            className="object-cover object-[70%_center] dark:hidden"
+            sizes="100vw"
+          />
+          <Image
+            src={config.hero.darkArtworkUrl}
+            alt="Thánh Đường Đêm — Vương Cung Thánh Đường tỏa sáng vàng ấm giữa trời đêm"
+            fill
+            unoptimized
+            className="hidden object-cover object-[70%_center] dark:block"
+            sizes="100vw"
+          />
+          <div
+            className="absolute inset-y-0 left-0 w-[56%] bg-gradient-to-r from-[var(--bg-main)]/85 via-[var(--bg-main)]/35 to-transparent"
+            aria-hidden="true"
+          />
+          <div
+            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[var(--bg-main)]/65 to-transparent"
+            aria-hidden="true"
           />
         </div>
-      )}
-      {activeSeason === 'advent' && (
-        <div className="-mt-16 sm:-mt-20 lg:-mt-24">
-          <AdventSeasonSection
-            items={adventItems}
-            initialWeekIndex={currentAdventWeekIndex}
-          />
-        </div>
-      )}
 
-      {/* ══════════════════════════════════════════════════════════════════════════
-          2. SECTION 2: 4-COLUMN CINEMATIC FEATURE STRIP (THE DARK HORIZONTAL BAND)
-         ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="w-full bg-[#0D0F15] text-white py-12 sm:py-16 px-4 sm:px-8 lg:px-16 border-y border-stone-800 dark:border-amber-500/20 relative overflow-hidden">
-        
-        <div className="max-w-7xl mx-auto space-y-8">
-          
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-            <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-400">
-                NỀN MÓNG THÁNH KINH &amp; HỌC THUẬT
+        {/* Left Editorial Typography Column */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-5 pb-4 pt-10 sm:px-8 md:pb-24 md:pt-14 lg:px-14 lg:pb-28 xl:px-16">
+          <div className="max-w-lg space-y-5 sm:space-y-6 lg:max-w-xl">
+            <div className="flex items-center gap-3.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--text-main)]/85">
+                {isChristmas ? 'MÙA GIÁNG SINH · 2026' : config.hero.eyebrow}
               </span>
-              <h2 className="font-playfair font-black text-2xl sm:text-3xl text-white mt-1">
-                Bốn Trụ Cột Tri Thức VERIDU
-              </h2>
-            </div>
-            <span className="text-xs font-serif italic text-stone-400">
-              Khám phá toàn diện các phân hệ trọng tâm
-            </span>
-          </div>
-
-          {/* 4 Feature Columns Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {config.pillars.map((pillar) => (
-              <Link
-                key={pillar.id}
-                href={pillar.href}
-                rel={pillar.href.includes('?') ? 'nofollow' : undefined}
-                prefetch={false}
-                className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-amber-500/60 transition-all duration-300 flex flex-col justify-between min-h-[300px] p-6 bg-slate-900/60 hover:-translate-y-1 shadow-lg hover:shadow-2xl"
-              >
-                {/* Background Image with Cinematic Dark Gradient */}
-                <div className="absolute inset-0 z-0">
-                  <Image
-                    src={getGoogleDriveImageUrl(pillar.imageUrl, 800)}
-                    alt={pillar.pillarName}
-                    fill
-                    unoptimized={true}
-                    className="object-cover object-center opacity-30 group-hover:opacity-45 group-hover:scale-105 transition-all duration-700 ease-out"
-                    sizes="(max-width: 768px) 100vw, 300px"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F15] via-[#0D0F15]/80 to-transparent pointer-events-none" />
-                </div>
-
-                {/* Top: Icon & Subtitle */}
-                <div className="relative z-10 space-y-3">
-                  <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
-                    {renderPillarIcon(pillar.iconName, 'w-5 h-5')}
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono tracking-widest uppercase text-amber-400">
-                      {pillar.subtitle}
-                    </span>
-                    <h3 className="font-playfair font-bold text-xl text-white group-hover:text-amber-300 transition-colors">
-                      {pillar.pillarName}
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Bottom: Description & Action Link */}
-                <div className="relative z-10 space-y-4 pt-4 border-t border-white/10">
-                  <p className="text-xs text-stone-300 font-serif leading-relaxed line-clamp-3">
-                    {pillar.description}
-                  </p>
-                  <div className="text-xs font-mono font-bold tracking-wider uppercase text-amber-400 flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
-                    <span>{pillar.ctaText}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-
-              </Link>
-            ))}
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════════════════════
-          3. SECTION 3: THE STORY SPLIT SECTION (VIA · VITA · VERITAS)
-         ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-          
-          {/* Left Column: Bold Editorial 3-Word Headline & Sacred Narrative */}
-          <div className="lg:col-span-6 space-y-6">
-            
-            <div className="space-y-2">
-              <span className="text-xs font-mono font-bold tracking-[0.2em] uppercase text-amber-700 dark:text-amber-400">
-                {config.story.categoryTag}
-              </span>
-              
-              <h2 className="font-playfair font-black text-4xl sm:text-5xl lg:text-6xl text-stone-900 dark:text-stone-100 tracking-tight leading-[1.05]">
-                {config.story.threeWords.map((word, idx) => (
-                  <span key={idx} className="block">{word}</span>
-                ))}
-              </h2>
-
-              <p className="font-playfair font-bold text-sm sm:text-base text-amber-800 dark:text-amber-300 tracking-wider uppercase pt-1">
-                {config.story.translationText}
-              </p>
+              <span className="h-px w-12 bg-[var(--accent-gold)]/70" aria-hidden="true" />
             </div>
 
-            {/* Scriptural Quote Box */}
-            <div className="p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border-l-4 border-amber-600 dark:border-amber-400 space-y-1">
-              <p className="font-serif italic text-sm sm:text-base text-stone-800 dark:text-amber-200">
-                {config.story.scriptureQuote}
-              </p>
-              <span className="text-xs font-serif font-bold text-amber-700 dark:text-amber-400">
-                {config.story.scriptureRef}
+            <h1
+              className="font-display font-medium leading-[1.06] tracking-tight text-[var(--text-main)]"
+              style={{ fontSize: 'clamp(2.45rem, 1.5rem + 3.4vw, 4.7rem)' }}
+            >
+              <span className="sr-only">
+                VERIDU — Nền Tảng Học Tập, Giáo Lý &amp; Kinh Thánh Công Giáo:{' '}
               </span>
-            </div>
+              <span className="block">{config.hero.titleLead}</span>
+              <span className="relative inline-block pr-8 italic font-normal text-[var(--accent-gold)] sm:pr-12">
+                {config.hero.titleAccent}
+                <VeriduEditorialFlourish className="absolute -right-2 -top-3 h-14 w-44 sm:-right-4 sm:-top-5 sm:h-20 sm:w-64" />
+              </span>
+            </h1>
 
-            <p className="font-serif text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
-              {config.story.narrativeParagraph}
+            <p className="max-w-md font-serif text-[15px] italic leading-relaxed text-[var(--text-muted)] sm:text-[17px]">
+              {config.hero.subtitle}
             </p>
 
-            <div className="pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
-                href={config.story.cta.href}
-                className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl bg-stone-900 dark:bg-amber-500 hover:bg-black dark:hover:bg-amber-400 text-white dark:text-slate-950 font-playfair font-black text-xs sm:text-sm tracking-widest uppercase transition-all shadow-lg hover:scale-105"
+                href={isChristmas ? '/kinh-thanh/lu-ca/2' : config.hero.primaryCta.href}
+                className="inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-[var(--cta-primary-bg)] px-7 py-3 text-sm font-medium text-[var(--cta-primary-fg)] shadow-[0_10px_24px_-12px_rgba(35,31,27,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--cta-primary-hover)]"
               >
-                <span>{config.story.cta.text}</span>
-                <ArrowRight className="w-4 h-4" />
+                {isChristmas ? (
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                ) : (
+                  <ArrowRight className="h-4 w-4" />
+                )}
+                <span>{isChristmas ? 'Tin Mừng Giáng Sinh' : config.hero.primaryCta.text}</span>
+              </Link>
+
+              <Link
+                href={isChristmas ? MARIAN_NEW_YEAR_CONFIG.giveawayHref : config.hero.secondaryCta.href}
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[var(--text-main)]/35 bg-[var(--bg-main)]/65 px-7 py-3 text-sm font-medium text-[var(--text-main)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:bg-[var(--nav-pill-active)]/70"
+              >
+                {isChristmas && <Gift className="h-3.5 w-3.5 text-[var(--accent-gold)]" />}
+                <span>{isChristmas ? 'Đố Vui 01/01 Nhận Quà' : config.hero.secondaryCta.text}</span>
               </Link>
             </div>
 
-          </div>
-
-          {/* Right Column: Large Dramatic Sacred Artwork Photo */}
-          <div className="lg:col-span-6 relative">
-            <div className="relative w-full h-[400px] sm:h-[480px] lg:h-[540px] rounded-3xl overflow-hidden shadow-2xl border border-stone-300 dark:border-amber-500/30 group">
-              <Image
-                src={getGoogleDriveImageUrl(config.story.imageUrl, 1800)}
-                alt={config.story.imageAlt}
-                fill
-                unoptimized={true}
-                className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                sizes="(max-width: 1024px) 100vw, 600px"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-              
-              <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
-                <span className="text-[10px] font-mono tracking-widest uppercase text-amber-400">
-                  THÁNH ĐƯỜNG HUẤN QUYỀN
-                </span>
-                <h3 className="font-playfair font-bold text-lg text-white">
-                  {config.story.imageAlt}
-                </h3>
+            {isChristmas && (
+              <div className="pt-2">
+                <Link
+                  href={MARIAN_NEW_YEAR_CONFIG.giveawayHref}
+                  prefetch={false}
+                  className="inline-flex flex-wrap items-center gap-2.5 rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--bg-card)]/88 px-4 py-2.5 shadow-sm backdrop-blur-md transition-colors hover:border-[var(--accent-gold)]/70"
+                >
+                  <VeriduStarIcon className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
+                  {heroCountdown.ready && heroCountdown.isArrived ? (
+                    <span className="font-serif text-xs font-medium text-[var(--text-main)] sm:text-[13px]">
+                      Chúc Mừng Đại Lễ Đức Maria, Mẹ Thiên Chúa &amp; Năm Mới 2027
+                    </span>
+                  ) : (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--accent-gold-text)]">
+                        <Clock className="h-3.5 w-3.5" />
+                        {MARIAN_NEW_YEAR_CONFIG.shortLabel}
+                      </span>
+                      <span className="rounded-lg bg-[var(--nav-pill-active)] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums tracking-wider text-[var(--text-main)]">
+                        {heroCountdown.text}
+                      </span>
+                    </>
+                  )}
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                </Link>
               </div>
-            </div>
+            )}
           </div>
+        </div>
 
+        {/* Mobile Artwork Showcase */}
+        <div className="relative mt-2 aspect-[16/9] w-full overflow-hidden md:hidden">
+          <Image
+            src={config.hero.lightArtworkUrl}
+            alt="Thành Đô Chân Lý — VERIDU"
+            fill
+            unoptimized
+            className="object-cover object-[74%_center] dark:hidden"
+            sizes="100vw"
+          />
+          <Image
+            src={config.hero.darkArtworkUrl}
+            alt="Thánh Đường Đêm — VERIDU"
+            fill
+            unoptimized
+            className="hidden object-cover object-[74%_center] dark:block"
+            sizes="100vw"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[var(--bg-main)] to-transparent"
+            aria-hidden="true"
+          />
+        </div>
+
+        {/* Organic Cloud-Wave Transition + Crest */}
+        <div className="relative z-20 -mt-10 md:absolute md:inset-x-0 md:bottom-0 md:mt-0">
+          <VeriduCloudWaveDivider showCrest />
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          4. SECTION 4: 5-COLUMN TRUST & FAITH BADGES STRIP (LIGHT CLEAN BAND)
+          2. CÁC MIỀN TRI THỨC (THE 4 REALMS — ARCH-FRAMED ICON ROW)
          ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="w-full bg-[#F4EFEA] dark:bg-slate-900/50 py-8 px-4 sm:px-8 border-y border-stone-200 dark:border-white/10 transition-colors">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 items-center">
-          {config.faithBadges.map((badge) => (
-            <div 
-              key={badge.id} 
-              className="flex items-start gap-3 p-2 rounded-xl transition-colors"
-            >
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0 mt-0.5">
-                {renderBadgeIcon(badge.iconName, 'w-4 h-4')}
-              </div>
-              <div className="space-y-0.5">
-                <h4 className="font-playfair font-bold text-xs sm:text-sm text-stone-900 dark:text-white">
-                  {badge.title}
-                </h4>
-                <p className="text-[11px] text-stone-500 dark:text-slate-400 font-serif leading-tight">
-                  {badge.subtitle}
-                </p>
-              </div>
-            </div>
+      <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-14 lg:pb-24">
+        <EditorialSectionHeader
+          align="center"
+          title="CÁC MIỀN TRI THỨC"
+          subtitle="Bốn trụ cột nâng đỡ hành trình tìm hiểu Lời Chúa, học hỏi Giáo Lý và sống đức tin."
+          className="mb-12 sm:mb-14"
+        />
+        <ArchRealmStrip items={config.realms} />
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════════
+          3. KHÔNG GIAN NỔI BẬT (FEATURED SANCTUARIES — 3 PAINTERLY CARDS)
+         ══════════════════════════════════════════════════════════════════════════ */}
+      <section className="veridu-reveal mx-auto w-full max-w-7xl px-5 pb-20 sm:px-8 lg:px-14 lg:pb-24">
+        <EditorialSectionHeader
+          align="split"
+          title="KHÔNG GIAN NỔI BẬT"
+          actionLabel="Khám Phá Thư Viện"
+          actionHref="/thu-vien"
+          className="mb-8 sm:mb-10"
+        />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-7">
+          {config.featuredSanctuaries.map((item) => (
+            <SanctuaryFeatureCard key={item.id} item={item} />
           ))}
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          5. SECTION 5: "LỘ TRÌNH ĐÀO TẠO ĐỨC TIN" (CHOOSE YOUR EDITION 4-CARD GRID)
+          4. MÙA PHỤNG VỤ HIỆN HÀNH (WARM OBSIDIAN & CHAMPAGNE GOLD)
          ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 w-full space-y-8">
-        
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200 dark:border-white/10 pb-4">
-          <div>
-            <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-400">
-              LỘ TRÌNH HỌC TẬP CHUYÊN SÂU
-            </span>
-            <h2 className="font-playfair font-black text-2xl sm:text-4xl text-stone-900 dark:text-white mt-1">
-              Chương Trình Đào Tạo Đức Tin
-            </h2>
+      {activeSeason === 'christmas' && (
+        <ChristmasSeasonSection
+          items={adventItems}
+          initialFeastIndex={currentChristmasFeastIndex}
+        />
+      )}
+      {activeSeason === 'advent' && (
+        <AdventSeasonSection items={adventItems} initialWeekIndex={currentAdventWeekIndex} />
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════════════
+          5. BÀI VIẾT & SUY NIỆM MỚI CẬP NHẬT (MOVED ABOVE BẢN SẮC)
+         ══════════════════════════════════════════════════════════════════════════ */}
+      {homepageData?.articles && homepageData.articles.length > 0 && (
+        <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:px-14 lg:py-24">
+          <EditorialSectionHeader
+            align="split"
+            eyebrow="TRI THỨC & SUY NIỆM"
+            title="BÀI VIẾT MỚI CẬP NHẬT"
+            actionLabel="Vào Thư Viện"
+            actionHref="/thu-vien"
+            className="mb-8 sm:mb-10"
+          />
+          <ArticleCarousel articles={homepageData.articles} />
+        </section>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════════════
+          6. BẢN SẮC: VIA · VERITAS · VITA (FULL-BLEED OCULUS ARCHITECTURAL SPLIT)
+         ══════════════════════════════════════════════════════════════════════════ */}
+      <section className="relative w-full overflow-hidden border-y border-[#D6B26E]/22 bg-[#12100D] text-[#F4EFE6]">
+        {/* Full-Bleed Edge-to-Edge Cathedral Oculus Frame */}
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden [container-type:size] sm:aspect-[4/3] lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:w-[54%]">
+          {/* Shared 1:1 coordinate container ensuring 01-04 badges stay locked on the gold ring */}
+          <div className="relative aspect-square w-[max(100cqw,100cqh)] shrink-0">
+            <Image
+              src={config.story.oculusImageUrl}
+              alt={config.story.imageAlt}
+              fill
+              unoptimized
+              loading="lazy"
+              className="object-cover object-center"
+              sizes="(max-width: 1024px) 100vw, 56vw"
+            />
+
+            {/* Subtle central chiaroscuro veil for luminous Cinzel typography */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at center, rgba(14, 13, 11, 0.62) 0%, rgba(14, 13, 11, 0.30) 30%, transparent 56%)',
+              }}
+              aria-hidden="true"
+            />
+
+            {/* Centered Brand Motto */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+              <span className="mb-2 font-cinzel text-[10px] tracking-[0.28em] text-[#E2C383] uppercase sm:text-[11px]">
+                CIVITAS VERITATIS
+              </span>
+              <div className="font-cinzel text-2xl font-medium tracking-[0.22em] text-[#FAF8F3] drop-shadow-md sm:text-3xl lg:text-[34px]">
+                <span className="block">VIA</span>
+                <span className="block">VERITAS</span>
+                <span className="block">VITA</span>
+              </div>
+              <span className="mt-3 h-px w-10 bg-[#D6B26E]/75" aria-hidden="true" />
+            </div>
+
+            {/* 4 Numbered Orbital Badges aligned mathematically on the gold Oculus rim */}
+            {config.story.pillars.map((pillar, idx) => (
+              <Link
+                key={pillar.number}
+                href={pillar.href}
+                prefetch={false}
+                title={`${pillar.latin} — ${pillar.title}`}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 ${OCULUS_BADGE_POSITIONS[idx]} z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[#D6B26E]/70 bg-[#12100D]/85 font-cinzel text-[11px] font-medium text-[#E2C383] backdrop-blur-sm transition-all duration-200 hover:scale-110 hover:bg-[#D6B26E] hover:text-[#12100C] sm:h-10 sm:w-10`}
+              >
+                {pillar.number}
+              </Link>
+            ))}
           </div>
-          <Link
-            href="/khoa-hoc"
-            className="text-xs font-mono font-bold tracking-wider uppercase text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1.5"
-          >
-            <span>XEM TẤT CẢ KHÓA HỌC</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+
+          {/* Seamless edge fades melting the cathedral dome into #12100D */}
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-44 bg-gradient-to-l from-[#12100D] via-[#12100D]/70 to-transparent lg:block"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#12100D] via-[#12100D]/55 to-transparent lg:hidden"
+            aria-hidden="true"
+          />
         </div>
 
-        {/* 4 Luxury Track Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        {/* Right Editorial Content Column */}
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:grid lg:min-h-[680px] lg:grid-cols-12 lg:items-center lg:px-14">
+          <div className="space-y-7 pb-16 pt-8 sm:pb-20 lg:col-span-6 lg:col-start-7 lg:py-24 lg:pl-10">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D6B26E]">
+                  {config.story.categoryTag}
+                </span>
+                <span className="h-px w-10 bg-[#D6B26E]/55" aria-hidden="true" />
+              </div>
+              <h2
+                className="font-display font-medium leading-[1.1] text-[#FAF8F3]"
+                style={{ fontSize: 'clamp(2rem, 1.35rem + 1.9vw, 3.2rem)' }}
+              >
+                Con Đường, Sự Thật <em className="font-normal italic text-[#D6B26E]">&amp; Sự Sống</em>
+              </h2>
+            </div>
+
+            <blockquote className="space-y-1.5 border-l-2 border-[#D6B26E]/65 pl-5">
+              <p className="font-serif text-sm italic leading-relaxed text-[#F4EFE6]/92 sm:text-base">
+                {config.story.scriptureQuote}
+              </p>
+              <footer className="font-serif text-xs text-[#D6B26E]">
+                {config.story.scriptureRef}
+              </footer>
+            </blockquote>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {config.story.pillars.map((pillar) => (
+                <Link
+                  key={pillar.number}
+                  href={pillar.href}
+                  prefetch={false}
+                  className="group rounded-2xl border border-[#D6B26E]/20 bg-[#1A1713]/88 p-4 backdrop-blur-sm transition-all duration-200 hover:border-[#D6B26E]/55 hover:bg-[#221D17]"
+                >
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <span className="font-cinzel text-[11px] font-semibold text-[#D6B26E]">
+                      {pillar.number}
+                    </span>
+                    <span className="font-cinzel text-[11px] tracking-[0.18em] text-[#FAF8F3]">
+                      {pillar.latin}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-[16px] font-medium text-[#FAF8F3] group-hover:text-[#E2C383]">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#A89F91]">
+                    {pillar.description}
+                  </p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <Link
+                href={config.story.cta.href}
+                prefetch={false}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D6B26E] px-6 py-2.5 font-display text-sm font-semibold text-[#12100C] transition-colors hover:bg-[#E2C383]"
+              >
+                <span>{config.story.cta.text}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={config.story.secondaryCta.href}
+                prefetch={false}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D6B26E]/45 px-6 py-2.5 font-display text-sm font-medium text-[#F4EFE6] transition-colors hover:border-[#D6B26E] hover:bg-[#D6B26E]/12"
+              >
+                <span>{config.story.secondaryCta.text}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════════
+          7. LỘ TRÌNH ĐÀO TẠO ĐỨC TIN (4 REFINED EDITORIAL TRACK CARDS)
+         ══════════════════════════════════════════════════════════════════════════ */}
+      <section className="veridu-reveal mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:px-14 lg:py-24">
+        <EditorialSectionHeader
+          align="split"
+          eyebrow="HÀNH TRÌNH HỌC HỎI"
+          title="LỘ TRÌNH ĐÀO TẠO ĐỨC TIN"
+          actionLabel="Xem Tất Cả Khóa Học"
+          actionHref="/khoa-hoc"
+          className="mb-10"
+        />
+
+        <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {config.trainingTracks.map((track) => (
             <div
               key={track.id}
-              className={`rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 relative border ${
+              className={`veridu-card-container group flex flex-col justify-between overflow-hidden rounded-[22px] border bg-[var(--bg-card)] transition-all duration-300 hover:-translate-y-1 ${
                 track.badge
-                  ? 'border-amber-500 shadow-2xl bg-white dark:bg-slate-900 ring-2 ring-amber-500/30'
-                  : 'border-stone-200 dark:border-white/10 bg-white dark:bg-slate-900/60 shadow-md hover:shadow-xl'
+                  ? 'border-[var(--accent-gold)]/70 shadow-[0_14px_34px_-16px_rgba(181,142,78,0.35)]'
+                  : 'border-[var(--border-card)] shadow-[0_6px_22px_-14px_rgba(35,31,27,0.12)] hover:border-[var(--accent-gold)]/55'
               }`}
             >
-              {/* Optional Most Popular / Highlight Badge */}
-              {track.badge && (
-                <div className="absolute top-3 right-3 z-10 px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-playfair font-black text-[10px] tracking-wider uppercase shadow-md">
-                  {track.badge}
-                </div>
-              )}
-
-              {/* Card Thumbnail Image */}
-              <div className="relative w-full h-44 overflow-hidden bg-slate-900">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg-surface)]">
                 <Image
-                  src={getGoogleDriveImageUrl(track.imageUrl, 800)}
+                  src={track.imageUrl}
                   alt={track.title}
                   fill
-                  unoptimized={true}
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 768px) 100vw, 300px"
+                  unoptimized
+                  loading="lazy"
+                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-                
-                <span className="absolute bottom-3 left-3 text-[10px] font-mono font-bold tracking-wider uppercase text-amber-300 bg-slate-950/80 px-2.5 py-1 rounded-lg border border-amber-400/30 backdrop-blur-md">
-                  {track.levelTag}
-                </span>
+                {track.badge && (
+                  <span className="absolute right-3 top-3 rounded-full bg-[var(--cta-primary-bg)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--cta-primary-fg)] shadow-sm">
+                    {track.badge}
+                  </span>
+                )}
               </div>
 
-              {/* Card Body */}
-              <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
-                <div className="space-y-2">
-                  <h3 className="font-playfair font-bold text-lg text-stone-900 dark:text-white leading-snug">
-                    {track.title}
-                  </h3>
-                  <p className="text-xs text-stone-600 dark:text-slate-400 font-serif leading-relaxed">
-                    {track.subtitle}
-                  </p>
+              <div className="flex flex-1 flex-col justify-between space-y-5 p-5 sm:p-6">
+                <div className="space-y-3">
+                  <span className="inline-block rounded-full bg-[var(--nav-pill-active)] px-2.5 py-0.5 font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
+                    {track.levelTag}
+                  </span>
+
+                  <div className="space-y-1.5">
+                    <h3 className="font-display text-lg font-medium leading-snug text-[var(--text-main)]">
+                      {track.title}
+                    </h3>
+                    <p className="font-serif text-xs leading-relaxed text-[var(--text-muted)]">
+                      {track.subtitle}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-2 border-t border-[var(--border-card)] pt-3 text-xs text-[var(--text-muted)]">
+                    {track.features.map((feat, fIdx) => (
+                      <li key={fIdx} className="flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                {/* Features list */}
-                <ul className="space-y-2 pt-2 border-t border-stone-200 dark:border-white/10 text-xs font-serif text-stone-700 dark:text-slate-300">
-                  {track.features.map((feat, fIdx) => (
-                    <li key={fIdx} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Action CTA Button */}
-                <div className="pt-4">
-                  <Link
-                    href={track.href}
-                    className={`w-full py-3 rounded-xl font-playfair font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all shadow-sm ${
-                      track.badge
-                        ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20'
-                        : 'bg-stone-100 dark:bg-white/10 hover:bg-stone-200 dark:hover:bg-white/20 text-stone-900 dark:text-white border border-stone-200 dark:border-white/10'
-                    }`}
-                  >
-                    <span>{track.ctaText}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-
+                <Link
+                  href={track.href}
+                  rel={track.href.includes('?') ? 'nofollow' : undefined}
+                  prefetch={false}
+                  className={`flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium transition-all duration-200 ${
+                    track.badge
+                      ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] hover:bg-[var(--cta-primary-hover)]'
+                      : 'border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--text-main)] hover:border-[var(--accent-gold)] hover:bg-[var(--nav-pill-active)]'
+                  }`}
+                >
+                  <span>{track.ctaText}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-
             </div>
           ))}
         </div>
-
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          5.5. SECTION: VERIDU DESKTOP STUDIO FOR WINDOWS v1.2.0
+          8. VERIDU DESKTOP STUDIO v1.2.0 (NESTORA DARK FEATURED BANNER)
          ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 w-full">
-        <div className="rounded-3xl overflow-hidden border border-amber-500/30 bg-gradient-to-br from-[#0F121A] via-[#151924] to-[#0B0D12] text-white shadow-2xl grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-5 p-7 sm:p-10 space-y-5">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-mono font-bold uppercase tracking-wider">
-              VERIDU DESKTOP · WINDOWS 64-BIT
+      <section className="veridu-reveal mx-auto w-full max-w-7xl px-5 pb-20 sm:px-8 lg:px-14 lg:pb-24">
+        <div className="grid grid-cols-1 items-center overflow-hidden rounded-[28px] border border-[#D6B26E]/25 bg-gradient-to-br from-[#161310] via-[#1C1814] to-[#0E0D0B] text-[#F4EFE6] shadow-[0_24px_60px_-24px_rgba(14,13,11,0.55)] lg:grid-cols-12">
+          <div className="space-y-5 p-7 sm:p-10 lg:col-span-5 lg:p-12">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D6B26E]/35 bg-[#D6B26E]/12 px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#E2C383]">
+              VERIDU Desktop · Windows 64-bit
             </span>
-            <h2 className="font-playfair font-black text-2xl sm:text-3xl leading-tight">
-              Phần Mềm Nghiên Cứu Kinh Thánh Đa Khung Ngoại Tuyến
+
+            <h2
+              className="font-display font-medium leading-[1.15] text-[#FAF8F3]"
+              style={{ fontSize: 'clamp(1.65rem, 1.2rem + 1.2vw, 2.3rem)' }}
+            >
+              Nghiên Cứu Kinh Thánh <em className="font-normal italic text-[#D6B26E]">Ngoại Tuyến</em>
             </h2>
-            <p className="text-xs sm:text-sm font-serif text-stone-300 leading-relaxed">
-              Trọn bộ 73 sách Kinh Thánh 2 bản dịch (CGKPV &amp; Lm. Nguyễn Thế Thuấn), Lịch Phụng Vụ Việt Nam 2027 (HĐGMVN) trọn văn Offline, 3 chế độ nền Sáng / Giấy Ngà / Tối và Kho Giáo Lý Hội Thánh Công Giáo đồng bộ cùng tài khoản VERIDU.
+
+            <p className="font-serif text-sm leading-relaxed text-[#C9C1B4]">
+              Trọn bộ 73 sách Kinh Thánh hai bản dịch, Lịch Phụng Vụ Việt Nam 2027 (HĐGMVN) đọc trọn
+              văn không cần mạng và Kho Giáo Lý Hội Thánh Công Giáo đồng bộ cùng tài khoản VERIDU.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+
+            <div className="flex flex-wrap gap-2">
+              {['73 Sách Offline', 'Lịch Phụng Vụ 2027', '3 Chế Độ Nền'].map((pill) => (
+                <span
+                  key={pill}
+                  className="rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-[#F4EFE6]/90 backdrop-blur-sm"
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/ung-dung"
-                className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-playfair font-black text-xs tracking-wider uppercase flex items-center gap-2 shadow-lg transition hover:scale-[1.02]"
+                prefetch={false}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D6B26E] px-6 py-2.5 font-display text-sm font-semibold text-[#12100C] transition-colors hover:bg-[#E2C383]"
               >
                 <span>Khám Phá &amp; Tải v1.2.0</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/ung-dung/huong-dan"
-                className="px-4 py-3 rounded-xl border border-white/20 hover:border-amber-400/60 text-stone-200 hover:text-amber-300 font-serif font-bold text-xs transition"
+                prefetch={false}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 py-2.5 font-display text-xs font-medium text-[#F4EFE6]/90 transition-colors hover:border-[#D6B26E]/60 hover:text-[#E2C383]"
               >
                 Hướng Dẫn Cài Đặt
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-7 p-4 sm:p-6 lg:pr-8">
-            <Link href="/ung-dung" className="block rounded-2xl overflow-hidden border border-white/15 shadow-2xl group">
+          <div className="p-4 sm:p-6 lg:col-span-7 lg:pr-8">
+            <Link
+              href="/ung-dung"
+              prefetch={false}
+              className="group block overflow-hidden rounded-2xl border border-white/12 shadow-2xl"
+            >
               <img
                 src="/images/app-v1/banner.webp"
                 alt="VERIDU v1.2.0 — Phần mềm nghiên cứu Kinh Thánh Công Giáo trên Windows"
-                className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                className="h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 loading="lazy"
               />
             </Link>
@@ -593,30 +607,30 @@ export default function EditorialLandingHome({
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════════
-          6. SECTION 6: THƯ VIỆN BÀI VIẾT & SUY NIỆM MỚI NHẤT
+          9. 5 DẤU ẤN ĐỨC TIN (FULL-WIDTH EVENLY DIVIDED TRUST BAND)
          ══════════════════════════════════════════════════════════════════════════ */}
-      {homepageData?.articles && homepageData.articles.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-16 w-full space-y-6">
-          <div className="flex justify-between items-end border-b border-stone-200 dark:border-white/10 pb-4">
-            <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-400">
-                TRI THỨC &amp; SUY NIỆM
-              </span>
-              <h2 className="font-playfair font-black text-2xl sm:text-3xl text-stone-900 dark:text-white mt-1">
-                Bài Viết Mới Cập Nhật
-              </h2>
-            </div>
-            <Link 
-              href="/thu-vien" 
-              className="text-xs font-mono font-bold tracking-wider uppercase text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1"
+      <section className="w-full border-t border-[var(--border-card)] bg-[var(--bg-main)] py-10 sm:py-12">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 items-start gap-6 px-5 sm:grid-cols-3 sm:px-8 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:divide-[var(--border-card)] lg:px-14">
+          {config.faithBadges.map((badge) => (
+            <div
+              key={badge.id}
+              className="flex items-start gap-3 lg:justify-center lg:px-5"
             >
-              Xem toàn bộ thư viện →
-            </Link>
-          </div>
-          <ArticleCarousel articles={homepageData.articles} />
-        </section>
-      )}
-
+              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] text-[var(--accent-gold-text)]">
+                {renderBadgeIcon(badge.iconName, 'h-4 w-4')}
+              </div>
+              <div className="space-y-0.5">
+                <h3 className="font-display text-[14.5px] font-semibold text-[var(--text-main)]">
+                  {badge.title}
+                </h3>
+                <p className="font-serif text-[11.5px] leading-snug text-[var(--text-muted)]">
+                  {badge.subtitle}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

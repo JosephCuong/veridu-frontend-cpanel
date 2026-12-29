@@ -175,7 +175,7 @@ export default function Hero3DSection() {
       ref={containerRef}
       onMouseEnter={() => setIsSlidePaused(true)}
       onMouseLeave={() => setIsSlidePaused(false)}
-      className="relative min-h-[85vh] sm:min-h-[90vh] w-full flex items-center justify-center px-4 sm:px-6 lg:px-12 pt-28 sm:pt-32 lg:pt-36 pb-16 sm:pb-24 overflow-hidden transition-colors duration-700 bg-[#FAF7F2] dark:bg-[#0B0D12]"
+      className="relative min-h-[85vh] sm:min-h-[90vh] w-full flex items-center justify-center px-4 sm:px-6 lg:px-12 pt-28 sm:pt-32 lg:pt-36 pb-16 sm:pb-24 overflow-hidden transition-colors duration-700 bg-[var(--bg-main)]"
     >
       {/* ────────────────────────────────────────────────────────
           🌟 BACKGROUND IMAGE CAROUSEL / SLIDER (GOOGLE DRIVE READY)
@@ -205,7 +205,7 @@ export default function Hero3DSection() {
         })}
 
         {/* Ambient Gradient Overlays: Parchment in Light, Cathedral Twilight in Dark */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/90 via-[#FAF7F2]/82 to-[#FAF7F2]/96 dark:from-[#0B0D12]/92 dark:via-[#0B0D12]/85 dark:to-[#0B0D12]/98 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--bg-main)]/92 via-[var(--bg-main)]/84 to-[var(--bg-main)]/96 backdrop-blur-[1px]" />
       </div>
 
       {/* ────────────────────────────────────────────────────────
@@ -243,13 +243,13 @@ export default function Hero3DSection() {
         <div className="lg:col-span-7 space-y-6 text-center lg:text-left animate-in fade-in slide-in-from-left duration-700">
           
           {/* Liturgical Theme Badge with Latin Cross */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-600/30 dark:border-amber-400/30 text-amber-800 dark:text-amber-300 text-xs font-playfair font-bold uppercase tracking-wider backdrop-blur-md shadow-xs">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/10 dark:bg-amber-500/15 border border-amber-600/30 dark:border-amber-400/30 text-amber-800 dark:text-amber-300 text-xs font-display font-bold uppercase tracking-wider backdrop-blur-md shadow-xs">
             <span className="text-amber-600 dark:text-amber-400 text-sm">✝</span>
             <span>{currentConfig.badge}</span>
           </div>
 
           {/* Grand Classical Scripture Headline (Playfair Display) */}
-          <h1 className="font-playfair font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.14]">
+          <h1 className="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.14]">
             <span className="text-stone-900 dark:text-stone-100">
               {t('home.hero_title_1', 'Học Kinh Thánh')}
             </span> <br />
@@ -291,19 +291,19 @@ export default function Hero3DSection() {
           {/* FAITH & SCHOLARLY STATS BAR (Proof Points) */}
           <div className="pt-6 border-t border-stone-300/80 dark:border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
             <div className="space-y-0.5">
-              <div className="text-lg sm:text-xl font-playfair font-black text-amber-700 dark:text-amber-400">73 Sách</div>
+              <div className="text-lg sm:text-xl font-display font-black text-amber-700 dark:text-amber-400">73 Sách</div>
               <div className="text-[11px] text-stone-600 dark:text-slate-400 font-sans uppercase tracking-wider">Cựu &amp; Tân Ước</div>
             </div>
             <div className="space-y-0.5">
-              <div className="text-lg sm:text-xl font-playfair font-black text-amber-700 dark:text-amber-400">4000 Năm</div>
+              <div className="text-lg sm:text-xl font-display font-black text-amber-700 dark:text-amber-400">4000 Năm</div>
               <div className="text-[11px] text-stone-600 dark:text-slate-400 font-sans uppercase tracking-wider">Lịch Sử Cứu Độ</div>
             </div>
             <div className="space-y-0.5">
-              <div className="text-lg sm:text-xl font-playfair font-black text-amber-700 dark:text-amber-400">Tọa Độ 3D</div>
+              <div className="text-lg sm:text-xl font-display font-black text-amber-700 dark:text-amber-400">Tọa Độ 3D</div>
               <div className="text-[11px] text-stone-600 dark:text-slate-400 font-sans uppercase tracking-wider">Khảo Cổ Thánh Địa</div>
             </div>
             <div className="space-y-0.5">
-              <div className="text-lg sm:text-xl font-playfair font-black text-amber-700 dark:text-amber-400">Học Giả</div>
+              <div className="text-lg sm:text-xl font-display font-black text-amber-700 dark:text-amber-400">Học Giả</div>
               <div className="text-[11px] text-stone-600 dark:text-slate-400 font-sans uppercase tracking-wider">Ban Học Vụ VERIDU</div>
             </div>
           </div>
@@ -350,14 +350,14 @@ export default function Hero3DSection() {
               {/* Upper Arch Rosette Header: Latin Inscription */}
               <div className="relative z-10 pt-5 sm:pt-6 px-4">
                 <div className="inline-block px-3 py-1 rounded-full bg-slate-950/70 border border-amber-400/40 backdrop-blur-md">
-                  <span className="font-playfair text-[10px] sm:text-[11px] font-black tracking-[0.25em] text-amber-300 uppercase drop-shadow-md">
+                  <span className="font-display text-[10px] sm:text-[11px] font-black tracking-[0.25em] text-amber-300 uppercase drop-shadow-md">
                     {currentCardMedia.badgeTitle || '✦ LUX CHRISTI ✦'}
                   </span>
                 </div>
               </div>
 
               {/* Middle Area: Sacred Monogram Symbols */}
-              <div className="relative z-10 flex justify-between w-full px-5 text-amber-300/80 font-playfair font-black text-sm drop-shadow-md select-none">
+              <div className="relative z-10 flex justify-between w-full px-5 text-amber-300/80 font-display font-black text-sm drop-shadow-md select-none">
                 <span>Α</span>
                 <span>Ω</span>
               </div>
@@ -365,7 +365,7 @@ export default function Hero3DSection() {
               {/* Lower Glass Overlay Card: Active Theme Focus & Quick CTA */}
               <div className="relative z-10 m-2 p-3 sm:p-3.5 rounded-2xl bg-slate-950/85 border border-amber-400/40 backdrop-blur-xl space-y-2 text-left">
                 <div className="flex items-center justify-between">
-                  <span className="font-playfair text-[10px] font-bold tracking-widest uppercase text-amber-400">
+                  <span className="font-display text-[10px] font-bold tracking-widest uppercase text-amber-400">
                     {currentConfig.latinMonogram}
                   </span>
                   <span className="text-[10px] text-slate-300 font-mono">
@@ -373,7 +373,7 @@ export default function Hero3DSection() {
                   </span>
                 </div>
 
-                <div className="font-playfair font-black text-sm sm:text-base text-white truncate">
+                <div className="font-display font-black text-sm sm:text-base text-white truncate">
                   {currentConfig.name}
                 </div>
 

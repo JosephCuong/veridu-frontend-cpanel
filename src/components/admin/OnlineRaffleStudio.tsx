@@ -420,7 +420,7 @@ export default function OnlineRaffleStudio() {
                 <span>Hệ Thống Quay Số Ngẫu Nhiên Công Khai</span>
               </div>
             </div>
-            <h1 className="font-playfair font-black text-2xl sm:text-4xl text-[#FAF0D7]">
+            <h1 className="font-display font-black text-2xl sm:text-4xl text-[#FAF0D7]">
               Quay Số Trúng Thưởng Online VERIDU
             </h1>
             <p className="text-xs font-serif text-stone-400">
@@ -538,7 +538,7 @@ export default function OnlineRaffleStudio() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-[#E6BE6C]">
                 <VeriduStarIcon className="w-6 h-6" />
-                <span className="font-playfair font-bold text-lg text-[#FAF0D7]">
+                <span className="font-display font-bold text-lg text-[#FAF0D7]">
                   Đang chọn: {activePrizeSlot.prizeRank}
                 </span>
               </div>
@@ -608,7 +608,7 @@ export default function OnlineRaffleStudio() {
                 {reelCode}
               </div>
 
-              <div className="font-playfair font-bold text-lg sm:text-2xl text-[#FAF0D7] min-h-[32px]">
+              <div className="font-display font-bold text-lg sm:text-2xl text-[#FAF0D7] min-h-[32px]">
                 {reelName}
               </div>
 
@@ -625,7 +625,7 @@ export default function OnlineRaffleStudio() {
               type="button"
               disabled={isSpinning || availablePool.length === 0}
               onClick={handleStartDraw}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#071022] font-playfair font-black text-base sm:text-lg uppercase tracking-wider shadow-xl disabled:opacity-50 inline-flex items-center justify-center gap-2.5 cursor-pointer transition hover:scale-[1.01]"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#D8A74E] to-[#C29038] hover:from-[#E6BE6C] hover:to-[#D8A74E] text-[#071022] font-display font-black text-base sm:text-lg uppercase tracking-wider shadow-xl disabled:opacity-50 inline-flex items-center justify-center gap-2.5 cursor-pointer transition hover:scale-[1.01]"
             >
               {isSpinning ? (
                 <>
@@ -648,7 +648,7 @@ export default function OnlineRaffleStudio() {
           {/* Right: Official Winner Board (5 cols) */}
           <div className="lg:col-span-5 rounded-3xl border border-[#E6BE6C]/35 bg-[#0F1E3F]/90 p-6 space-y-4 shadow-xl">
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-              <h2 className="font-playfair font-bold text-lg text-[#FAF0D7] flex items-center gap-2">
+              <h2 className="font-display font-bold text-lg text-[#FAF0D7] flex items-center gap-2">
                 <VeriduCrownIcon className="w-5 h-5 text-[#E6BE6C]" />
                 <span>Bảng Vàng 06 Giải Thưởng</span>
               </h2>
@@ -677,7 +677,7 @@ export default function OnlineRaffleStudio() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-playfair font-bold text-sm text-[#E6BE6C]">
+                        <span className="font-display font-bold text-sm text-[#E6BE6C]">
                           {slot.prizeRank}
                         </span>
                         {win && (
@@ -716,7 +716,7 @@ export default function OnlineRaffleStudio() {
         {/* ── PARTICIPANT MANAGEMENT & FACEBOOK VERIFICATION TABLE ── */}
         <section className="rounded-3xl border border-white/10 bg-[#0F1E3F]/85 p-6 space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="font-playfair font-bold text-lg text-[#FAF0D7] flex items-center gap-2">
+            <h2 className="font-display font-bold text-lg text-[#FAF0D7] flex items-center gap-2">
               <Users className="w-5 h-5 text-[#E6BE6C]" />
               <span>Danh Sách Mã Dự Thưởng &amp; Xác Minh Facebook ({filteredEntries.length})</span>
             </h2>

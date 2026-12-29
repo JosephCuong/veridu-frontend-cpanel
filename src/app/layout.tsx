@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Open_Sans, Lora, Cinzel, Playfair_Display } from "next/font/google";
+import { Open_Sans, Lora, Cinzel, EB_Garamond, Cormorant_Garamond } from "next/font/google";
 import BackToTop from "@/components/BackToTop";
 import LiturgicalHeader from "@/components/LiturgicalHeader";
 import Footer from "@/components/Footer";
@@ -29,15 +29,27 @@ const cinzel = Cinzel({
   preload: false,
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin", "vietnamese"],
+const ebGaramond = EB_Garamond({
+  variable: "--font-eb-garamond",
+  subsets: ["latin", "vietnamese", "greek"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
   display: "swap",
-  preload: false,
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FAF7F2",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0D0B" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -149,7 +161,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${openSans.variable} ${lora.variable} ${cinzel.variable} ${playfair.variable} antialiased light`}
+      className={`${openSans.variable} ${lora.variable} ${cinzel.variable} ${ebGaramond.variable} ${cormorant.variable} antialiased light`}
     >
       <head>
         {/* ── GOOGLE TAG (gtag.js) - STRICTLY IN HEAD FOR GOOGLE SEARCH CONSOLE VERIFICATION ── */}
@@ -169,6 +181,7 @@ export default function RootLayout({
         />
 
         {/* Performance Preconnects & DNS-Prefetch */}
+        <link rel="preconnect" href="https://cdn.cruxveritatis.org" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
@@ -209,7 +222,7 @@ export default function RootLayout({
           src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
         />
       </head>
-      <body className="w-full min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950 transition-colors duration-300">
+      <body className="w-full min-h-screen flex flex-col font-sans selection:bg-[var(--accent-gold)] selection:text-[#12100C] transition-colors duration-300">
         <div id="google_translate_element" style={{ display: 'none' }} className="notranslate" />
         <ToastProvider>
           <LanguageProvider>
