@@ -25,7 +25,7 @@ export const BUILTIN_SPONSOR_LINKS: Record<string, SponsorLinkItem> = {
     description:
       'Đọc 73 sách Kinh Thánh song song, trọn văn Bài Đọc Phụng Vụ Offline và đồng bộ Giáo Lý ngay trên máy tính.',
     target_url:
-      'https://drive.google.com/file/d/1gjVSNqbFoUPORsXhCjODw543KXAq7LuB/view?usp=drive_link',
+      'https://cdn.cruxveritatis.org/releases/v1.2.0/VERIDU_v1.2.0_Setup_Win64.exe',
     placement: 'sacred_music',
     badge_label: 'Phần Mềm Miễn Phí',
     is_active: true,
