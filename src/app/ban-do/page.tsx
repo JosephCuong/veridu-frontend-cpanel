@@ -2,6 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import BibleMap from '@/components/BibleMap';
 import EditorialPageHero from '@/components/editorial/EditorialPageHero';
+import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
 import { MapPin, Globe, Scroll } from 'lucide-react';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.cruxveritatis.org';
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     siteName: 'VERIDU',
     locale: 'vi_VN',
     type: 'website',
-    images: [{ url: 'https://images.unsplash.com/photo-1548625361-9c8eb25c56df?q=80&w=1200' }],
+    images: [{ url: ARCHIVE_HERO_BANNERS.holyLand }],
   },
 };
 

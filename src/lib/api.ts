@@ -743,6 +743,7 @@ export async function fetchCourses(): Promise<Course[]> {
     const { data, error } = await supabase
       .from('courses')
       .select('id, slug, title, description, thumbnail, category, level, instructor_name, instructor_title, instructor_avatar, total_duration, certificate_enabled, created_at, lessons(id, duration_minutes)')
+      .eq('status', 'published')
       .order('created_at', { ascending: false });
 
     if (error || !data) return [];
@@ -778,6 +779,7 @@ export async function fetchCourseBySlug(slug: string): Promise<CourseDetail | nu
       .from('courses')
       .select('*, lessons(*, lesson_sections(*))')
       .eq('slug', slug)
+      .eq('status', 'published')
       .single();
 
     if (error || !data) return null;
@@ -1241,6 +1243,7 @@ export async function fetchMapLocations(): Promise<MapLocation[]> {
     const { data, error } = await supabase
       .from('map_locations')
       .select('*')
+      .gt('importance_level', 0)
       .order('importance_level', { ascending: true })
       .order('name', { ascending: true });
 
@@ -1342,6 +1345,7 @@ export async function fetchArticleGeoAndTimeline(articleSlug: string): Promise<{
       supabase
         .from('map_locations')
         .select('*')
+        .gt('importance_level', 0)
         .overlaps('article_slugs', candidateSlugs),
       supabase
         .from('timeline_events')
