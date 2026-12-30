@@ -33,6 +33,23 @@ export const metadata: Metadata = {
 
 export const revalidate = 300; // ISR 5m cache so seasonal articles & hymns surface promptly
 
+function toCompactCardThumb(url: string | null | undefined, width = 480): string {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.includes('drive.google.com') || trimmed.includes('docs.google.com')) {
+    return getGoogleDriveImageUrl(trimmed, width);
+  }
+  const lh3Match = trimmed.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  if (lh3Match && lh3Match[1]) {
+    return `https://lh3.googleusercontent.com/d/${lh3Match[1]}=w${width}`;
+  }
+  if (trimmed.includes('images.unsplash.com')) {
+    return trimmed.replace(/([?&])w=\d+/g, `$1w=${Math.max(600, width)}`);
+  }
+  return trimmed;
+}
+
 async function fetchSeasonalShowcaseItems(
   activeSeason: ActiveLiturgicalSeason
 ): Promise<AdventShowcaseItem[]> {
@@ -88,11 +105,7 @@ async function fetchSeasonalShowcaseItems(
       if (!post?.slug || seenKeys.has(`post:${post.slug}`)) continue;
       seenKeys.add(`post:${post.slug}`);
       const rawThumb = post.featured_image || null;
-      const thumbUrl = rawThumb
-        ? rawThumb.includes('drive.google.com')
-          ? getGoogleDriveImageUrl(rawThumb, 900)
-          : rawThumb
-        : null;
+      const thumbUrl = rawThumb ? toCompactCardThumb(rawThumb, 480) : null;
 
       items.push({
         id: `post-${post.id || post.slug}`,
@@ -135,7 +148,7 @@ async function fetchSeasonalShowcaseItems(
     console.error('[Home] Failed to load seasonal showcase items:', err);
   }
 
-  return items.slice(0, 10);
+  return items.slice(0, 6);
 }
 
 export default async function Home() {
@@ -144,6 +157,19 @@ export default async function Home() {
     fetchHomepageData(),
     fetchLiturgicalDay(),
   ]);
+
+  const compactHomepageData = homepageData
+    ? {
+        ...homepageData,
+        articles: Array.isArray(homepageData.articles)
+          ? homepageData.articles.slice(0, 8).map((article: any) => ({
+              ...article,
+              thumbnail: toCompactCardThumb(article.thumbnail || article.featured_image, 480),
+              featured_image: toCompactCardThumb(article.featured_image || article.thumbnail, 480),
+            }))
+          : [],
+      }
+    : homepageData;
 
   const activeSeason: ActiveLiturgicalSeason =
     mapCalendarSeasonToHomepageSeason(liturgyToday) ?? ACTIVE_LITURGICAL_SEASON;
@@ -167,7 +193,7 @@ export default async function Home() {
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-[var(--accent-gold)] selection:text-[#12100C] flex flex-col font-sans transition-colors duration-300">
       <EditorialLandingHome
         courses={courses}
-        homepageData={homepageData}
+        homepageData={compactHomepageData}
         embedUrl={embedUrl}
         adventItems={seasonalItems}
         activeSeason={activeSeason}

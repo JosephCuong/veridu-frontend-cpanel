@@ -1,12 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.mjs",
   "name": "veridu-frontend-cpanel",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "placement": {
-    "region": "aws:ap-southeast-1"
-  },
   "observability": {
     "enabled": true,
     "logs": {

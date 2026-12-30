@@ -168,8 +168,6 @@ export default function RootLayout({
 
         {/* Performance Preconnects & DNS-Prefetch */}
         <link rel="preconnect" href="https://cdn.cruxveritatis.org" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" />
         <link rel="dns-prefetch" href="https://cljglzhuwdniynfkzkxc.supabase.co" />
@@ -195,21 +193,8 @@ export default function RootLayout({
             __html: `!function(){try{var d=document.documentElement,c=d.classList;var e=localStorage.getItem('veridu-theme')||localStorage.getItem('veridu_theme');c.remove('light','dark');if(e==='dark'){c.add('dark')}else{c.add('light')}}catch(x){}}();`,
           }}
         />
-
-        {/* Silent Google Translate Integration for Automated Multilingual Experience */}
-        <script
-          id="google-translate-init"
-          dangerouslySetInnerHTML={{
-            __html: `function googleTranslateElementInit(){if(window.google&&window.google.translate){new window.google.translate.TranslateElement({pageLanguage:'vi',includedLanguages:'en,vi,la',autoDisplay:false},'google_translate_element');}}`,
-          }}
-        />
-        <script
-          async
-          src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-        />
       </head>
       <body className="w-full min-h-screen flex flex-col font-sans selection:bg-[var(--accent-gold)] selection:text-[#12100C] transition-colors duration-300">
-        <div id="google_translate_element" style={{ display: 'none' }} className="notranslate" />
         <ToastProvider>
           <LanguageProvider>
             <LiturgicalHeader />

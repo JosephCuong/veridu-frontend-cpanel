@@ -74,6 +74,8 @@ export const LANDING_MEDIA_CONFIG = {
     editionTag: 'VERIDU · CIVITAS VERITATIS',
     lightArtworkUrl: `${BRAND_CDN_BASE}/hero-civitas-light.webp`,
     darkArtworkUrl: `${BRAND_CDN_BASE}/hero-civitas-dark.webp`,
+    mobileLightArtworkUrl: `${BRAND_CDN_BASE}/hero-civitas-light-sm.webp`,
+    mobileDarkArtworkUrl: `${BRAND_CDN_BASE}/hero-civitas-dark-sm.webp`,
     // Legacy compatibility aliases
     foregroundCutoutUrl: `${BRAND_CDN_BASE}/hero-civitas-light.webp`,
     backgroundAtmosphereUrl: `${BRAND_CDN_BASE}/hero-civitas-dark.webp`,
@@ -118,7 +120,7 @@ export const LANDING_MEDIA_CONFIG = {
       title: 'Bản Đồ 3D Thánh Địa',
       subtitle: 'Hành hương qua Giêrusalem, Galilê và những địa danh Thánh Kinh.',
       href: '/ban-do',
-      imageUrl: `${BRAND_CDN_BASE}/sanctuary-holy-land.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/sanctuary-holy-land-card.webp`,
       imageAlt: 'Thành Giêrusalem và Biển Hồ Galilê trong nắng bình minh',
     },
     {
@@ -126,7 +128,7 @@ export const LANDING_MEDIA_CONFIG = {
       title: 'Lịch Sử Cứu Độ',
       subtitle: 'Theo dõi dòng chảy Giao Ước từ Khởi Nguyên đến thời Hội Thánh.',
       href: '/lich-su',
-      imageUrl: `${BRAND_CDN_BASE}/sanctuary-salvation.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/sanctuary-salvation-card.webp`,
       imageAlt: 'Vườn ô-liu cổ thụ Giu-đê dọc con đường đá vôi buổi sớm',
     },
     {
@@ -134,7 +136,7 @@ export const LANDING_MEDIA_CONFIG = {
       title: 'Thánh Nhạc & Đáp Ca',
       subtitle: 'Nghe hát mẫu theo mùa phụng vụ kèm bản nhạc PDF cho ca đoàn.',
       href: '/thanh-nhac',
-      imageUrl: `${BRAND_CDN_BASE}/sanctuary-sacred-music.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/sanctuary-sacred-music-card.webp`,
       imageAlt: 'Đại phong cầm gỗ sồi dát vàng trong vòm đá thánh đường ngập nắng',
     },
   ] as SanctuaryCardItem[],
@@ -157,8 +159,8 @@ export const LANDING_MEDIA_CONFIG = {
       text: 'Khảo Cứu Giáo Lý CCC',
       href: '/giao-ly',
     },
-    oculusImageUrl: `${BRAND_CDN_BASE}/oculus-via-veritas-vita.webp`,
-    imageUrl: `${BRAND_CDN_BASE}/oculus-via-veritas-vita.webp`,
+    oculusImageUrl: `${BRAND_CDN_BASE}/oculus-via-veritas-vita-opt.webp`,
+    imageUrl: `${BRAND_CDN_BASE}/oculus-via-veritas-vita-opt.webp`,
     imageAlt: 'Mái vòm Oculus thánh đường ánh sáng vàng kim — VERIDU',
     pillars: [
       {
@@ -284,7 +286,7 @@ export const LANDING_MEDIA_CONFIG = {
       ],
       href: '/khoa-hoc?category=giao-ly',
       ctaText: 'Bắt Đầu Hành Trình',
-      imageUrl: `${BRAND_CDN_BASE}/track-catechism.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/track-catechism-card.webp`,
     },
     {
       id: 'track-scripture',
@@ -299,7 +301,7 @@ export const LANDING_MEDIA_CONFIG = {
       ],
       href: '/khoa-hoc?category=cuu-uoc',
       ctaText: 'Vào Học Ngay',
-      imageUrl: `${BRAND_CDN_BASE}/track-scripture.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/track-scripture-card.webp`,
     },
     {
       id: 'track-liturgy',
@@ -313,7 +315,7 @@ export const LANDING_MEDIA_CONFIG = {
       ],
       href: '/khoa-hoc?category=phung-vu',
       ctaText: 'Khám Phá',
-      imageUrl: `${BRAND_CDN_BASE}/track-liturgy.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/track-liturgy-card.webp`,
     },
     {
       id: 'track-theology',
@@ -327,7 +329,7 @@ export const LANDING_MEDIA_CONFIG = {
       ],
       href: '/khoa-hoc?category=triet-hoc',
       ctaText: 'Nghiên Cứu',
-      imageUrl: `${BRAND_CDN_BASE}/track-theology.webp`,
+      imageUrl: `${BRAND_CDN_BASE}/track-theology-card.webp`,
     },
   ] as TrainingTrackConfig[],
 };

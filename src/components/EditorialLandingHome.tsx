@@ -112,26 +112,32 @@ export default function EditorialLandingHome({
           1. HERO — "THÀNH ĐÔ CHÂN LÝ" (CIVITAS VERITATIS · FANTASY KINGDOM DNA)
          ══════════════════════════════════════════════════════════════════════════ */}
       <section className="relative flex w-full flex-col justify-between overflow-hidden bg-[var(--bg-main)] pt-16 sm:pt-[72px] md:min-h-[82vh] supports-[height:100dvh]:md:min-h-[82dvh] md:max-h-[920px] lg:min-h-[88vh] supports-[height:100dvh]:lg:min-h-[88dvh]">
-        {/* Desktop Painterly Background Artwork (Auto-switches Light / Dark) */}
+        {/* Desktop Painterly Background Artwork (zero wasted download on mobile) */}
         <div className="pointer-events-none absolute inset-0 hidden md:block">
-          <Image
-            src={config.hero.lightArtworkUrl}
-            alt="Thành Đô Chân Lý — Vương Cung Thánh Đường trắng trên đồi mây bình minh"
-            fill
-            priority
-            fetchPriority="high"
-            unoptimized
-            className="object-cover object-[70%_center] dark:hidden"
-            sizes="100vw"
-          />
-          <Image
-            src={config.hero.darkArtworkUrl}
-            alt="Thánh Đường Đêm — Vương Cung Thánh Đường tỏa sáng vàng ấm giữa trời đêm"
-            fill
-            unoptimized
-            className="hidden object-cover object-[70%_center] dark:block"
-            sizes="100vw"
-          />
+          <picture className="absolute inset-0 block h-full w-full dark:hidden">
+            <source media="(min-width: 768px)" srcSet={config.hero.lightArtworkUrl} />
+            <img
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              alt="Thành Đô Chân Lý — Vương Cung Thánh Đường trắng trên đồi mây bình minh"
+              width={1344}
+              height={756}
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-[70%_center]"
+            />
+          </picture>
+          <picture className="absolute inset-0 hidden h-full w-full dark:block">
+            <source media="(min-width: 768px)" srcSet={config.hero.darkArtworkUrl} />
+            <img
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              alt="Thánh Đường Đêm — Vương Cung Thánh Đường tỏa sáng vàng ấm giữa trời đêm"
+              width={1344}
+              height={756}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-[70%_center]"
+            />
+          </picture>
           <div
             className="absolute inset-y-0 left-0 w-[56%] bg-gradient-to-r from-[var(--bg-main)]/85 via-[var(--bg-main)]/35 to-transparent"
             aria-hidden="true"
@@ -193,52 +199,54 @@ export default function EditorialLandingHome({
             </div>
 
             {isChristmas && (
-              <div className="pt-2">
+              <div className="flex min-h-[44px] items-center pt-2">
                 <Link
                   href={MARIAN_NEW_YEAR_CONFIG.giveawayHref}
                   prefetch={false}
-                  className="inline-flex flex-wrap items-center gap-2.5 rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--bg-card)]/88 px-4 py-2.5 shadow-sm backdrop-blur-md transition-colors hover:border-[var(--accent-gold)]/70"
+                  className="inline-flex min-h-[40px] max-w-full flex-nowrap items-center gap-2 overflow-hidden whitespace-nowrap rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--bg-card)]/88 px-3.5 py-2 shadow-sm backdrop-blur-md transition-colors hover:border-[var(--accent-gold)]/70 sm:gap-2.5 sm:px-4"
                 >
                   <VeriduStarIcon className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
                   {heroCountdown.ready && heroCountdown.isArrived ? (
-                    <span className="font-serif text-xs font-medium text-[var(--text-main)] sm:text-[13px]">
-                      Chúc Mừng Đại Lễ Đức Maria, Mẹ Thiên Chúa &amp; Năm Mới 2027
+                    <span className="truncate font-serif text-xs font-medium text-[var(--text-main)] sm:text-[13px]">
+                      Mừng Đại Lễ Đức Maria &amp; Năm Mới 2027
                     </span>
                   ) : (
                     <>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--accent-gold-text)]">
-                        <Clock className="h-3.5 w-3.5" />
-                        {MARIAN_NEW_YEAR_CONFIG.shortLabel}
+                      <span className="inline-flex shrink-0 items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-wider text-[var(--accent-gold-text)] sm:text-[11px]">
+                        <Clock className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{MARIAN_NEW_YEAR_CONFIG.shortLabel}</span>
                       </span>
-                      <span className="rounded-lg bg-[var(--nav-pill-active)] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums tracking-wider text-[var(--text-main)]">
+                      <span className="inline-block min-w-[104px] shrink-0 rounded-lg bg-[var(--nav-pill-active)] px-2 py-0.5 text-center font-mono text-[11px] font-bold tabular-nums tracking-wider text-[var(--text-main)] sm:px-2.5 sm:text-xs">
                         {heroCountdown.text}
                       </span>
                     </>
                   )}
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                 </Link>
               </div>
             )}
           </div>
         </div>
 
-        {/* Mobile Artwork Showcase */}
+        {/* Mobile Artwork Showcase (compact 23KB WebP, prioritized LCP on mobile) */}
         <div className="relative mt-2 aspect-[16/9] w-full overflow-hidden md:hidden">
-          <Image
-            src={config.hero.lightArtworkUrl}
+          <img
+            src={config.hero.mobileLightArtworkUrl}
             alt="Thành Đô Chân Lý — VERIDU"
-            fill
-            unoptimized
-            className="object-cover object-[74%_center] dark:hidden"
-            sizes="100vw"
+            width={768}
+            height={432}
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-[74%_center] dark:hidden"
           />
-          <Image
-            src={config.hero.darkArtworkUrl}
+          <img
+            src={config.hero.mobileDarkArtworkUrl}
             alt="Thánh Đường Đêm — VERIDU"
-            fill
-            unoptimized
-            className="hidden object-cover object-[74%_center] dark:block"
-            sizes="100vw"
+            width={768}
+            height={432}
+            loading="lazy"
+            decoding="async"
+            className="hidden h-full w-full object-cover object-[74%_center] dark:block"
           />
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[var(--bg-main)] to-transparent"
@@ -598,6 +606,8 @@ export default function EditorialLandingHome({
               <img
                 src="/images/app-v1/banner.webp"
                 alt="VERIDU v1.2.0 — Phần mềm nghiên cứu Kinh Thánh Công Giáo trên Windows"
+                width={960}
+                height={540}
                 className="h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 loading="lazy"
               />
