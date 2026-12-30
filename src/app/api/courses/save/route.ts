@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       status: status,
       instructor_name: course.instructor_name || auth.user.displayName || 'VERIDU Team',
       instructor_title: course.instructor_title || 'Hội Đồng Khảo Cứu Thần Học',
-      instructor_avatar: course.instructor_avatar || 'https://lh3.googleusercontent.com/d/1iRz6nIRhfEoV_fbxVTCwW0ApQ87IqHK5',
+      instructor_avatar: course.instructor_avatar || '/images/veridu_logo_dark.png',
       total_duration: course.total_duration || `${course.lessons?.length || 0} Bài Học`,
       certificate_enabled: course.certificate_enabled !== undefined ? Boolean(course.certificate_enabled) : true,
       author_id: auth.user.isAdmin && course.author_id ? course.author_id : auth.user.id,

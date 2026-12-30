@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchCharacterBySlug, fetchCharacters } from '@/lib/api';
+import { getCanonicalBookSlug } from '@/lib/bibleData';
 import { formatImageUrl } from '@/lib/htmlProcessor';
 import EditorialBreadcrumb from '@/components/editorial/EditorialBreadcrumb';
 import { VeriduStarIcon } from '@/components/icons/VeriduIcons';
@@ -83,6 +84,7 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
 
   const isOldTestament = character.testament === 'cuu-uoc';
   const allCharacters = await fetchCharacters();
+  const existingCharacterSlugs = new Set(allCharacters.map((c) => c.slug));
   
   // Find neighboring and related characters for quick navigation
   const currentIndex = allCharacters.findIndex(c => c.slug === character.slug);
@@ -370,7 +372,8 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
 
                 <div className="space-y-5">
                   {character.scriptures.map((sc, index) => {
-                    const bibleReaderUrl = `/kinh-thanh/${sc.book_slug}/${sc.chapter}`;
+                    const canonicalBook = getCanonicalBookSlug(sc.book_slug) || sc.book_slug;
+                    const bibleReaderUrl = `/kinh-thanh/${canonicalBook}/${sc.chapter}`;
 
                     return (
                       <div 
@@ -446,13 +449,18 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
                         </p>
                       </div>
 
-                      {rel.slug && (
+                      {rel.slug && existingCharacterSlugs.has(rel.slug) ? (
                         <Link
                           href={`/nhan-vat/${rel.slug}`}
+                          prefetch={false}
                           className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 font-bold text-xs flex-shrink-0 transition"
                         >
                           Hồ Sơ →
                         </Link>
+                      ) : (
+                        <span className="px-3 py-1.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-card)] text-[var(--text-muted)] font-serif text-[11px] flex-shrink-0">
+                          Nhân vật Kinh Thánh
+                        </span>
                       )}
                     </div>
                   ))}
@@ -480,7 +488,7 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
                 prefetch={false}
                 className="rounded-full bg-[var(--cta-primary-bg)] px-6 py-2.5 font-sans text-xs font-medium uppercase tracking-wider text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)]"
               >
-                Danh Sách 60 Nhân Vật
+                Danh Sách {allCharacters.length} Nhân Vật
               </Link>
 
               {nextCharacter ? (

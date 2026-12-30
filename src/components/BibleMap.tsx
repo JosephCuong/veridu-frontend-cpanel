@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { MapLocation, fetchMapLocations } from '@/lib/api';
+import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
 import { Compass } from 'lucide-react';
 
 // Compatibility types and data for BibleReader & other components
@@ -28,7 +29,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Thánh đô Giê-ru-sa-lem — Nơi Đức Kitô chịu Khổ Nạn, Tử Nạn và Phục Sinh huy hoàng.',
     scripture: 'Lc 24:46-48',
     verseText: 'Đấng Kitô phải chịu khổ hình, rồi ngày thứ ba từ cõi chết sống lại; phải nhân danh Người mà rao giảng cho muôn dân.',
-    imageUrl: 'https://images.unsplash.com/photo-1548625361-9c8eb25c56df?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.holyLand
   },
   {
     id: 'be-lem',
@@ -39,7 +40,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Nơi Ngôi Hai Thiên Chúa Giáng Sinh làm người trong máng cỏ khiêm nhường.',
     scripture: 'Mt 2:1-2',
     verseText: 'Khi Đức Giêsu ra đời tại Bê-lem, miền Giu-đê, thời vua Hê-rô-đê trị vì...',
-    imageUrl: 'https://images.unsplash.com/photo-1549471013-3364d7220b75?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.holyLand
   },
   {
     id: 'na-da-ret',
@@ -50,7 +51,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Nơi Sứ thần Truyền tin cho Đức Maria và là quê hương Thánh Gia Thất nơi Đức Giêsu lớn lên.',
     scripture: 'Lc 1:26-28',
     verseText: 'Sứ thần Gáp-ri-en được Thiên Chúa sai đến một thành miền Ga-li-lê, gọi là Na-da-rét.',
-    imageUrl: 'https://images.unsplash.com/photo-1616174780562-b91a78e72322?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.holyLand
   },
   {
     id: 'bien-ho-ga-li-le',
@@ -61,7 +62,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Nơi Đức Giêsu kêu gọi các Tông đồ đầu tiên và thực hiện nhiều phép lạ biến đổi cuộc đời.',
     scripture: 'Mt 4:18-20',
     verseText: 'Người đi dọc theo biển hồ Ga-li-lê, thấy hai anh em... Người bảo các ông: "Hãy theo tôi."',
-    imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.holyLand
   },
   {
     id: 'nui-si-nai',
@@ -72,7 +73,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Nơi Thiên Chúa ban Thập Ngôn cho ông Môsê và lập Giao ước với Dân Chúa trong sa mạc.',
     scripture: 'Xh 19:16-19',
     verseText: 'Sáng ngày thứ ba, có sấm sét và mây mù bao phủ trên núi, cùng với tiếng tù và thổi rất mạnh.',
-    imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.salvationHistory
   },
   {
     id: 'ba-by-lon',
@@ -83,7 +84,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Nơi Dân Israel bị lưu đày. Thời kỳ thử thách niềm tin và khơi nguồn niềm hy vọng Đấng Cứu Thế.',
     scripture: 'Tv 137:1-2',
     verseText: 'Bên bờ sông Ba-by-lon, ta ngồi ta khóc khi nhớ xiết bao kỷ niệm Xi-on.',
-    imageUrl: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.salvationHistory
   },
   {
     id: 'ro-ma',
@@ -94,7 +95,7 @@ export const BIBLE_LOCATIONS: BibleLocation[] = [
     description: 'Trung tâm truyền giáo thời Hội Thánh Sơ Khai — Nơi Thánh Phêrô và Thánh Phaolô làm chứng nhân tử đạo.',
     scripture: 'Cv 28:30-31',
     verseText: 'Suốt hai năm tròn, ông Phaolô ở lại... giảng dạy về Nước Thiên Chúa một cách tự do.',
-    imageUrl: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?q=80&w=800'
+    imageUrl: ARCHIVE_HERO_BANNERS.holyLand
   }
 ];
 

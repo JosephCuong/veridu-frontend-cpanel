@@ -6,6 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { MapLocation } from '@/lib/api';
+import { getCanonicalBookSlug } from '@/lib/bibleData';
+import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
 import { parseScriptureReferences } from '@/lib/bibleReferenceParser';
 import { matchesSearch } from '@/lib/vietnameseSearch';
 import { 
@@ -49,7 +51,7 @@ export function getTestamentMeta(testament: string) {
       glowColor: 'rgba(217, 119, 6, 0.45)',
       badgeBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
       pillBg: 'border-amber-500/40 text-amber-500 bg-amber-500/10',
-      symbolIcon: '📜',
+      symbolIcon: 'CƯ',
       description: 'Thời kỳ Giao ước Sinai, các Ngôn sứ và Đất Hứa Canaan',
     };
   }
@@ -72,7 +74,7 @@ export function getTestamentMeta(testament: string) {
     glowColor: 'rgba(124, 58, 237, 0.45)',
     badgeBg: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30',
     pillBg: 'border-purple-500/40 text-purple-500 bg-purple-500/10',
-    symbolIcon: '🏛️',
+    symbolIcon: 'VT',
     description: 'Địa danh kinh điển chuyển tiếp trung tâm (như Thánh đô Giê-ru-sa-lem)',
   };
 }
@@ -301,7 +303,7 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
           </strong>
           ${loc.ancient_name ? `<span style="font-size: 11px; color: #92400e; display: block; font-style: italic; margin-top: 2px;">Cổ danh: ${loc.ancient_name}</span>` : ''}
           ${loc.meaning ? `<span style="font-size: 11px; color: #475569; font-style: italic; display: block; margin-top: 2px;">"${loc.meaning}"</span>` : ''}
-          ${hasArticles ? `<div style="margin-top: 6px; display: inline-block; background: #fef3c7; color: #92400e; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; border: 1px solid #fde68a;">📜 Có ${loc.article_slugs?.length} chuyên khảo nghiên cứu</div>` : ''}
+          ${hasArticles ? `<div style="margin-top: 6px; display: inline-block; background: #fef3c7; color: #92400e; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; border: 1px solid #fde68a;">Có ${loc.article_slugs?.length} chuyên khảo nghiên cứu</div>` : ''}
           <div style="margin-top: 8px; font-size: 11px; font-weight: bold; color: #0284c7; border-top: 1px dashed #cbd5e1; pt: 4px;">
             Nhấp để phóng to &amp; xem hồ sơ &rarr;
           </div>
@@ -497,7 +499,7 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
   const tanUocCount = useMemo(() => locations.filter(l => l.testament === 'tan-uoc').length, [locations]);
   const caHaiCount = useMemo(() => locations.filter(l => l.testament === 'ca-hai').length, [locations]);
 
-  // Extract gallery images for the selected location (supports multiple Google Drive links or fallback)
+  // Extract gallery images for the selected location (supports multiple R2/CDN links without stock placeholders)
   const selectedGallery = useMemo(() => {
     if (!selectedLocation) return [];
     if (selectedLocation.images && selectedLocation.images.length > 0) {
@@ -506,8 +508,12 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
     if (selectedLocation.image_url) {
       return [selectedLocation.image_url];
     }
-    return ['https://images.unsplash.com/photo-1548625361-9c8eb25c56df?q=80&w=1200'];
+    return [];
   }, [selectedLocation]);
+  const selectedFallbackBanner = selectedLocation?.testament === 'cuu-uoc'
+    ? ARCHIVE_HERO_BANNERS.salvationHistory
+    : ARCHIVE_HERO_BANNERS.holyLand;
+  const usingFallbackBanner = selectedGallery.length === 0;
 
   return (
     <div className="space-y-8">
@@ -707,7 +713,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
               >
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#d97706] shadow-[0_0_8px_#d97706]"></span>
-                  <span>📜 Cựu Ước</span>
+                  <Scroll className="w-3 h-3 text-amber-300" />
+                  <span>Cựu Ước</span>
                 </div>
                 <span className="font-mono text-[10px] opacity-80">({cuuUocCount})</span>
               </button>
@@ -721,7 +728,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
               >
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#059669] shadow-[0_0_8px_#059669]"></span>
-                  <span>✝ Tân Ước</span>
+                  <Cross className="w-3 h-3 text-emerald-300" />
+                  <span>Tân Ước</span>
                 </div>
                 <span className="font-mono text-[10px] opacity-80">({tanUocCount})</span>
               </button>
@@ -735,7 +743,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
               >
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#7c3aed] shadow-[0_0_8px_#7c3aed]"></span>
-                  <span>🏛️ Cả Hai Giao Ước</span>
+                  <Layers className="w-3 h-3 text-purple-300" />
+                  <span>Cả Hai Giao Ước</span>
                 </div>
                 <span className="font-mono text-[10px] opacity-80">({caHaiCount})</span>
               </button>
@@ -771,13 +780,18 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
               <div className="space-y-2">
                 <div className="relative w-full h-64 sm:h-72 lg:h-80 rounded-2xl overflow-hidden border border-amber-500/30 shadow-lg bg-stone-950 group">
                   <Image
-                    src={selectedGallery[activeImageIdx] || selectedLocation.image_url || 'https://images.unsplash.com/photo-1548625361-9c8eb25c56df?q=80&w=1200'}
+                    src={selectedGallery[activeImageIdx] || selectedFallbackBanner}
                     alt={selectedLocation.name}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 1024px) 100vw, 60vw"
                     priority
                   />
+                  {usingFallbackBanner && (
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-stone-950/75 border border-amber-500/30 text-[10px] font-serif text-amber-200 backdrop-blur-sm">
+                      Minh họa Thánh Địa VERIDU
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-transparent"></div>
                   
                   {/* Prev / Next Buttons if multiple images exist */}
@@ -961,7 +975,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
                               className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500 text-amber-700 dark:text-amber-300 hover:text-slate-950 border border-amber-500/25 hover:border-amber-500 font-mono text-[11px] font-bold transition-all shadow-sm"
                               title={`Đọc ${ps.label} trong Kinh Thánh`}
                             >
-                              <span>📖 {ps.label}</span>
+                              <BookOpen className="w-3 h-3 shrink-0" />
+                              <span>{ps.label}</span>
                               <ExternalLink className="w-2.5 h-2.5 opacity-70 group-hover:opacity-100" />
                             </Link>
                           ))}
@@ -979,7 +994,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
                   {selectedLocation.scriptures && selectedLocation.scriptures.length > 0 && (
                     <div className="space-y-3 pt-1">
                       {selectedLocation.scriptures.map((sc, index) => {
-                        const readerUrl = `/kinh-thanh/${sc.book_slug}/${sc.chapter}`;
+                        const canonicalBook = getCanonicalBookSlug(sc.book_slug) || sc.book_slug;
+                        const readerUrl = `/kinh-thanh/${canonicalBook}/${sc.chapter}`;
                         return (
                           <div key={index} className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-2">
                             <div className="flex items-center justify-between gap-2">
@@ -1186,7 +1202,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
                       : 'bg-[var(--bg-main)] text-[var(--text-muted)] border border-transparent hover:border-[var(--border-card)]'
                   }`}
                 >
-                  <span>📜 Cựu Ước</span>
+                  <Scroll className="w-3 h-3" />
+                  <span>Cựu Ước</span>
                   <span className="text-[9px] font-mono px-1 rounded-full bg-amber-500/10">
                     {cuuUocCount + caHaiCount}
                   </span>
@@ -1201,7 +1218,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
                       : 'bg-[var(--bg-main)] text-[var(--text-muted)] border border-transparent hover:border-[var(--border-card)]'
                   }`}
                 >
-                  <span>✝ Tân Ước</span>
+                  <Cross className="w-3 h-3" />
+                  <span>Tân Ước</span>
                   <span className="text-[9px] font-mono px-1 rounded-full bg-emerald-500/10">
                     {tanUocCount + caHaiCount}
                   </span>
@@ -1216,7 +1234,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
                       : 'bg-[var(--bg-main)] text-[var(--text-muted)] border border-transparent hover:border-[var(--border-card)]'
                   }`}
                 >
-                  <span>🏛️ Cả Hai</span>
+                  <Layers className="w-3 h-3" />
+                  <span>Cả Hai</span>
                   <span className="text-[9px] font-mono px-1 rounded-full bg-purple-500/10">
                     {caHaiCount}
                   </span>
@@ -1264,7 +1283,8 @@ export default function BibleMapInteractive({ initialLocations }: BibleMapIntera
               {filteredLocations.map((loc) => {
                 const isSelected = selectedLocation?.id === loc.id;
                 const meta = getTestamentMeta(loc.testament);
-                const thumbImg = (loc.images && loc.images.length > 0) ? loc.images[0] : (loc.image_url || 'https://images.unsplash.com/photo-1548625361-9c8eb25c56df?q=80&w=300');
+                const fallbackThumb = loc.testament === 'cuu-uoc' ? ARCHIVE_HERO_BANNERS.salvationHistory : ARCHIVE_HERO_BANNERS.holyLand;
+                const thumbImg = (loc.images && loc.images.length > 0) ? loc.images[0] : (loc.image_url || fallbackThumb);
 
                 return (
                   <div
