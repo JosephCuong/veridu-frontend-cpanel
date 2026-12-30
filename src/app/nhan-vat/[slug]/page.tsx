@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchCharacterBySlug, fetchCharacters } from '@/lib/api';
 import { formatImageUrl } from '@/lib/htmlProcessor';
+import EditorialBreadcrumb from '@/components/editorial/EditorialBreadcrumb';
+import { VeriduStarIcon } from '@/components/icons/VeriduIcons';
 import { 
   ArrowLeft, 
   BookOpen, 
@@ -96,106 +98,104 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
   const coverOptimized = formatImageUrl(character.cover_image, 'cover');
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] transition-colors duration-300 flex flex-col font-sans pt-16 sm:pt-20 pb-24">
-      
-      {/* ── Top Single-Button Back Navigation (Clean & Minimalist) ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3 w-full flex items-center justify-between">
-        <Link
-          href="/nhan-vat"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--bg-card)] hover:bg-amber-500/15 border border-[var(--border-card)] hover:border-amber-500/40 text-xs font-serif font-bold text-[var(--text-main)] hover:text-amber-500 transition-all shadow-sm group"
-        >
-          <ArrowLeft className="w-4 h-4 text-amber-500 group-hover:-translate-x-1 transition-transform" />
-          <span>Trở về Danh mục Nhân vật</span>
-        </Link>
+    <div className="flex min-h-screen flex-col bg-[var(--bg-main)] pb-24 pt-16 font-sans text-[var(--text-main)] transition-colors duration-300 sm:pt-[72px]">
+      {/* ── Top Breadcrumb Bar ── */}
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 lg:px-8">
+        <EditorialBreadcrumb
+          items={[
+            { label: 'Trang Chủ', href: '/' },
+            { label: 'Nhân Vật Kinh Thánh', href: '/nhan-vat' },
+            { label: character.name },
+          ]}
+        />
 
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-serif hidden sm:flex">
+        <div className="hidden items-center gap-2 font-serif text-xs text-[var(--text-muted)] sm:flex">
           <span>Khảo Cứu Nhân Vật Thánh Kinh</span>
-          <span>•</span>
-          <span className="text-amber-500 font-bold">{isOldTestament ? 'Cựu Ước' : 'Tân Ước'}</span>
+          <span>·</span>
+          <span className="font-semibold text-[var(--accent-gold-text)]">
+            {isOldTestament ? 'Cựu Ước' : 'Tân Ước'}
+          </span>
         </div>
       </div>
 
-      {/* ── 1. SACRED HERO ART CANVAS (BÌA NỀN NGHỆ THUẬT HOÀNH TRÁNG) ── */}
-      <section className="relative overflow-hidden min-h-[380px] sm:min-h-[440px] flex items-end justify-start border-y border-amber-500/30 shadow-2xl bg-stone-950">
-        
-        {/* Cover Background Image with Pure 65% Visibility & Warm Liturgical Lighting */}
+      {/* ── 1. SACRED HERO ART CANVAS ── */}
+      <section className="relative flex min-h-[360px] items-end justify-start overflow-hidden border-y border-[var(--accent-gold)]/25 bg-stone-950 shadow-lg sm:min-h-[420px]">
         {coverOptimized ? (
           <div className="absolute inset-0 z-0">
             <Image
               src={coverOptimized}
               alt={`${character.name} Cover Artwork`}
               fill
-              className="object-cover object-center opacity-70 scale-105 transition-transform duration-1000 ease-out"
+              className="scale-105 object-cover object-center opacity-70 transition-transform duration-1000 ease-out"
               priority
               sizes="100vw"
             />
-            {/* Smooth Liturgical Vignette Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)]/70 to-black/30" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-main)]/90 via-transparent to-[var(--bg-main)]/60" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)]/65 to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-main)]/85 via-transparent to-[var(--bg-main)]/45" />
           </div>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-900 via-stone-800 to-amber-950 opacity-90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#1B1713] via-[#16130F] to-[#12100D]" />
         )}
 
-        {/* Ambient Stained-Glass Sacred Glow */}
-        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
-
         {/* Superimposed Header Typography Overlay */}
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10 space-y-4">
-          
-          {/* Testament & Role Badge */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl space-y-4 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-300 text-xs font-serif font-bold uppercase tracking-wider backdrop-blur-md shadow-lg">
-              {isOldTestament ? <Scroll className="w-3.5 h-3.5 text-amber-400" /> : <Cross className="w-3.5 h-3.5 text-amber-400" />}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/45 bg-[var(--bg-card)]/85 px-3.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)] backdrop-blur-md">
+              {isOldTestament ? (
+                <Scroll className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              ) : (
+                <Cross className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              )}
               <span>{isOldTestament ? 'Cựu Ước' : 'Tân Ước'}</span>
             </span>
 
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/40 border border-white/20 text-stone-200 text-xs font-serif font-bold uppercase tracking-wider backdrop-blur-md">
-              <Crown className="w-3.5 h-3.5 text-amber-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-3.5 py-1 font-sans text-[11px] font-medium uppercase tracking-wider text-stone-100 backdrop-blur-md">
+              <Crown className="h-3.5 w-3.5 text-[#D6B26E]" />
               <span>{character.role}</span>
             </span>
 
             {character.feast_day && (
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-serif font-bold uppercase tracking-wider backdrop-blur-md">
-                <Calendar className="w-3.5 h-3.5 text-rose-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-950/65 px-3.5 py-1 font-sans text-[11px] font-medium uppercase tracking-wider text-rose-200 backdrop-blur-md">
+                <Calendar className="h-3.5 w-3.5 text-rose-300" />
                 <span>Lễ Kính: {character.feast_day}</span>
               </span>
             )}
           </div>
 
-          {/* Main Name Heading */}
-          <h1 className="font-serif font-bold text-4xl sm:text-6xl lg:text-7xl text-white tracking-tight leading-none drop-shadow-lg">
+          <h1
+            className="font-display font-medium leading-[1.08] tracking-tight text-[var(--text-main)] drop-shadow-sm"
+            style={{ fontSize: 'clamp(2.35rem, 1.5rem + 2.8vw, 4.25rem)' }}
+          >
             {character.name}
           </h1>
 
-          {/* Original Hebrew/Greek Name & Meaning */}
           {(character.original_name || character.meaning) && (
             <div className="flex flex-wrap items-center gap-3 pt-1 text-sm sm:text-base">
               {character.original_name && (
-                <span className="font-serif italic text-amber-300 font-bold tracking-wide drop-shadow">
+                <span className="font-serif italic font-semibold tracking-wide text-[var(--accent-gold-text)]">
                   {character.original_name}
                 </span>
               )}
-              {character.original_name && character.meaning && <span className="text-white/40">•</span>}
+              {character.original_name && character.meaning && (
+                <span className="text-[var(--text-muted)] opacity-60">·</span>
+              )}
               {character.meaning && (
-                <span className="text-stone-300 font-sans text-xs sm:text-sm">
-                  <strong className="text-amber-200/90 font-serif">Ý nghĩa:</strong> {character.meaning}
+                <span className="font-serif text-xs text-[var(--text-main)]/85 sm:text-sm">
+                  <strong className="text-[var(--accent-gold-text)]">Ý nghĩa:</strong>{' '}
+                  {character.meaning}
                 </span>
               )}
             </div>
           )}
 
-          {/* Short Bio Quote Box */}
           {character.short_description && (
-            <div className="pt-2 max-w-3xl">
-              <p className="font-serif italic text-sm sm:text-base text-stone-200/95 leading-relaxed bg-black/40 border-l-4 border-amber-400 backdrop-blur-md p-3.5 rounded-r-2xl shadow-lg">
+            <div className="max-w-3xl pt-2">
+              <p className="rounded-r-2xl border-l-2 border-[var(--accent-gold)] bg-[var(--bg-card)]/85 p-3.5 font-serif text-sm italic leading-relaxed text-[var(--text-main)] shadow-sm backdrop-blur-md sm:text-base">
                 &ldquo;{character.short_description}&rdquo;
               </p>
             </div>
           )}
-
         </div>
-
       </section>
 
       {/* ── 2. MAIN 3-COLUMN ENCYCLOPEDIC WIKI ARCHITECTURE ── */}
@@ -257,7 +257,8 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
                     <Link
                       key={rel.id}
                       href={`/nhan-vat/${rel.slug}`}
-                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-amber-500/10 transition group"
+                      prefetch={false}
+                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-[var(--nav-pill-active)] transition group"
                     >
                       <div className="w-10 h-10 rounded-xl overflow-hidden relative bg-amber-500/10 border border-amber-500/30 flex-shrink-0 shadow-sm">
                         {rel.avatar_url ? (
@@ -327,8 +328,12 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {character.virtues.map((v, i) => (
-                        <span key={i} className="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                          ★ {v}
+                        <span
+                          key={i}
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] px-3 py-1 font-sans text-xs font-medium text-[var(--accent-gold-text)]"
+                        >
+                          <VeriduStarIcon className="h-3 w-3 text-[var(--accent-gold)]" />
+                          <span>{v}</span>
                         </span>
                       ))}
                     </div>
@@ -472,7 +477,8 @@ export default async function CharacterDetailPage({ params }: { params: Promise<
 
               <Link
                 href="/nhan-vat"
-                className="px-6 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-serif font-bold text-xs uppercase tracking-wider transition shadow-md"
+                prefetch={false}
+                className="rounded-full bg-[var(--cta-primary-bg)] px-6 py-2.5 font-sans text-xs font-medium uppercase tracking-wider text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)]"
               >
                 Danh Sách 60 Nhân Vật
               </Link>

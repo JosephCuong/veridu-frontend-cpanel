@@ -517,13 +517,13 @@ export default function LiturgicalHeader() {
     >
       {/* ── AIRY 1-TIER EDITORIAL HEADER (FANTASY KINGDOM STYLE) ── */}
       <div
-        className={`w-full border-b transition-all duration-300 ${
+        className={`w-full border-b pt-[env(safe-area-inset-top)] transition-all duration-300 ${
           isScrolled
             ? 'border-[var(--border-card)] bg-[var(--header-bg)] shadow-[0_6px_28px_-16px_rgba(35,31,27,0.18)] backdrop-blur-xl'
             : 'border-[var(--border-card)]/55 bg-[var(--bg-main)]/75 backdrop-blur-md'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-6 lg:px-8 xl:px-10">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:h-[72px] sm:px-6 lg:px-8 xl:px-10">
           {/* LEFT: Brand Logo + Subtle Hairline Divider */}
           <div className="flex shrink-0 items-center gap-4">
             <Link
@@ -544,7 +544,7 @@ export default function LiturgicalHeader() {
               </div>
             </Link>
             <span
-              className="hidden h-5 w-px bg-[var(--border-card)] lg:block"
+              className="hidden h-5 w-px bg-[var(--border-card)] xl:block"
               aria-hidden="true"
             />
           </div>
@@ -552,12 +552,12 @@ export default function LiturgicalHeader() {
           {/* CENTER: Single-Row Airy Editorial Navigation with Blush-Sand Active Pill */}
           <nav
             aria-label="Điều hướng chính"
-            className="hidden items-center justify-center gap-0.5 lg:flex xl:gap-1"
+            className="hidden items-center justify-center gap-0.5 xl:flex 2xl:gap-1"
           >
             <Link
               href="/"
               prefetch={false}
-              className={`hidden whitespace-nowrap rounded-full px-3.5 py-1.5 font-display text-[14.5px] font-medium tracking-[0.015em] transition-colors xl:inline-flex xl:text-[15.5px] ${
+              className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1.5 font-display text-[14.5px] font-medium tracking-[0.01em] transition-colors 2xl:px-3.5 2xl:text-[15.5px] ${
                 isHomeActive
                   ? 'bg-[var(--nav-pill-active)] text-[var(--text-main)]'
                   : 'text-[var(--text-muted)] hover:bg-[var(--nav-pill-active)]/55 hover:text-[var(--text-main)]'
@@ -583,7 +583,7 @@ export default function LiturgicalHeader() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenDropdown(isOpen ? null : group.id)}
-                    className={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 font-display text-[14px] font-medium tracking-[0.015em] transition-colors xl:px-3.5 xl:text-[15.5px] ${
+                    className={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 font-display text-[14.5px] font-medium tracking-[0.01em] transition-colors 2xl:px-3.5 2xl:text-[15.5px] ${
                       isOpen || isGroupActive
                         ? 'bg-[var(--nav-pill-active)] text-[var(--text-main)]'
                         : 'text-[var(--text-muted)] hover:bg-[var(--nav-pill-active)]/55 hover:text-[var(--text-main)]'
@@ -674,7 +674,7 @@ export default function LiturgicalHeader() {
             </div>
 
             {user ? (
-              <div className="relative hidden lg:block" ref={userMenuRef}>
+              <div className="relative hidden xl:block" ref={userMenuRef}>
                 <button
                   type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -705,20 +705,20 @@ export default function LiturgicalHeader() {
               <Link
                 href="/dang-nhap"
                 prefetch={false}
-                className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--text-main)]/35 px-4 py-1.5 font-display text-[14px] font-medium text-[var(--text-main)] transition-all duration-200 hover:border-[var(--accent-gold)] hover:bg-[var(--nav-pill-active)]/65 lg:inline-flex"
+                className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--text-main)]/35 px-4 py-1.5 font-display text-[14px] font-medium text-[var(--text-main)] transition-all duration-200 hover:border-[var(--accent-gold)] hover:bg-[var(--nav-pill-active)]/65 xl:inline-flex"
               >
                 <span>{isEn ? 'Sign In' : 'Đăng Nhập'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
               </Link>
             )}
 
-            {/* Mobile Menu Trigger (44x44 touch target) */}
+            {/* Mobile & Tablet Menu Trigger (44x44 touch target, < 1280px) */}
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Mở menu danh mục"
               aria-expanded={isMobileMenuOpen}
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-surface)]/80 text-[var(--text-main)] transition-colors hover:border-[var(--accent-gold)] lg:hidden"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-surface)]/80 text-[var(--text-main)] transition-colors hover:border-[var(--accent-gold)] xl:hidden"
             >
               {isMobileMenuOpen ? (
                 <X className="h-5 w-5 text-[var(--accent-gold)]" />
@@ -730,9 +730,9 @@ export default function LiturgicalHeader() {
         </div>
       </div>
 
-      {/* ── ADAPTIVE MOBILE DRAWER (< 1024px) ── */}
+      {/* ── ADAPTIVE MOBILE & TABLET DRAWER (< 1280px) ── */}
       {isMobileMenuOpen && (
-        <div className="max-h-[85dvh] space-y-4 overflow-y-auto border-t border-[var(--border-card)] bg-[var(--bg-main)]/98 p-4 text-[var(--text-main)] shadow-2xl backdrop-blur-2xl animate-in slide-in-from-top-3 duration-200 sm:p-5 lg:hidden">
+        <div className="max-h-[85dvh] space-y-4 overflow-y-auto border-t border-[var(--border-card)] bg-[var(--bg-main)]/98 p-4 text-[var(--text-main)] shadow-2xl backdrop-blur-2xl animate-in slide-in-from-top-3 duration-200 sm:p-5 xl:hidden">
           {user && (
             <div className="flex items-center justify-between rounded-2xl border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)]/65 p-3">
               <div className="flex items-center gap-3">

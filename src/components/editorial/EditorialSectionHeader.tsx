@@ -34,7 +34,7 @@ export default function EditorialSectionHeader({
         )}
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
           <h2
-            className="font-cormorant font-semibold uppercase tracking-[0.18em] text-[var(--text-main)]"
+            className="font-display font-semibold uppercase tracking-[0.06em] text-[var(--text-main)]"
             style={{ fontSize: 'clamp(1.35rem, 1.05rem + 1.1vw, 2rem)' }}
           >
             {title}
@@ -74,7 +74,7 @@ export default function EditorialSectionHeader({
         </span>
       )}
       <h2
-        className="font-cormorant font-semibold uppercase tracking-[0.22em] text-[var(--text-main)]"
+        className="font-display font-semibold uppercase tracking-[0.08em] text-[var(--text-main)]"
         style={{ fontSize: 'clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem)' }}
       >
         {title}

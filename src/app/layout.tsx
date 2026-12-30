@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Open_Sans, Lora, Cinzel, EB_Garamond, Cormorant_Garamond } from "next/font/google";
+import { Open_Sans, Lora, Cinzel } from "next/font/google";
 import BackToTop from "@/components/BackToTop";
 import LiturgicalHeader from "@/components/LiturgicalHeader";
 import Footer from "@/components/Footer";
@@ -19,6 +19,8 @@ const openSans = Open_Sans({
 const lora = Lora({
   variable: "--font-lora",
   subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -27,22 +29,6 @@ const cinzel = Cinzel({
   subsets: ["latin"],
   display: "swap",
   preload: false,
-});
-
-const ebGaramond = EB_Garamond({
-  variable: "--font-eb-garamond",
-  subsets: ["latin", "vietnamese", "greek"],
-  weight: ["400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
 });
 
 export const viewport: Viewport = {
@@ -161,7 +147,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${openSans.variable} ${lora.variable} ${cinzel.variable} ${ebGaramond.variable} ${cormorant.variable} antialiased light`}
+      className={`${openSans.variable} ${lora.variable} ${cinzel.variable} antialiased light`}
     >
       <head>
         {/* ── GOOGLE TAG (gtag.js) - STRICTLY IN HEAD FOR GOOGLE SEARCH CONSOLE VERIFICATION ── */}

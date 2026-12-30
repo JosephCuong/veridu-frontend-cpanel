@@ -29,7 +29,7 @@ export default function AdminEditFloatingButton({ articleId }: AdminEditFloating
     <Link
       href={`/soan-bai?edit=${articleId}`}
       style={{ contain: 'layout paint' }}
-      className="fixed bottom-20 right-6 z-40 px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-full shadow-2xl transition-colors duration-200 flex items-center gap-2 border border-amber-300/40 cursor-pointer backdrop-blur-md"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-40 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--accent-gold)]/45 bg-[var(--cta-primary-bg)] px-4 py-2.5 font-sans text-[var(--cta-primary-fg)] shadow-lg backdrop-blur-md transition-colors duration-200 hover:bg-[var(--cta-primary-hover)]"
       title="Chỉnh sửa bài viết trực tiếp bằng Elementor Block Editor"
     >
       <Edit3 className="w-4 h-4" />

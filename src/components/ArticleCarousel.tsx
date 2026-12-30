@@ -11,6 +11,14 @@ interface ArticleCarouselProps {
   articles: Article[];
 }
 
+function formatDateVn(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const vn = new Date(d.getTime() + 7 * 3600_000);
+  return `${String(vn.getUTCDate()).padStart(2, '0')}/${String(vn.getUTCMonth() + 1).padStart(2, '0')}/${vn.getUTCFullYear()}`;
+}
+
 export default function ArticleCarousel({ articles }: ArticleCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
@@ -60,13 +68,7 @@ export default function ArticleCarousel({ articles }: ArticleCarouselProps) {
           const imgSrc = article.thumbnail || article.featured_image;
           const hasImage = imgSrc && !imageErrors[String(article.id)];
 
-          const formattedDate = article.created_at
-            ? new Date(article.created_at).toLocaleDateString('vi-VN', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-              })
-            : '';
+          const formattedDate = formatDateVn(article.created_at);
 
           const titleText =
             typeof article.title === 'string'

@@ -12,6 +12,7 @@ import {
 } from '@/lib/api';
 import { getStoredUser, UserProfile } from '@/lib/auth';
 import AuthModal from '@/components/AuthModal';
+import EditorialBreadcrumb from '@/components/editorial/EditorialBreadcrumb';
 import { 
   FileText, 
   Download, 
@@ -186,22 +187,20 @@ export default function DocumentDetailClient({
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] pt-24 sm:pt-28 pb-20 font-sans">
       
       {/* ── BREADCRUMB ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <nav className="flex items-center gap-2 text-xs font-serif text-[var(--text-muted)]">
-          <Link href="/" className="hover:text-amber-500 transition">Trang Chủ</Link>
-          <span>/</span>
-          <Link href="/thu-vien" className="hover:text-amber-500 transition">Thư Viện</Link>
-          <span>/</span>
-          <Link href="/thu-vien/tai-lieu" className="hover:text-amber-500 transition">Kho Tài Liệu Mục Vụ</Link>
-          <span>/</span>
-          <span className="text-amber-500 font-bold truncate max-w-[200px] sm:max-w-md">{item.title}</span>
-        </nav>
+      <div className="mx-auto mb-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <EditorialBreadcrumb
+          items={[
+            { label: 'Trang Chủ', href: '/' },
+            { label: 'Thư Viện', href: '/thu-vien' },
+            { label: 'Kho Tài Liệu Mục Vụ', href: '/thu-vien/tai-lieu' },
+            { label: item.title },
+          ]}
+        />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        
+      <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
         {/* ── HERO PROFILE SECTION ── */}
-        <section className="p-6 sm:p-10 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] shadow-2xl relative overflow-hidden">
+        <section className="relative overflow-hidden rounded-[28px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-[0_14px_40px_-20px_rgba(44,42,38,0.16)] sm:p-10">
           
           {/* Ambient Glow */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -254,7 +253,10 @@ export default function DocumentDetailClient({
                   </span>
                 </div>
 
-                <h1 className="font-serif font-black text-2xl sm:text-4xl text-[var(--text-main)] leading-tight">
+                <h1
+                  className="font-display font-medium leading-tight text-[var(--text-main)]"
+                  style={{ fontSize: 'clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem)' }}
+                >
                   {item.title}
                 </h1>
 
@@ -286,7 +288,8 @@ export default function DocumentDetailClient({
                 {/* View / Present Button */}
                 <Link
                   href={`/thu-vien/doc/${item.slug}`}
-                  className="px-6 py-3.5 rounded-2xl bg-amber-500 text-slate-950 font-serif font-black text-sm flex items-center gap-2 hover:bg-amber-400 transition shadow-xl shadow-amber-500/25 group transform hover:scale-[1.02] active:scale-95"
+                  prefetch={false}
+                  className="group flex items-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-6 py-3 font-sans text-xs font-medium text-[var(--cta-primary-fg)] shadow-md transition-colors hover:bg-[var(--cta-primary-hover)] sm:text-sm"
                 >
                   {isSlidePresentation ? (
                     <>
@@ -346,10 +349,10 @@ export default function DocumentDetailClient({
             <button
               type="button"
               onClick={() => setActiveTab('summary')}
-              className={`px-5 py-2.5 rounded-2xl font-serif font-bold text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-sans text-xs font-medium transition-colors sm:text-sm ${
                 activeTab === 'summary'
-                  ? 'bg-amber-500 text-slate-950 shadow-md font-black'
-                  : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                  ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                  : 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
               <Presentation className="w-4 h-4" />
@@ -360,10 +363,10 @@ export default function DocumentDetailClient({
               <button
                 type="button"
                 onClick={() => setActiveTab('toc')}
-                className={`px-5 py-2.5 rounded-2xl font-serif font-bold text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-sans text-xs font-medium transition-colors sm:text-sm ${
                   activeTab === 'toc'
-                    ? 'bg-amber-500 text-slate-950 shadow-md font-black'
-                    : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                    ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                    : 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
                 <ListOrdered className="w-4 h-4" />
@@ -375,10 +378,10 @@ export default function DocumentDetailClient({
               <button
                 type="button"
                 onClick={() => setActiveTab('attachments')}
-                className={`px-5 py-2.5 rounded-2xl font-serif font-bold text-xs sm:text-sm flex items-center gap-2 transition whitespace-nowrap ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-sans text-xs font-medium transition-colors sm:text-sm ${
                   activeTab === 'attachments'
-                    ? 'bg-amber-500 text-slate-950 shadow-md font-black'
-                    : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                    ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                    : 'border border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
                 <Paperclip className="w-4 h-4" />
@@ -509,7 +512,8 @@ export default function DocumentDetailClient({
                 <Link
                   key={rel.id}
                   href={`/thu-vien/tai-lieu/${rel.slug}`}
-                  className="p-4 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-card)] hover:border-amber-500/60 shadow-lg flex flex-col justify-between space-y-4 group transition hover:-translate-y-1"
+                  prefetch={false}
+                  className="group flex flex-col justify-between space-y-4 rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-4 shadow-[0_8px_24px_-16px_rgba(44,42,38,0.14)] transition hover:-translate-y-1 hover:border-[var(--accent-gold)]/55"
                 >
                   <div className={`w-full h-44 rounded-2xl bg-gradient-to-br ${rel.cover_bg_gradient} p-4 flex flex-col justify-between shadow-inner relative overflow-hidden`}>
                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-black/40 text-white font-mono self-start border border-white/20">

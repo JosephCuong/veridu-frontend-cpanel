@@ -14,6 +14,7 @@ import {
   VeriduCrossIcon,
 } from '@/components/icons/VeriduIcons';
 import { ARCHIVE_HERO_BANNERS } from '@/config/landingMediaConfig';
+import VeriduPlaceholder from '@/components/VeriduPlaceholder';
 import { ArrowRight, BookOpen, Calendar, ChevronRight, Globe } from 'lucide-react';
 
 export const revalidate = 3600;
@@ -58,6 +59,40 @@ export const metadata: Metadata = {
     images: [`${SITE_URL}/images/og-default.jpg`],
   },
 };
+
+const CATEGORY_EN_MAP: Array<[RegExp, string]> = [
+  [/kinh\s*thánh/i, 'Sacred Scripture'],
+  [/suy\s*niệm/i, 'Spirituality'],
+  [/phụng\s*vụ/i, 'Sacred Liturgy'],
+  [/thần\s*học/i, 'Sacred Theology'],
+  [/các\s*thánh|giáo\s*phụ/i, 'Saints & Patristics'],
+  [/giáo\s*lý/i, 'Catholic Doctrine'],
+  [/lịch\s*sử/i, 'Church History'],
+  [/khảo\s*cổ/i, 'Biblical Archaeology'],
+  [/giáo\s*luật/i, 'Canon Law'],
+];
+
+function mapCategoryToEnglish(raw?: string | null): string {
+  if (!raw || !raw.trim()) return 'Biblical Exegesis';
+  const trimmed = raw.trim();
+  for (const [re, label] of CATEGORY_EN_MAP) {
+    if (re.test(trimmed)) return label;
+  }
+  return trimmed;
+}
+
+const EN_MONTHS_SHORT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+function formatDateEn(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const vn = new Date(d.getTime() + 7 * 3600_000);
+  return `${EN_MONTHS_SHORT[vn.getUTCMonth()]} ${vn.getUTCDate()}, ${vn.getUTCFullYear()}`;
+}
 
 interface EnglishTreatise {
   id: number;
@@ -112,7 +147,7 @@ async function fetchEnglishTreatises(): Promise<EnglishTreatise[]> {
           enSlug,
           titleEn: cleanTitle,
           excerptEn: cleanExcerpt,
-          category: p.category || 'Biblical Exegesis',
+          category: mapCategoryToEnglish(p.category),
           authorName: p.author_name || 'VERIDU Academic Desk',
           featuredImage,
           publishedAt: p.published_at || p.created_at || null,
@@ -254,21 +289,27 @@ export default async function EnglishLandingPage() {
                   key={item.id}
                   className="group flex flex-col overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] shadow-[0_8px_28px_-14px_rgba(44,42,38,0.12)] transition-all duration-300 hover:border-[var(--accent-gold)]/55 hover:shadow-[0_18px_38px_-16px_rgba(44,42,38,0.18)]"
                 >
-                  {item.featuredImage && (
-                    <Link
-                      href={`/en/${item.enSlug}`}
-                      prefetch={false}
-                      className="relative block h-48 overflow-hidden bg-[var(--bg-surface)]"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <Link
+                    href={`/en/${item.enSlug}`}
+                    prefetch={false}
+                    className="relative block h-48 overflow-hidden bg-[var(--bg-surface)]"
+                  >
+                    {item.featuredImage ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={item.featuredImage}
                         alt={item.titleEn}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                       />
-                    </Link>
-                  )}
+                    ) : (
+                      <VeriduPlaceholder
+                        categoryHint={`${item.category} ${item.titleEn}`}
+                        alt={item.titleEn}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
+                  </Link>
 
                   <div className="flex flex-1 flex-col justify-between space-y-4 p-6">
                     <div className="space-y-3">
@@ -279,11 +320,7 @@ export default async function EnglishLandingPage() {
                         {item.publishedAt && (
                           <span className="inline-flex items-center gap-1 font-serif text-[11px]">
                             <Calendar className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                            {new Date(item.publishedAt).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                            })}
+                            {formatDateEn(item.publishedAt)}
                           </span>
                         )}
                       </div>

@@ -37,6 +37,7 @@ import AuthModal from '@/components/AuthModal';
 import AdBanner from '@/components/AdBanner';
 import { VeriduCrossIcon, VeriduLyreIcon } from '@/components/icons/VeriduIcons';
 import VeriduPlaceholder from '@/components/VeriduPlaceholder';
+import EditorialBreadcrumb from '@/components/editorial/EditorialBreadcrumb';
 
 interface RelatedPostSummary {
   slug: string;
@@ -396,27 +397,26 @@ export default function SacredMusicDetailClient({
       : null;
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] pt-[98px] sm:pt-[106px] pb-24">
+    <div className="min-h-screen bg-[var(--bg-main)] pb-24 pt-20 text-[var(--text-main)] sm:pt-24">
       {/* Top Breadcrumb Bar */}
-      <div className="border-b border-[var(--border-card)] bg-[var(--bg-card)]/60 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/thanh-nhac"
-            prefetch={false}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--text-muted)] hover:text-amber-600 dark:hover:text-amber-400 transition"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Quay lại Thư Viện Thánh Nhạc</span>
-          </Link>
+      <div className="border-b border-[var(--border-card)] bg-[var(--bg-card)]/75 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <EditorialBreadcrumb
+            items={[
+              { label: 'Trang Chủ', href: '/' },
+              { label: 'Thánh Nhạc', href: '/thanh-nhac' },
+              { label: item.title },
+            ]}
+          />
 
           <div className="flex items-center gap-2 text-xs">
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold border ${seasonStyle.badge}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-sans text-[11px] font-medium ${seasonStyle.badge}`}
             >
-              <span className={`w-2 h-2 rounded-full ${seasonStyle.dot}`} />
+              <span className={`h-2 w-2 rounded-full ${seasonStyle.dot}`} />
               {item.liturgical_season}
             </span>
-            <span className="px-2.5 py-1 rounded-full font-semibold bg-[var(--bg-main)] border border-[var(--border-card)] text-[var(--text-muted)]">
+            <span className="rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] px-2.5 py-0.5 font-sans text-[11px] font-medium text-[var(--text-muted)]">
               {item.mass_part}
             </span>
           </div>
@@ -424,28 +424,31 @@ export default function SacredMusicDetailClient({
       </div>
 
       {/* Main Content Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* ── LEFT MAIN COLUMN (8 cols) ── */}
-          <div className="lg:col-span-8 space-y-6">
+          <div className="space-y-6 lg:col-span-8">
             {/* Header Title */}
             <header className="space-y-3">
-              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--text-main)] leading-tight">
+              <h1
+                className="font-display font-medium leading-[1.16] tracking-tight text-[var(--text-main)]"
+                style={{ fontSize: 'clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem)' }}
+              >
                 {item.title}
               </h1>
               {item.title_en && (
-                <p className="font-serif italic text-sm sm:text-base text-[var(--text-muted)]">
+                <p className="font-serif text-sm italic text-[var(--text-muted)] sm:text-base">
                   {item.title_en}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-[var(--text-muted)] pt-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-serif text-xs text-[var(--text-muted)] sm:text-sm">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-main)]">
-                  <User className="w-4 h-4 text-amber-500" />
+                  <User className="h-4 w-4 text-[var(--accent-gold)]" />
                   Nhạc sĩ: {item.composer}
                 </span>
                 {item.musical_key && (
-                  <span className="px-2 py-0.5 rounded-md bg-[var(--bg-card)] border border-[var(--border-card)] font-mono text-xs">
+                  <span className="rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-0.5 font-mono text-[11px]">
                     Tone: {item.musical_key}
                   </span>
                 )}
@@ -536,7 +539,7 @@ export default function SacredMusicDetailClient({
 
             {/* ── PROTECTED SIGNED-STREAM SHEET MUSIC PDF CARD ── */}
             {item.has_pdf && (
-              <div className="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-amber-500/[0.09] via-[var(--bg-card)] to-[var(--bg-card)] border border-amber-500/35 shadow-md space-y-4">
+              <div className="space-y-4 rounded-[24px] border border-[var(--accent-gold)]/35 bg-[var(--bg-card)] p-5 shadow-[0_8px_28px_-14px_rgba(44,42,38,0.12)] sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5">
                     <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -598,7 +601,7 @@ export default function SacredMusicDetailClient({
                         type="button"
                         disabled={pdfLoading !== null}
                         onClick={() => requestPdfAccess('download')}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer"
+                        className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-5 py-2.5 font-sans text-xs font-medium text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)] disabled:opacity-60 sm:text-sm"
                       >
                         {pdfLoading === 'download' ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -632,7 +635,7 @@ export default function SacredMusicDetailClient({
                     <button
                       type="button"
                       onClick={() => requestPdfAccess('download')}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer"
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cta-primary-bg)] px-5 py-2.5 font-sans text-xs font-medium text-[var(--cta-primary-fg)] transition-colors hover:bg-[var(--cta-primary-hover)] sm:text-sm"
                     >
                       <LogIn className="w-4 h-4" />
                       <span>Đăng Nhập / Đăng Ký Để Tải PDF</span>

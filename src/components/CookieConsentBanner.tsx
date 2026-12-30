@@ -39,7 +39,7 @@ export default function CookieConsentBanner() {
   return (
     <aside
       aria-label="Thông báo Cookie & Bảo mật"
-      className="pointer-events-auto fixed bottom-4 left-4 right-4 z-50 w-auto max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-300 sm:bottom-6 sm:left-6 sm:right-auto"
+      className="pointer-events-auto fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] right-[max(1rem,env(safe-area-inset-right))] z-50 w-auto max-w-sm animate-in fade-in slide-in-from-bottom-4 duration-300 sm:bottom-6 sm:left-6 sm:right-auto"
     >
       <div className="relative rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]/96 p-3.5 text-[var(--text-main)] shadow-[0_18px_42px_-16px_rgba(35,31,27,0.28)] backdrop-blur-xl sm:p-4">
         <button

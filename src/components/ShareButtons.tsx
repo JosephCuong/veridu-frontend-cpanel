@@ -37,7 +37,7 @@ export default function ShareButtons({
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          setIsSticky(window.scrollY > 100);
+          setIsSticky(window.scrollY > 180);
           ticking = false;
         });
         ticking = true;
@@ -58,100 +58,118 @@ export default function ShareButtons({
     }
   };
 
-  const buttonClass = "w-10 h-10 rounded-full flex items-center justify-center shadow-lg backdrop-blur-md border shrink-0 transition-all duration-200 active:scale-95 cursor-pointer";
+  const buttonClass =
+    'flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-all duration-200 active:scale-95';
 
   return (
     <>
-      {/* ── DESKTOP-ONLY FLOATING SHARE DOCK (Hidden on Mobile < lg to avoid viewport clutter) ── */}
+      {/* ── WIDE-DESKTOP FLOATING SHARE DOCK (>= 1560px only — guarantees 0px overlap with max-w-[1400px] reader) ── */}
       <aside
         aria-label="Chia sẻ bài viết phụng vụ"
         style={{ contain: 'layout paint' }}
-        className={'hidden lg:flex fixed z-40 transition-opacity duration-200 ease-out ' + (
-          isSticky
-            ? 'opacity-100 pointer-events-auto visible'
-            : 'opacity-0 pointer-events-none invisible'
-        ) + ' left-6 top-[max(140px,calc(50vh-180px))]'}
+        className={
+          'fixed left-4 top-[max(140px,calc(50vh-180px))] z-40 hidden transition-opacity duration-200 ease-out min-[1560px]:flex ' +
+          (isSticky
+            ? 'visible pointer-events-auto opacity-100'
+            : 'invisible pointer-events-none opacity-0')
+        }
       >
-        <div className="flex flex-col items-center gap-2 p-2 rounded-full bg-[var(--bg-card)]/95 border border-[var(--border-card)] shadow-2xl backdrop-blur-xl">
+        <div className="flex flex-col items-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/95 p-2 shadow-[0_14px_38px_-18px_rgba(44,42,38,0.22)] backdrop-blur-xl">
           <div
-            className="w-10 h-10 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-400 bg-slate-500/10 border border-slate-500/20 shrink-0"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--accent-gold)]"
             title="Cổng chia sẻ phụng vụ"
             aria-hidden="true"
           >
-            <Share2 className="w-4 h-4" />
+            <Share2 className="h-4 w-4" />
           </div>
 
-          {/* Trigger Quote Card Generator Modal - Sacred BookOpen Icon */}
           <button
+            type="button"
             onClick={() => setIsQuoteModalOpen(true)}
-            className={buttonClass + ' bg-amber-500/20 text-amber-500 hover:bg-amber-500 hover:text-slate-950 border-amber-500/40 shadow-amber-500/10'}
+            className={
+              buttonClass +
+              ' border-[var(--accent-gold)]/40 bg-[var(--nav-pill-active)] text-[var(--accent-gold-text)] hover:border-[var(--cta-primary-bg)] hover:bg-[var(--cta-primary-bg)] hover:text-[var(--cta-primary-fg)]'
+            }
             title="Trích xuất Thẻ Lời Chúa & Châm Ngôn"
             aria-label="Tạo thẻ ảnh Lời Chúa"
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen className="h-4 w-4" />
           </button>
 
-          {/* Facebook */}
-          <a 
+          <a
             href={'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass + ' bg-blue-600/10 text-blue-700 dark:text-blue-400 border-blue-600/30 hover:bg-blue-600 hover:text-white hover:border-blue-600 font-bold text-xs'}
+            className={
+              buttonClass +
+              ' border-[var(--border-card)] bg-[var(--bg-main)] font-sans text-xs font-semibold text-blue-700 hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:text-blue-400'
+            }
             aria-label="FB - Chia sẻ lên Facebook"
             title="Chia sẻ lên Facebook"
           >
             FB
           </a>
 
-          {/* Zalo */}
-          <a 
+          <a
             href={'https://sp.zalo.me/plugins/share?url=' + encodedUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass + ' bg-sky-600/10 text-sky-700 dark:text-sky-400 border-sky-600/30 hover:bg-sky-600 hover:text-white hover:border-sky-600 font-bold text-xs'}
+            className={
+              buttonClass +
+              ' border-[var(--border-card)] bg-[var(--bg-main)] font-sans text-[11px] font-semibold text-sky-700 hover:border-sky-600 hover:bg-sky-600 hover:text-white dark:text-sky-400'
+            }
             aria-label="Chia sẻ lên Zalo"
             title="Chia sẻ lên Zalo"
           >
             Zalo
           </a>
 
-          {/* Telegram */}
-          <a 
+          <a
             href={'https://t.me/share/url?url=' + encodedUrl + '&text=' + encodedTitle}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass + ' bg-cyan-600/10 text-cyan-600 dark:text-cyan-400 border-cyan-600/30 hover:bg-cyan-600 hover:text-white hover:border-cyan-600 font-bold text-xs'}
+            className={
+              buttonClass +
+              ' border-[var(--border-card)] bg-[var(--bg-main)] text-cyan-700 hover:border-cyan-600 hover:bg-cyan-600 hover:text-white dark:text-cyan-400'
+            }
             aria-label="Chia sẻ lên Telegram"
             title="Chia sẻ lên Telegram"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="h-3.5 w-3.5" />
           </a>
 
-          {/* Twitter (X) */}
-          <a 
+          <a
             href={'https://twitter.com/intent/tweet?url=' + encodedUrl + '&text=' + encodedTitle}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass + ' bg-slate-800/10 text-slate-800 dark:text-slate-200 border-slate-700/30 hover:bg-slate-800 hover:text-white hover:border-slate-800 font-bold text-xs'}
+            className={
+              buttonClass +
+              ' border-[var(--border-card)] bg-[var(--bg-main)] font-sans text-xs font-semibold text-[var(--text-main)] hover:border-[var(--text-main)] hover:bg-[var(--text-main)] hover:text-[var(--bg-main)]'
+            }
             aria-label="Chia sẻ lên X (Twitter)"
             title="Chia sẻ lên X"
           >
             X
           </a>
 
-          {/* Copy Link */}
-          <button 
+          <button
+            type="button"
             onClick={handleCopyLink}
-            className={buttonClass + ' ' + (copied ? 'bg-green-600/10 text-green-700 dark:text-green-400 border-green-600/30' : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-600/30 hover:bg-amber-500 hover:text-slate-950')}
+            className={
+              buttonClass +
+              ' ' +
+              (copied
+                ? 'border-emerald-600/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                : 'border-[var(--border-card)] bg-[var(--bg-main)] text-[var(--text-main)] hover:border-[var(--cta-primary-bg)] hover:bg-[var(--cta-primary-bg)] hover:text-[var(--cta-primary-fg)]')
+            }
             aria-label="Sao chép liên kết"
             title="Sao chép liên kết"
           >
-            {copied ? <Check className="w-4 h-4" /> : <LinkIcon className="w-4 h-4" />}
+            {copied ? <Check className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
           </button>
         </div>
       </aside>
 
-      {/* Quote Card Modal */}
       <QuoteCardModal
         isOpen={isQuoteModalOpen}
         onClose={() => setIsQuoteModalOpen(false)}
@@ -166,7 +184,7 @@ export default function ShareButtons({
   );
 }
 
-{/* ── INLINE ARTICLE SHARE CARD (Perfect for Mobile and Article End on All Devices) ── */}
+/* ── INLINE ARTICLE SHARE CARD (All screens: Mobile iOS/Android, Tablet, Laptop, Desktop) ── */
 export function ArticleInlineShare({
   url,
   title,
@@ -201,8 +219,8 @@ export function ArticleInlineShare({
           text: quote || title,
           url,
         });
-      } catch (err) {
-        // User cancelled share
+      } catch {
+        // User cancelled native share
       }
     } else {
       handleCopyLink();
@@ -210,104 +228,100 @@ export function ArticleInlineShare({
   };
 
   return (
-    <div className="w-full my-6 p-4 sm:p-6 rounded-3xl bg-[var(--bg-card)]/90 border border-[var(--border-card)] shadow-lg backdrop-blur-md relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-        {/* Title & Liturgical Note */}
+    <section
+      aria-label="Chia sẻ bài viết"
+      className="relative overflow-hidden rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)] p-5 shadow-[0_10px_32px_-18px_rgba(44,42,38,0.14)] sm:p-6"
+    >
+      <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center shrink-0 shadow-sm">
-            <Share2 className="w-5 h-5" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] text-[var(--accent-gold)]">
+            <Share2 className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-serif font-bold text-sm sm:text-base text-[var(--text-main)]">
+            <h3 className="font-display text-base font-semibold text-[var(--text-main)] sm:text-lg">
               Lan Tỏa Bài Khảo Luận
             </h3>
-            <p className="text-xs text-[var(--text-muted)] font-serif italic">
-              Đồng hành cùng VERIDU gieo mầm hạt giống đức tin đến cộng đoàn
+            <p className="font-serif text-xs italic text-[var(--text-muted)]">
+              Đồng hành cùng VERIDU chia sẻ tri thức đức tin đến cộng đoàn
             </p>
           </div>
         </div>
 
-        {/* Share Action Buttons (Compliant with 44px touch targets) */}
+        {/* Share Action Buttons (minimum 44px touch targets for iOS & Android) */}
         <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-0">
-          {/* Quote Card Trigger Button */}
           <button
+            type="button"
             onClick={() => setIsQuoteModalOpen(true)}
-            className="h-11 px-3.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500 text-amber-700 dark:text-amber-300 hover:text-slate-950 border border-amber-500/30 transition-all flex items-center gap-2 text-xs font-serif font-bold shadow-sm cursor-pointer active:scale-95"
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--accent-gold)]/40 bg-[var(--nav-pill-active)] px-4 font-sans text-xs font-medium text-[var(--accent-gold-text)] transition-colors hover:border-[var(--cta-primary-bg)] hover:bg-[var(--cta-primary-bg)] hover:text-[var(--cta-primary-fg)] active:scale-95"
             title="Trích xuất thẻ ảnh Lời Chúa & Châm Ngôn"
             aria-label="Tạo thẻ ảnh Lời Chúa"
           >
-            <BookOpen className="w-4 h-4 text-amber-500 group-hover:text-slate-950" />
+            <BookOpen className="h-4 w-4" />
             <span>Tạo Thẻ Ảnh</span>
           </button>
 
-          {/* Facebook */}
           <a
             href={'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-11 h-11 rounded-2xl bg-blue-600/10 hover:bg-blue-600 text-blue-600 dark:text-blue-400 hover:text-white border border-blue-600/30 flex items-center justify-center text-xs font-bold transition-all shadow-sm active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] font-sans text-xs font-semibold text-blue-700 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white active:scale-95 dark:text-blue-400"
             title="Chia sẻ lên Facebook"
             aria-label="Chia sẻ lên Facebook"
           >
             FB
           </a>
 
-          {/* Zalo */}
           <a
             href={'https://sp.zalo.me/plugins/share?url=' + encodedUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-11 h-11 rounded-2xl bg-sky-600/10 hover:bg-sky-600 text-sky-600 dark:text-sky-400 hover:text-white border border-sky-600/30 flex items-center justify-center text-xs font-bold transition-all shadow-sm active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] font-sans text-[11px] font-semibold text-sky-700 transition-colors hover:border-sky-600 hover:bg-sky-600 hover:text-white active:scale-95 dark:text-sky-400"
             title="Chia sẻ lên Zalo"
             aria-label="Chia sẻ lên Zalo"
           >
             Zalo
           </a>
 
-          {/* Telegram */}
           <a
             href={'https://t.me/share/url?url=' + encodedUrl + '&text=' + encodedTitle}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-11 h-11 rounded-2xl bg-cyan-600/10 hover:bg-cyan-600 text-cyan-600 dark:text-cyan-400 hover:text-white border border-cyan-600/30 flex items-center justify-center text-xs font-bold transition-all shadow-sm active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] text-cyan-700 transition-colors hover:border-cyan-600 hover:bg-cyan-600 hover:text-white active:scale-95 dark:text-cyan-400"
             title="Chia sẻ lên Telegram"
             aria-label="Chia sẻ lên Telegram"
           >
-            <Send className="w-4 h-4" />
+            <Send className="h-4 w-4" />
           </a>
 
-          {/* Twitter / X */}
           <a
             href={'https://twitter.com/intent/tweet?url=' + encodedUrl + '&text=' + encodedTitle}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-11 h-11 rounded-2xl bg-slate-800/10 dark:bg-slate-700/20 hover:bg-slate-800 text-[var(--text-main)] hover:text-white border border-[var(--border-card)] flex items-center justify-center text-xs font-bold transition-all shadow-sm active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] font-sans text-xs font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--text-main)] hover:bg-[var(--text-main)] hover:text-[var(--bg-main)] active:scale-95"
             title="Chia sẻ lên X"
             aria-label="Chia sẻ lên X"
           >
             X
           </a>
 
-          {/* Copy Link / Native Share */}
           <button
+            type="button"
             onClick={handleNativeShare}
-            className={'h-11 px-3.5 rounded-2xl border transition-all flex items-center gap-2 text-xs font-serif font-bold shadow-sm cursor-pointer active:scale-95 ' + (
-              copied
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40'
-                : 'bg-[var(--bg-card)] hover:bg-amber-500/15 text-[var(--text-main)] hover:text-amber-500 border-[var(--border-card)]'
-            )}
+            className={
+              'flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-xs font-medium transition-colors active:scale-95 ' +
+              (copied
+                ? 'border-emerald-600/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                : 'border-[var(--cta-primary-bg)] bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] hover:bg-[var(--cta-primary-hover)]')
+            }
             title="Sao chép đường dẫn bài viết"
             aria-label="Sao chép liên kết"
           >
-            {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <LinkIcon className="w-4 h-4" />}
+            {copied ? <Check className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}
             <span>{copied ? 'Đã Sao Chép' : 'Sao Chép Link'}</span>
           </button>
         </div>
       </div>
 
-      {/* Quote Card Modal */}
       <QuoteCardModal
         isOpen={isQuoteModalOpen}
         onClose={() => setIsQuoteModalOpen(false)}
@@ -318,6 +332,6 @@ export function ArticleInlineShare({
         imageUrl={imageUrl}
         availableImages={availableImages}
       />
-    </div>
+    </section>
   );
 }

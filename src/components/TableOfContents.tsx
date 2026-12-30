@@ -20,11 +20,9 @@ export default function TableOfContents({ locale = 'vi', contentKey }: TableOfCo
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
-    // Small timeout to allow DOM to finish rendering after language / content switches
     const timer = setTimeout(() => {
-      // Parse only h2 (highest level headings) from article content
       const elements = Array.from(document.querySelectorAll('.article-content h2'));
-      
+
       const parsed = elements.map((el, index) => {
         if (!el.id) {
           const text = el.textContent || '';
@@ -41,16 +39,15 @@ export default function TableOfContents({ locale = 'vi', contentKey }: TableOfCo
         return {
           id: el.id,
           text: el.textContent || '',
-          level: 2
+          level: 2,
         };
       });
 
       setHeadings(parsed);
 
-      // Set up IntersectionObserver to highlight active heading
       const observer = new IntersectionObserver(
         (entries) => {
-          const visibleEntries = entries.filter(entry => entry.isIntersecting);
+          const visibleEntries = entries.filter((entry) => entry.isIntersecting);
           if (visibleEntries.length > 0) {
             visibleEntries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
             setActiveId(visibleEntries[0].target.id);
@@ -73,43 +70,52 @@ export default function TableOfContents({ locale = 'vi', contentKey }: TableOfCo
   if (headings.length === 0) return null;
 
   return (
-    <nav 
+    <nav
       aria-label="Mục lục bài viết"
       style={{ contain: 'layout paint' }}
-      className="w-full z-30 hidden lg:block"
+      className="z-30 hidden w-full lg:block"
     >
-      <div className="glass-panel rounded-2xl border p-5 bg-[var(--bg-card)]/90 border-amber-500/30 shadow-xl backdrop-blur-xl transition-colors duration-200">
-        <div className="flex items-center justify-between border-b border-amber-500/20 pb-3 mb-4">
-          <h3 className="font-serif font-bold text-amber-500 uppercase tracking-widest text-[0.8rem] flex items-center gap-2">
-            <List className="w-4 h-4" /> {locale === 'en' ? 'Table of Contents' : (locale === 'la' ? 'Index Rerum' : 'Mục Lục')}
+      <div className="rounded-[24px] border border-[var(--border-card)] bg-[var(--bg-card)]/95 p-5 shadow-[0_10px_30px_-18px_rgba(44,42,38,0.14)] backdrop-blur-xl transition-colors duration-200">
+        <div className="mb-4 flex items-center justify-between border-b border-[var(--border-card)] pb-3">
+          <h3 className="flex items-center gap-2 font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">
+            <List className="h-3.5 w-3.5 text-[var(--accent-gold)]" />{' '}
+            {locale === 'en' ? 'Contents' : locale === 'la' ? 'Index Rerum' : 'Mục Lục'}
           </h3>
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1 rounded-md text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 transition-colors cursor-pointer"
-            title={isCollapsed ? (locale === 'en' ? "Expand Table of Contents" : "Mở rộng mục lục") : (locale === 'en' ? "Collapse Table of Contents" : "Thu gọn mục lục")}
-            aria-label={isCollapsed ? (locale === 'en' ? "Expand Table of Contents" : "Mở rộng mục lục") : (locale === 'en' ? "Collapse Table of Contents" : "Thu gọn mục lục")}
+            className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--nav-pill-active)] hover:text-[var(--accent-gold-text)]"
+            title={
+              isCollapsed
+                ? locale === 'en'
+                  ? 'Expand Table of Contents'
+                  : 'Mở rộng mục lục'
+                : locale === 'en'
+                  ? 'Collapse Table of Contents'
+                  : 'Thu gọn mục lục'
+            }
+            aria-label={isCollapsed ? 'Mở rộng mục lục' : 'Thu gọn mục lục'}
           >
-            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}`} />
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                isCollapsed ? '-rotate-90' : ''
+              }`}
+            />
           </button>
         </div>
 
         {!isCollapsed && (
-          <div className="max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-thumb-amber-500/30 scrollbar-track-transparent pr-2">
-            <ul className="space-y-3 relative before:absolute before:inset-y-0 before:left-2 before:w-px before:bg-[var(--border-card)]">
-              {headings.map(h => {
+          <div className="max-h-[70vh] overflow-y-auto pr-2 scrollbar-thin">
+            <ul className="relative space-y-2.5 before:absolute before:inset-y-0 before:left-2 before:w-px before:bg-[var(--border-card)]">
+              {headings.map((h) => {
                 const isActive = activeId === h.id;
                 return (
-                  <li 
-                    key={h.id} 
-                    className="relative ml-2 text-sm font-medium"
-                  >
-                    {/* Active Indicator Line */}
+                  <li key={h.id} className="relative ml-2 font-serif text-[13px]">
                     {isActive && (
-                      <span className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-0.5 h-full bg-amber-500 rounded-full" />
+                      <span className="absolute -left-[9px] top-1/2 h-full w-0.5 -translate-y-1/2 rounded-full bg-[var(--accent-gold)]" />
                     )}
-                    <a 
-                      href={`#${h.id}`} 
+                    <a
+                      href={`#${h.id}`}
                       onClick={(e) => {
                         e.preventDefault();
                         const target = document.getElementById(h.id);
@@ -119,12 +125,18 @@ export default function TableOfContents({ locale = 'vi', contentKey }: TableOfCo
                         }
                       }}
                       className={`group flex items-start gap-2 py-0.5 transition-colors duration-150 ${
-                        isActive 
-                          ? 'text-amber-500 font-bold' 
-                          : 'text-[var(--text-muted)] hover:text-amber-400'
+                        isActive
+                          ? 'font-semibold text-[var(--accent-gold-text)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                       }`}
                     >
-                      <ChevronRight className={`w-3.5 h-3.5 shrink-0 mt-[3px] transition-transform ${isActive ? 'text-amber-500 scale-110' : 'text-[var(--border-card)] group-hover:text-amber-400'}`} />
+                      <ChevronRight
+                        className={`mt-[3px] h-3.5 w-3.5 shrink-0 transition-transform ${
+                          isActive
+                            ? 'scale-110 text-[var(--accent-gold)]'
+                            : 'text-[var(--border-card)] group-hover:text-[var(--accent-gold)]'
+                        }`}
+                      />
                       <span className="leading-snug">{h.text}</span>
                     </a>
                   </li>

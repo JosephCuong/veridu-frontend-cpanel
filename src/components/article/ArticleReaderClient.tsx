@@ -20,7 +20,7 @@ import VisualArticleRenderer from '@/components/VisualArticleRenderer';
 const ArticleGeoTimelineWidget = dynamic(() => import('@/components/ArticleGeoTimelineWidget'), {
   ssr: false,
 });
-import ShareButtons from '@/components/ShareButtons';
+import ShareButtons, { ArticleInlineShare } from '@/components/ShareButtons';
 import TableOfContents from '@/components/TableOfContents';
 import AdminEditFloatingButton from '@/components/AdminEditFloatingButton';
 import ArticleAuthorCard from '@/components/ArticleAuthorCard';
@@ -53,21 +53,49 @@ export interface ArticleReaderClientProps {
   articleJsonLd: any;
 }
 
+const EN_MONTHS_SHORT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+function formatArticleDate(dateVal: string | undefined, isEn: boolean): string {
+  if (!dateVal) return '';
+  try {
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return '';
+    const vn = new Date(d.getTime() + 7 * 3600_000);
+    const day = String(vn.getUTCDate()).padStart(2, '0');
+    const month = String(vn.getUTCMonth() + 1).padStart(2, '0');
+    const year = vn.getUTCFullYear();
+    return isEn ? `${EN_MONTHS_SHORT[vn.getUTCMonth()]} ${vn.getUTCDate()}, ${year}` : `${day}/${month}/${year}`;
+  } catch {
+    return '';
+  }
+}
+
 const HeroBanner = ({ imageUrl }: { imageUrl?: string }) => {
   if (!imageUrl) return null;
   const isGoogleDrive = imageUrl.includes('googleusercontent.com') || imageUrl.includes('drive.google.com');
   return (
-    <div className="w-full h-[40vh] sm:h-[50vh] relative z-0 overflow-hidden">
-      <div className="absolute inset-0 bg-black/30 z-10"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)]/50 to-transparent z-10"></div>
-      <Image 
-        src={imageUrl} 
-        alt="Cover" 
-        fill 
-        className="object-cover animate-fadeIn" 
-        sizes="100vw" 
-        priority 
+    <div className="relative z-0 h-[42vh] max-h-[540px] min-h-[280px] w-full overflow-hidden sm:h-[52vh]">
+      <Image
+        src={imageUrl}
+        alt="Cover"
+        fill
+        className="object-cover animate-fadeIn"
+        sizes="100vw"
+        priority
+        fetchPriority="high"
         unoptimized={isGoogleDrive}
+      />
+      {/* Refined Alabaster / Obsidian veil melting seamlessly into --bg-main */}
+      <div
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[var(--bg-main)]/45 via-transparent to-transparent"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)]/55 to-[var(--bg-main)]/15"
+        aria-hidden="true"
       />
     </div>
   );
@@ -76,74 +104,58 @@ const HeroBanner = ({ imageUrl }: { imageUrl?: string }) => {
 const MetaDataRow = ({ article, locale }: { article: any; locale: 'vi' | 'en' }) => {
   const isEn = locale === 'en';
   const authorName = article.author_name || article.author || (isEn ? 'VERIDU Editorial Board' : 'Ban Biên Tập VERIDU');
-  
+
   const rawReadingTime = article.reading_time || article.readingTime;
-  const readingTime = isEn 
-    ? (article.reading_time_en || `${parseInt(rawReadingTime) || 5} min read`) 
+  const readingTime = isEn
+    ? (article.reading_time_en || `${parseInt(rawReadingTime) || 5} min read`)
     : (rawReadingTime || '5 phút đọc');
-  
-  let formattedDate = '';
-  const dateVal = article.published_at || article.created_at;
-  if (dateVal) {
-    try {
-      const d = new Date(dateVal);
-      if (!isNaN(d.getTime())) {
-        if (isEn) {
-          formattedDate = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        } else {
-          const day = String(d.getDate()).padStart(2, '0');
-          const month = String(d.getMonth() + 1).padStart(2, '0');
-          const year = d.getFullYear();
-          formattedDate = `${day}/${month}/${year}`;
-        }
-      }
-    } catch (e) {}
-  }
+
+  const formattedDate = formatArticleDate(article.published_at || article.created_at, isEn);
 
   return (
-    <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-semibold text-slate-700 dark:text-slate-300 mt-6">
+    <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-5 font-serif text-xs text-[var(--text-muted)]">
       {authorName && (
-        <div className="flex items-center gap-1.5 bg-[var(--bg-main)] px-3 py-1.5 rounded-full border border-[var(--border-card)]">
-          <User className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+        <div className="flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] px-3 py-1.5 text-[var(--text-main)]">
+          <User className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
           <span>{authorName}</span>
         </div>
       )}
       {formattedDate && (
         <div className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+          <Calendar className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
           <span>{formattedDate}</span>
         </div>
       )}
       {readingTime && (
         <div className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+          <Clock className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
           <span>{readingTime}</span>
         </div>
       )}
       {article.category && (
         <div className="flex items-center gap-1.5">
-          <Tag className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
+          <Tag className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
           <span>{article.category}</span>
         </div>
       )}
       {(article.audio_url || article.contentHtml?.includes('<audio') || article.interactiveHtml?.includes('<audio') || article.content_en?.includes('<audio')) && (
-        <a 
-          href="#podcast-audio" 
-          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-300 font-bold border border-amber-500/30 transition-all cursor-pointer group"
-          title={isEn ? "Click to listen to Podcast Audio" : "Nhấp để nghe bản Audio Podcast"}
+        <a
+          href="#podcast-audio"
+          className="group flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] px-3 py-1 font-sans text-[11px] font-medium text-[var(--accent-gold-text)] transition-colors hover:border-[var(--accent-gold)]"
+          title={isEn ? 'Click to listen to Podcast Audio' : 'Nhấp để nghe bản Audio Podcast'}
         >
-          <Headphones className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
-          <span>{isEn ? "🎧 Audio Podcast" : "🎧 Có Podcast Audio"}</span>
+          <Headphones className="h-3.5 w-3.5 text-[var(--accent-gold)] transition-transform group-hover:scale-110" />
+          <span>{isEn ? 'Audio Podcast' : 'Có Podcast Audio'}</span>
         </a>
       )}
       {(article.video_url || article.contentHtml?.includes('veridu-embed-video') || article.interactiveHtml?.includes('veridu-embed-video') || article.content_en?.includes('veridu-embed-video')) && (
-        <a 
-          href="#video-embed" 
-          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 font-bold border border-rose-500/30 transition-all cursor-pointer group"
-          title={isEn ? "Click to watch subtitled video" : "Nhấp để xem Video phụ đề"}
+        <a
+          href="#video-embed"
+          className="group flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 font-sans text-[11px] font-medium text-rose-700 dark:text-rose-300 transition-colors hover:border-rose-500/60"
+          title={isEn ? 'Click to watch subtitled video' : 'Nhấp để xem Video phụ đề'}
         >
-          <Video className="w-3.5 h-3.5 text-rose-500 group-hover:scale-110 transition-transform" />
-          <span>{isEn ? "🎬 Subtitled Video" : "🎬 Có Video Phụ Đề"}</span>
+          <Video className="h-3.5 w-3.5 transition-transform group-hover:scale-110" />
+          <span>{isEn ? 'Subtitled Video' : 'Có Video Phụ Đề'}</span>
         </a>
       )}
     </div>
@@ -285,50 +297,51 @@ export default function ArticleReaderClient({
       <div className={`max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-20 ${coverImage ? '-mt-24' : 'pt-24 sm:pt-28 md:pt-36'}`}>
         
         {/* Top Navigation Row: Back Button & In-Place Language Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <Link 
-            href={isEn ? "/en" : "/thu-vien"} 
-            className="inline-flex items-center text-xs font-bold text-amber-800 dark:text-amber-400 hover:underline bg-[var(--bg-card)]/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[var(--border-card)] shadow-md transition-all hover:scale-105"
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href={isEn ? '/en' : '/thu-vien'}
+            prefetch={false}
+            className="inline-flex items-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/90 px-4 py-2 font-sans text-xs font-medium text-[var(--text-main)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)]"
           >
-            <ArrowLeft className="w-4 h-4 mr-1.5" /> 
-            <span>{isEn ? "Back to English Portal" : "Quay Lại Thư Viện"}</span>
+            <ArrowLeft className="mr-1.5 h-3.5 w-3.5 text-[var(--accent-gold)]" />
+            <span>{isEn ? 'Back to English Portal' : 'Quay Lại Thư Viện'}</span>
           </Link>
 
-          {/* Bilingual Quick-Switch Pills */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--bg-card)]/90 backdrop-blur-md border border-[var(--border-card)] shadow-lg text-xs font-semibold">
+          {/* Bilingual Quick-Switch Pills (Typographic VN/EN — no flag emoji) */}
+          <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)]/92 p-1 font-sans text-xs font-medium shadow-sm backdrop-blur-md">
             <button
               type="button"
               onClick={() => handleSwitchLanguage('vi')}
-              className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
                 currentLang === 'vi'
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/10'
+                  ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-main)] hover:text-[var(--text-main)]'
               }`}
               aria-pressed={currentLang === 'vi'}
               title="Đọc ấn bản tiếng Việt"
             >
-              <span className="text-sm">🇻🇳</span>
+              <span className="font-mono text-[10px] font-semibold opacity-80">VN</span>
               <span>Tiếng Việt</span>
-              {currentLang === 'vi' && <Check className="w-3 h-3 text-slate-950 ml-0.5" />}
+              {currentLang === 'vi' && <Check className="ml-0.5 h-3 w-3" />}
             </button>
 
             <button
               type="button"
               onClick={() => handleSwitchLanguage('en')}
-              className={`px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors ${
                 currentLang === 'en'
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-white/10'
+                  ? 'bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-main)] hover:text-[var(--text-main)]'
               }`}
               aria-pressed={currentLang === 'en'}
-              title={hasEnglishTranslation ? "Read English Translation" : "Bản dịch tiếng Anh đang chuẩn bị"}
+              title={hasEnglishTranslation ? 'Read English Translation' : 'Bản dịch tiếng Anh đang chuẩn bị'}
             >
-              <span className="text-sm">🇬🇧</span>
+              <span className="font-mono text-[10px] font-semibold opacity-80">EN</span>
               <span>English</span>
               {hasEnglishTranslation && currentLang !== 'en' && (
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5" title="Available" />
+                <span className="ml-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" title="Available" />
               )}
-              {currentLang === 'en' && <Check className="w-3 h-3 text-slate-950 ml-0.5" />}
+              {currentLang === 'en' && <Check className="ml-0.5 h-3 w-3" />}
             </button>
           </div>
         </div>
@@ -350,15 +363,15 @@ export default function ArticleReaderClient({
             />
 
             {/* Main Scholarly Article Card with Silky Cross-Fade Transition */}
-            <article 
-              className={`p-6 sm:p-12 rounded-3xl glass-panel space-y-8 relative overflow-hidden veridu-scholarly-article transition-opacity duration-200 ${
+            <article
+              className={`relative space-y-8 overflow-hidden rounded-[28px] border border-[var(--border-card)] bg-[var(--bg-card)] p-6 shadow-[0_14px_42px_-20px_rgba(44,42,38,0.16)] transition-opacity duration-200 sm:p-12 veridu-scholarly-article ${
                 isTransitioning ? 'opacity-40 blur-[1px]' : 'opacity-100 blur-0'
               }`}
             >
-              <header className="border-b border-slate-200/50 dark:border-white/10 pb-8 text-center sm:text-left space-y-4 relative z-10">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3.5 py-1.5 rounded-full bg-slate-500/20 border border-slate-500/30 text-[var(--text-main)] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
-                    <Tag className="w-3.5 h-3.5" /> {article.category || (isEn ? 'Sacred Theology' : 'Bài Viết')}
+              <header className="relative z-10 space-y-4 border-b border-[var(--border-card)]/80 pb-8 text-center sm:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--nav-pill-active)] px-3.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
+                    <Tag className="h-3 w-3 text-[var(--accent-gold)]" /> {article.category || (isEn ? 'Sacred Theology' : 'Bài Viết')}
                   </span>
 
                   {/* Contextual In-Article Language Switch Button */}
@@ -366,29 +379,30 @@ export default function ArticleReaderClient({
                     <button
                       type="button"
                       onClick={() => handleSwitchLanguage('en')}
-                      className="px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-sm cursor-pointer hover:scale-105"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] px-3.5 py-1 font-sans text-[11px] font-medium text-[var(--text-main)] transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)]"
                       title="Read English Translation"
                     >
-                      <VeriduCrossIcon className="w-3.5 h-3.5 text-amber-500" />
-                      <span>🇬🇧 Read in English</span>
+                      <VeriduCrossIcon className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                      <span>Read in English</span>
                     </button>
                   )}
                   {currentLang === 'en' && (
                     <button
                       type="button"
                       onClick={() => handleSwitchLanguage('vi')}
-                      className="px-3.5 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-sm cursor-pointer hover:scale-105"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-main)] px-3.5 py-1 font-sans text-[11px] font-medium text-[var(--text-main)] transition-colors hover:border-[var(--accent-gold)]/60 hover:text-[var(--accent-gold-text)]"
                       title="Đọc bản gốc tiếng Việt"
                     >
-                      <Globe className="w-3.5 h-3.5 text-amber-500" />
-                      <span>🇻🇳 Đọc bản gốc tiếng Việt</span>
+                      <Globe className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                      <span>Đọc bản gốc tiếng Việt</span>
                     </button>
                   )}
                 </div>
 
-                <h1 
-                  className="text-3xl sm:text-5xl font-serif font-black text-transparent bg-clip-text bg-gradient-to-br from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 leading-[1.25] drop-shadow-sm" 
-                  dangerouslySetInnerHTML={{ __html: displayTitle }} 
+                <h1
+                  className="font-display font-medium leading-[1.18] tracking-tight text-[var(--text-main)]"
+                  style={{ fontSize: 'clamp(1.9rem, 1.35rem + 1.8vw, 3.1rem)' }}
+                  dangerouslySetInnerHTML={{ __html: displayTitle }}
                 />
 
                 {displayExcerpt && (
@@ -416,6 +430,22 @@ export default function ArticleReaderClient({
                 </div>
               )}
             </article>
+
+            {/* Inline Share Card — accessible on every viewport without overlapping reading content */}
+            <ArticleInlineShare
+              url={activeArticleUrl}
+              title={cleanTitle}
+              quote={sacredScripture.quote}
+              quoteSource={sacredScripture.source}
+              category={article.category || (isEn ? 'Sacred Theology' : 'Thần Học & Thánh Kinh')}
+              author={
+                authorProfile.christian_name
+                  ? `${authorProfile.christian_name} ${authorProfile.full_name}`
+                  : authorProfile.full_name || article.author_name || article.author || 'Ban Học Vụ VERIDU'
+              }
+              imageUrl={coverImage || defaultImage}
+              availableImages={extractedImages}
+            />
 
             {/* Dedicated Scholarly Explorer Section: Geo & Timeline (Placed cleanly outside <article>) */}
             {(effectiveLocations.length > 0 || effectiveTimelineEvents.length > 0) && (

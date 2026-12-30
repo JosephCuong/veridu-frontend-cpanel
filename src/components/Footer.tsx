@@ -519,7 +519,10 @@ export default function Footer() {
         {/* BOTTOM BAR */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[var(--border-card)] pt-6 text-xs text-[var(--text-muted)] md:flex-row">
           <p className="text-center md:text-left">
-            &copy; {new Date().getFullYear()}{' '}
+            &copy;{' '}
+            <span suppressHydrationWarning>
+              {new Date(Date.now() + 7 * 3600_000).getUTCFullYear()}
+            </span>{' '}
             <strong className="font-semibold text-[var(--text-main)]">CRUX VERITATIS</strong> ·{' '}
             {locale === 'en'
               ? 'In Communion & Service of the Universal Church.'

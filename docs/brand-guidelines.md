@@ -72,7 +72,7 @@ Bản sắc VERIDU 2.0 kết hợp ánh sáng thanh khiết, trang trọng và g
 
 | Vai trò | Font Family | CSS Variable | Quy tắc sử dụng |
 |---|---|---|---|
-| **Display & Italic Accent** | `EB Garamond` | `--font-display` | Tiêu đề chính toàn trang, tiêu đề Hero `H1`, từ nhấn nghiêng màu vàng cổ (*Italic*), tiêu đề thẻ nổi bật. Chuẩn chữ in Công giáo cổ điển thế kỷ XVI, hỗ trợ đầy đủ dấu tiếng Việt (`vietnamese`) và Hy Lạp Kinh Thánh (`greek`). |
+| **Display & Editorial Serif** | `Lora` | `--font-display`, `--font-serif` | Tiêu đề chính toàn trang, tiêu đề Hero `H1`, từ nhấn nghiêng màu vàng cổ (*Italic*), tiêu đề thẻ nổi bật và chữ in hoa có dấu tiếng Việt (`tracking-[0.06em–0.08em]`). Hỗ trợ đầy đủ bảng mã dấu tiếng Việt (`vietnamese`), độ tương phản nét mềm mại và hiển thị sắc nét trên cả Desktop, iOS Safari và Android Chrome. |
 | **Vietnamese Tracked Heading** | `Cormorant Garamond` | `--font-cormorant` | Tiêu đề section giãn chữ (`tracking-[0.16em] uppercase`), hỗ trợ trọn vẹn dấu tiếng Việt. |
 | **Latin Motto & Roman Numerals** | `Cinzel` | `--font-cinzel` | **CHỈ** dùng cho khẩu hiệu Latin (`VIA · VERITAS · VITA`, `LUX CHRISTI`, `CIVITAS VERITATIS`) và số La Mã (`I, II, III, IV`) để tránh lỗi dấu tiếng Việt. |
 | **Scripture Quotes & Subtitles** | `Lora` | `--font-lora` | Câu trích dẫn Lời Chúa, phụ đề nghiêng, nội dung chiêm niệm. |

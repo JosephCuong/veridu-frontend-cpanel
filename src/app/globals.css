@@ -3,10 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root, html {
-  scrollbar-gutter: stable;
-  overflow-y: scroll;
+  overflow-x: clip;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 :root, html.light {
@@ -90,16 +90,34 @@ html.dark {
   --font-body: var(--font-open-sans), "Open Sans", system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-lora), ui-serif, Georgia, serif;
   --font-cinzel: var(--font-cinzel), var(--font-lora), ui-serif, Georgia, serif;
-  --font-display: var(--font-eb-garamond), "EB Garamond", var(--font-lora), ui-serif, Georgia, serif;
-  --font-playfair: var(--font-eb-garamond), "EB Garamond", var(--font-lora), ui-serif, Georgia, serif;
-  --font-cormorant: var(--font-cormorant), "Cormorant Garamond", var(--font-lora), ui-serif, Georgia, serif;
+  --font-display: var(--font-lora), "Lora", ui-serif, Georgia, serif;
+  --font-playfair: var(--font-lora), "Lora", ui-serif, Georgia, serif;
+  --font-cormorant: var(--font-lora), "Lora", ui-serif, Georgia, serif;
 }
 
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
   font-family: var(--font-open-sans), "Open Sans", system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100vh;
+  min-height: 100dvh;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Cross-browser mobile touch & tap polish (iOS Safari / Android Chrome) */
+a, button, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(181, 142, 78, 0.16);
+}
+
+/* Prevent iOS Safari auto-zoom when focusing inputs < 16px */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 .font-cinzel {
@@ -108,11 +126,15 @@ body {
 
 .font-display,
 .font-playfair {
-  font-family: var(--font-eb-garamond), "EB Garamond", var(--font-lora), ui-serif, Georgia, serif;
+  font-family: var(--font-lora), "Lora", ui-serif, Georgia, serif;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
 }
 
 .font-cormorant {
-  font-family: var(--font-cormorant), "Cormorant Garamond", var(--font-serif);
+  font-family: var(--font-lora), "Lora", ui-serif, Georgia, serif;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
 }
 
 /* ── VERIDU Brand 2.0: Container Queries & Compositor Scroll Reveal ── */
@@ -153,6 +175,22 @@ h3, h4, h5, h6 {
 /* COMPREHENSIVE LIGHT/DARK MODE TYPOGRAPHY & OVERRIDE RULES */
 .prose-veridu-sanitized {
   color: var(--text-main) !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.article-content {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.prose-veridu-sanitized img,
+.prose-veridu-sanitized iframe,
+.prose-veridu-sanitized video,
+.article-content img,
+.article-content iframe,
+.article-content video {
+  max-width: 100%;
 }
 
 .prose-veridu-sanitized a,

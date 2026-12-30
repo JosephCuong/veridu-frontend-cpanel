@@ -107,11 +107,11 @@ export default function EditorialLandingHome({
   };
 
   return (
-    <div className="flex w-full flex-col overflow-x-hidden bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-[var(--accent-gold)] selection:text-[#12100C]">
+    <div className="flex w-full flex-col overflow-x-clip bg-[var(--bg-main)] text-[var(--text-main)] selection:bg-[var(--accent-gold)] selection:text-[#12100C]">
       {/* ══════════════════════════════════════════════════════════════════════════
           1. HERO — "THÀNH ĐÔ CHÂN LÝ" (CIVITAS VERITATIS · FANTASY KINGDOM DNA)
          ══════════════════════════════════════════════════════════════════════════ */}
-      <section className="relative flex w-full flex-col justify-between overflow-hidden bg-[var(--bg-main)] pt-16 sm:pt-[72px] md:min-h-[82dvh] md:max-h-[920px] lg:min-h-[88dvh]">
+      <section className="relative flex w-full flex-col justify-between overflow-hidden bg-[var(--bg-main)] pt-16 sm:pt-[72px] md:min-h-[82vh] supports-[height:100dvh]:md:min-h-[82dvh] md:max-h-[920px] lg:min-h-[88vh] supports-[height:100dvh]:lg:min-h-[88dvh]">
         {/* Desktop Painterly Background Artwork (Auto-switches Light / Dark) */}
         <div className="pointer-events-none absolute inset-0 hidden md:block">
           <Image

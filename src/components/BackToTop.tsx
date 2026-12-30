@@ -43,7 +43,7 @@ export default function BackToTop() {
       aria-label="Trở về đầu trang"
       tabIndex={showButton ? 0 : -1}
       style={{ contain: 'strict' }}
-      className={`fixed bottom-6 right-6 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--accent-gold)]/40 bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] shadow-lg backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-primary-hover)] ${
+      className={`fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--accent-gold)]/40 bg-[var(--cta-primary-bg)] text-[var(--cta-primary-fg)] shadow-lg backdrop-blur-md transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--cta-primary-hover)] ${
         showButton
           ? 'visible pointer-events-auto opacity-100'
           : 'invisible pointer-events-none opacity-0'
