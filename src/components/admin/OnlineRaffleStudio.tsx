@@ -96,8 +96,8 @@ export default function OnlineRaffleStudio() {
   // Controls
   const [fbUrlInput, setFbUrlInput] = useState('');
   const [savingFbUrl, setSavingFbUrl] = useState(false);
-  const [selectedPrizeOrder, setSelectedPrizeOrder] = useState<number>(6);
-  const [onlyVerified, setOnlyVerified] = useState(false);
+  const [selectedPrizeOrder, setSelectedPrizeOrder] = useState<number>(4);
+  const [onlyVerified, setOnlyVerified] = useState(true);
   const [dryRun, setDryRun] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -317,10 +317,14 @@ export default function OnlineRaffleStudio() {
             setSuccessMsg(
               `Đã lưu kết quả ${data.winner.prize_rank}: ${data.winner.entry_code} lên bảng vàng công khai!`
             );
-            // Auto-select next undrawn slot (counting down 6 -> 1)
-            const nextUndrawn = [...MARIAN_PRIZE_SLOTS]
-              .reverse()
-              .find((s) => s.prizeOrder !== selectedPrizeOrder && !wonPrizeOrders.has(s.prizeOrder));
+            // Auto-select next undrawn slot downward (4 -> 3 -> 2 -> 1), avoiding jumping up to KK 3/KK 2
+            const orderedDesc = [...MARIAN_PRIZE_SLOTS].reverse();
+            const isAvailable = (order: number) =>
+              order !== selectedPrizeOrder && !wonPrizeOrders.has(order);
+            const nextBelow = orderedDesc.find(
+              (s) => s.prizeOrder < selectedPrizeOrder && isAvailable(s.prizeOrder)
+            );
+            const nextUndrawn = nextBelow || orderedDesc.find((s) => isAvailable(s.prizeOrder));
             if (nextUndrawn) setSelectedPrizeOrder(nextUndrawn.prizeOrder);
           }
         }

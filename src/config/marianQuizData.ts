@@ -350,19 +350,45 @@ export function buildMarianWinnerAnnouncement(
     return w ? `${w.winner_facebook_name} — Mã ${w.entry_code}` : '[Chưa quay]';
   };
 
+  const countLabel = String(winners.length > 0 ? winners.length : 6).padStart(2, '0');
+  const drawnConsolations = [4, 5, 6]
+    .map((order) => byOrder.get(order))
+    .filter((w): w is { winner_facebook_name: string; entry_code: string } => Boolean(w));
+
+  let consolationBlock = '';
+  let unusedNote = '';
+
+  if (winners.length === 0) {
+    consolationBlock = `🎗️ 03 GIẢI KHUYẾN KHÍCH:\n1. ${fmt(4)}\n2. ${fmt(5)}\n3. ${fmt(6)}`;
+  } else if (drawnConsolations.length === 1) {
+    const c = drawnConsolations[0];
+    consolationBlock = `🎗️ GIẢI KHUYẾN KHÍCH: ${c.winner_facebook_name} — Mã ${c.entry_code}`;
+    unusedNote =
+      '\n\n(02 suất Quà Khuyến Khích còn lại được VERIDU bảo lưu để gửi tặng cộng đoàn trong chương trình đố vui tiếp theo.)';
+  } else if (drawnConsolations.length > 1) {
+    const numLabel = String(drawnConsolations.length).padStart(2, '0');
+    const lines = drawnConsolations.map(
+      (c, idx) => `${idx + 1}. ${c.winner_facebook_name} — Mã ${c.entry_code}`
+    );
+    consolationBlock = `🎗️ ${numLabel} GIẢI KHUYẾN KHÍCH:\n${lines.join('\n')}`;
+    const leftover = 3 - drawnConsolations.length;
+    if (leftover > 0) {
+      unusedNote = `\n\n(${String(leftover).padStart(2, '0')} suất Quà Khuyến Khích còn lại được VERIDU bảo lưu để gửi tặng cộng đoàn trong chương trình đố vui tiếp theo.)`;
+    }
+  } else {
+    unusedNote =
+      '\n\n(03 suất Quà Khuyến Khích còn lại được VERIDU bảo lưu để gửi tặng cộng đoàn trong chương trình đố vui tiếp theo.)';
+  }
+
   return `🎉 [CÔNG BỐ KẾT QUẢ QUAY SỐ] ĐỐ VUI LỄ ĐỨC MARIA, MẸ THIÊN CHÚA (01/01/2027) 🎉
 
 Ban Tổ Chức VERIDU xin chân thành cảm ơn quý cộng đoàn đã nhiệt tình tham gia, học hỏi các tín điều về Đức Mẹ và lan tỏa lời chúc bình an đầu năm mới 2027!
 
-Từ hệ thống quay số ngẫu nhiên công khai trên Website VERIDU (kiểm chứng bảng vàng tại https://www.cruxveritatis.org/me-thien-chua), xin chúc mừng 06 thành viên may mắn nhận Quà lưu niệm Công giáo:
+Từ hệ thống quay số ngẫu nhiên công khai trên Website VERIDU (kiểm chứng bảng vàng tại https://www.cruxveritatis.org/me-thien-chua), xin chúc mừng ${countLabel} thành viên may mắn nhận Quà lưu niệm Công giáo:
 
 🥇 GIẢI NHẤT: ${fmt(1)}
 🥈 GIẢI NHÌ: ${fmt(2)}
-🥉 GIẢI BA: ${fmt(3)}
-🎗️ 03 GIẢI KHUYẾN KHÍCH:
-1. ${fmt(4)}
-2. ${fmt(5)}
-3. ${fmt(6)}
+🥉 GIẢI BA: ${fmt(3)}${consolationBlock ? `\n${consolationBlock}` : ''}${unusedNote}
 
 📩 Quý anh chị có tên vui lòng nhắn tin (Inbox) cho Fanpage VERIDU trong vòng 72 giờ để xác nhận thông tin nhận quà lưu niệm.
 

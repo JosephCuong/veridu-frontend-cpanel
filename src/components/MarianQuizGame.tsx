@@ -562,13 +562,19 @@ export default function MarianQuizGame() {
                 <span>Bảng Vàng Trúng Thưởng Chính Thức</span>
               </div>
               <h2 className="font-display font-black text-2xl sm:text-3xl text-[#FAF0D7]">
-                Chúc Mừng 06 Thành Viên May Mắn!
+                Chúc Mừng {String(winners.length).padStart(2, '0')} Thành Viên May Mắn!
               </h2>
               <p className="text-xs font-serif text-stone-300">
                 Quay số ngẫu nhiên công khai từ hệ thống VERIDU. Quý anh chị có tên vui lòng Inbox Fanpage VERIDU trong vòng 72 giờ để xác nhận nhận quà.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div
+              className={
+                winners.length === 4
+                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5'
+              }
+            >
               {winners.map((w) => (
                 <div
                   key={w.id}
