@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabaseServer';
-import { MARIAN_CAMPAIGN_SLUG, MARIAN_DEADLINE_ISO_UTC } from '@/config/marianQuizData';
+import {
+  MARIAN_CAMPAIGN_SLUG,
+  MARIAN_DEADLINE_ISO_UTC,
+  MARIAN_RESULTS_PUBLISH_ISO_UTC,
+} from '@/config/marianQuizData';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +43,13 @@ export async function GET(request: NextRequest) {
         .order('prize_order', { ascending: true }),
     ]);
 
+    const publishAtIso =
+      campaignSlug === MARIAN_CAMPAIGN_SLUG ? MARIAN_RESULTS_PUBLISH_ISO_UTC : null;
+    const resultsPublished =
+      !publishAtIso || Date.now() >= new Date(publishAtIso).getTime();
+    const rawWinners = winners || [];
+    const publicWinners = resultsPublished ? rawWinners : [];
+
     return NextResponse.json(
       {
         success: true,
@@ -53,7 +64,10 @@ export async function GET(request: NextRequest) {
           totalEntries: totalEntries || 0,
           eligibleEntries: eligibleEntries || 0,
         },
-        winners: winners || [],
+        winners: publicWinners,
+        resultsPublishAt: publishAtIso,
+        resultsPublished,
+        hasPendingWinners: !resultsPublished && rawWinners.length > 0,
       },
       { headers: { 'Cache-Control': 'private, no-cache, no-store, must-revalidate' } }
     );

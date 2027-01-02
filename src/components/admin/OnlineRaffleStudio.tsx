@@ -26,6 +26,7 @@ import { VeriduCrownIcon, VeriduStarIcon } from '@/components/icons/VeriduIcons'
 import {
   MARIAN_CAMPAIGN_SLUG,
   MARIAN_PRIZE_SLOTS,
+  MARIAN_RESULTS_PUBLISH_ISO_UTC,
   buildMarianWinnerAnnouncement,
 } from '@/config/marianQuizData';
 
@@ -115,7 +116,17 @@ export default function OnlineRaffleStudio() {
     dryRun: boolean;
   } | null>(null);
   const [copiedPost, setCopiedPost] = useState(false);
+  const [isBeforePublish, setIsBeforePublish] = useState(false);
   const spinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const checkPublish = () => {
+      setIsBeforePublish(Date.now() < new Date(MARIAN_RESULTS_PUBLISH_ISO_UTC).getTime());
+    };
+    checkPublish();
+    const timer = setInterval(checkPublish, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   const loadData = useCallback(async (slug: string) => {
     setLoading(true);
@@ -314,8 +325,13 @@ export default function OnlineRaffleStudio() {
             setDrawResults((prev) =>
               [...prev, data.winner].sort((a, b) => a.prize_order - b.prize_order)
             );
+            const beforeReveal =
+              campaignSlug === MARIAN_CAMPAIGN_SLUG &&
+              Date.now() < new Date(MARIAN_RESULTS_PUBLISH_ISO_UTC).getTime();
             setSuccessMsg(
-              `Đã lưu kết quả ${data.winner.prize_rank}: ${data.winner.entry_code} lên bảng vàng công khai!`
+              beforeReveal
+                ? `Đã lưu ${data.winner.prize_rank}: ${data.winner.entry_code} (đang giữ kín trên /me-thien-chua đến đúng 20:00 ngày 02/01/2027)!`
+                : `Đã lưu kết quả ${data.winner.prize_rank}: ${data.winner.entry_code} lên bảng vàng công khai!`
             );
             // Auto-select next undrawn slot downward (4 -> 3 -> 2 -> 1), avoiding jumping up to KK 3/KK 2
             const orderedDesc = [...MARIAN_PRIZE_SLOTS].reverse();
@@ -666,6 +682,12 @@ export default function OnlineRaffleStudio() {
                 <span>{copiedPost ? 'Đã chép' : 'Chép bài FB'}</span>
               </button>
             </div>
+
+            {campaignSlug === MARIAN_CAMPAIGN_SLUG && isBeforePublish && (
+              <div className="rounded-xl bg-amber-500/10 border border-[#E6BE6C]/35 px-3.5 py-2.5 text-[11px] font-serif text-amber-100 leading-relaxed">
+                <strong>Chế độ giữ kín đến 20:00:</strong> Kết quả quay trước chỉ hiển thị trong trang quản trị này (để bạn quay video &amp; chép bài FB). Trên <span className="font-mono text-[#E6BE6C]">/me-thien-chua</span>, Bảng Vàng sẽ tự động mở đúng <strong>20:00 tối nay (02/01/2027)</strong>.
+              </div>
+            )}
 
             <div className="space-y-2.5">
               {MARIAN_PRIZE_SLOTS.map((slot) => {

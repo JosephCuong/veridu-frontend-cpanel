@@ -18,6 +18,8 @@ export const MARIAN_PASS_SCORE = 4;
 export const MARIAN_TARGET_ISO_UTC = '2026-12-31T17:00:00.000Z';
 /** 2027-01-01 23:59:59 UTC+7 (Giveaway entry deadline) */
 export const MARIAN_DEADLINE_ISO_UTC = '2027-01-01T16:59:59.000Z';
+/** 2027-01-02 20:00:00 UTC+7 (Public winner board reveal, synced with Facebook post) */
+export const MARIAN_RESULTS_PUBLISH_ISO_UTC = '2027-01-02T13:00:00.000Z';
 export const MARIAN_DEADLINE_TEXT = '23:59 ngày 01/01/2027 (Lễ Đức Maria, Mẹ Thiên Chúa)';
 export const MARIAN_ANNOUNCE_TEXT = '02/01/2027 trên Fanpage & Website VERIDU';
 

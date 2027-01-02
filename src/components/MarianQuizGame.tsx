@@ -152,6 +152,8 @@ export default function MarianQuizGame() {
   );
   const [liveStats, setLiveStats] = useState({ totalEntries: 0, eligibleEntries: 0 });
   const [winners, setWinners] = useState<PublicWinnerRow[]>([]);
+  const [hasPendingWinners, setHasPendingWinners] = useState(false);
+  const [resultsPublishAt, setResultsPublishAt] = useState<string | null>(null);
   const [countdown, setCountdown] = useState<{
     ready: boolean;
     isArrived: boolean;
@@ -173,21 +175,36 @@ export default function MarianQuizGame() {
     }
 
     // Load live campaign config, participant count & public winner board
-    fetch(`/api/giveaway/public?campaign=${encodeURIComponent(MARIAN_CAMPAIGN_SLUG)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data?.success) return;
-        if (data.campaign?.facebook_post_url) {
-          setFacebookPostUrl(data.campaign.facebook_post_url);
-        }
-        if (data.stats) {
-          setLiveStats(data.stats);
-        }
-        if (Array.isArray(data.winners)) {
-          setWinners(data.winners);
-        }
-      })
-      .catch(() => {});
+    let active = true;
+    let revealTimer: ReturnType<typeof setTimeout> | null = null;
+    const loadPublicState = () => {
+      fetch(`/api/giveaway/public?campaign=${encodeURIComponent(MARIAN_CAMPAIGN_SLUG)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!active || !data?.success) return;
+          if (data.campaign?.facebook_post_url) {
+            setFacebookPostUrl(data.campaign.facebook_post_url);
+          }
+          if (data.stats) {
+            setLiveStats(data.stats);
+          }
+          if (Array.isArray(data.winners)) {
+            setWinners(data.winners);
+          }
+          setHasPendingWinners(Boolean(data.hasPendingWinners));
+          setResultsPublishAt(data.resultsPublishAt || null);
+
+          if (!data.resultsPublished && data.resultsPublishAt) {
+            const delayMs = new Date(data.resultsPublishAt).getTime() - Date.now() + 1500;
+            if (delayMs > 0 && delayMs <= 12 * 3600 * 1000) {
+              if (revealTimer) clearTimeout(revealTimer);
+              revealTimer = setTimeout(loadPublicState, delayMs);
+            }
+          }
+        })
+        .catch(() => {});
+    };
+    loadPublicState();
 
     const targetMs = new Date(MARIAN_TARGET_ISO_UTC).getTime();
     const tick = () => {
@@ -219,7 +236,11 @@ export default function MarianQuizGame() {
     };
     tick();
     const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      if (revealTimer) clearTimeout(revealTimer);
+    };
   }, []);
 
   // Personalized downloadable Marian & New Year 2027 PNG Card
@@ -598,6 +619,28 @@ export default function MarianQuizGame() {
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* ── EMBARGO NOTICE (shown between early draw & 20:00 reveal) ── */}
+        {winners.length === 0 && hasPendingWinners && (
+          <section className="rounded-3xl border border-[#E6BE6C]/50 bg-gradient-to-b from-[#172850] to-[#0E1A36] p-6 sm:p-7 text-center shadow-xl space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-[#E6BE6C] text-xs font-mono font-bold uppercase tracking-[0.18em]">
+              <Clock className="w-4 h-4" />
+              <span>Đã Hoàn Tất Quay Số — Chờ Giờ Công Bố</span>
+            </div>
+            <h2 className="font-display font-bold text-xl sm:text-2xl text-[#FAF0D7]">
+              Công Bố Lúc 20:00 Tối Nay (02/01/2027)
+            </h2>
+            <p className="text-xs sm:text-sm font-serif text-stone-300 max-w-2xl mx-auto leading-relaxed">
+              Hệ thống VERIDU đã hoàn tất quay số ngẫu nhiên công khai. Bảng Vàng Trúng Thưởng sẽ tự động mở hiển thị vào lúc{' '}
+              <strong className="text-[#E6BE6C]">20:00 ngày 02/01/2027</strong>, đồng bộ cùng bài công bố trên Fanpage VERIDU.
+            </p>
+            {resultsPublishAt && (
+              <p className="text-[11px] font-mono text-stone-400">
+                Trang sẽ tự cập nhật khi đến giờ công bố (UTC+7).
+              </p>
+            )}
           </section>
         )}
 
